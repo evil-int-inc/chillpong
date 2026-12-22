@@ -4827,8 +4827,8 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .grid-rows-\[18px_repeat\(2\,minmax\(0\,1fr\)\)\] {
-    grid-template-rows: 18px repeat(2, minmax(0, 1fr));
+  .grid-rows-2 {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
   .flex-col {

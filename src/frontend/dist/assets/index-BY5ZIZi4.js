@@ -50618,24 +50618,14 @@ function MatchCard({
       {
         type: "button",
         "data-ocid": `match.card.${match.id}`,
-        className: `match-card grid h-full w-full grid-rows-[18px_repeat(2,minmax(0,1fr))] border bg-base-200 text-left ${border}`,
+        className: `match-card grid h-full w-full grid-rows-2 border bg-base-200 text-left ${border}`,
         onClick: () => onSelect(match),
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "technical-label flex min-w-0 items-center justify-between gap-2 px-2 text-[9px] text-base-content/60", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex min-w-0 items-center gap-1.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "truncate", children: matchLabel(match) }),
-              override ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { title: t("Manual override"), className: "text-secondary", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Flag, { className: "size-3", "aria-hidden": "true" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: t("Manual override") })
-              ] }) : null
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "span",
-              {
-                className: `flex shrink-0 items-center gap-1 ${match.status === "playing" ? "text-secondary" : "text-primary"}`,
-                children: status
-              }
-            )
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sr-only", children: [
+            matchLabel(match),
+            " / ",
+            status,
+            override ? ` / ${t("Manual override")}` : ""
           ] }),
           sides.map((side) => {
             const player = playerById(players, side.id);
@@ -50646,7 +50636,7 @@ function MatchCard({
               "span",
               {
                 title: playerDetails,
-                className: `grid min-w-0 grid-cols-[2rem_minmax(0,1fr)_1.75rem] items-center border-t border-base-300 text-sm ${winner ? "bg-primary/10" : "bg-base-content/5"}`,
+                className: `grid min-w-0 grid-cols-[2rem_minmax(0,1fr)_1.75rem] items-center text-sm ${side.slot === "b" ? "border-t border-base-300" : ""} ${winner ? "bg-primary/10" : "bg-base-content/5"}`,
                 children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "grid h-full place-items-center bg-base-content/5 font-mono text-[10px] text-base-content/60", children: (player == null ? void 0 : player.registrationNumber.toString()) ?? "—" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -51084,12 +51074,12 @@ function useBracketNavigation(enabled) {
 const BRACKET_DIMENSIONS = {
   compact: {
     cardWidth: 224,
-    cardHeight: 68,
+    cardHeight: 50,
     columnWidth: 272,
-    rowHeight: 84,
+    rowHeight: 66,
     headerHeight: 64,
     sectionPadding: 96,
-    entryOffsets: [31, 55]
+    entryOffsets: [13, 37]
   },
   extended: {
     cardWidth: 248,
