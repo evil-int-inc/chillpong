@@ -126,6 +126,21 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("sign-in chooser", () => {
+  it("places Telegram before Internet Identity in the keyboard order", async () => {
+    const user = await openChooser();
+    const telegram = screen.getByRole("button", {
+      name: "Continue with Telegram",
+    });
+    await waitFor(() => expect(telegram).toBeEnabled());
+    screen.getByRole("button", { name: "Close" }).focus();
+    await user.tab();
+    expect(telegram).toHaveFocus();
+    await user.tab();
+    expect(
+      screen.getByRole("button", { name: "Continue with Internet Identity" }),
+    ).toHaveFocus();
+  });
+
   it("waits for a method choice and keeps Internet Identity available if Telegram is down", async () => {
     state.service.prepare.mockRejectedValueOnce(new Error("disabled"));
     const user = await openChooser();

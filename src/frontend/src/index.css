@@ -193,6 +193,7 @@
   );
   --club-height: calc(100dvh - var(--club-top) - var(--club-bottom));
   scroll-padding-block: var(--club-top) var(--club-bottom);
+  overscroll-behavior-y: none;
 }
 [data-telegram-mini-app] .club-layout,
 [data-telegram-mini-app] .club-modal {

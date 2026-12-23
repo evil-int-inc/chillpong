@@ -145,19 +145,6 @@ export function SignInDialog({
         <div className="mt-6 grid gap-3">
           <button
             type="button"
-            className="btn btn-primary h-auto min-h-12 py-3"
-            disabled={busy}
-            onClick={() => {
-              setUsedII(true);
-              setError("");
-              ii.login();
-            }}
-          >
-            <KeyRound className="size-5 shrink-0" aria-hidden="true" />
-            {t("Continue with Internet Identity")}
-          </button>
-          <button
-            type="button"
             className="btn btn-outline h-auto min-h-12 py-3"
             disabled={
               busy ||
@@ -176,6 +163,19 @@ export function SignInDialog({
               <Send className="size-5 shrink-0" aria-hidden="true" />
             )}
             {t("Continue with Telegram")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary h-auto min-h-12 py-3"
+            disabled={busy}
+            onClick={() => {
+              setUsedII(true);
+              setError("");
+              ii.login();
+            }}
+          >
+            <KeyRound className="size-5 shrink-0" aria-hidden="true" />
+            {t("Continue with Internet Identity")}
           </button>
         </div>
         <p className="mt-5 text-sm leading-relaxed text-muted-foreground">

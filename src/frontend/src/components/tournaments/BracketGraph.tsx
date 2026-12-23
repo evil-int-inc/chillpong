@@ -1,7 +1,6 @@
 import { PlayerIdentity } from "@/components/players/PlayerIdentity";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { type LocalizedMessage, useI18n } from "@/i18n";
-import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import type { BracketLayout } from "@/types/bracket-link";
 import {
   BRACKET_LABELS,
@@ -114,12 +113,6 @@ export function BracketGraph({
   const { t, locale } = useI18n();
   const isMobile = useIsMobile();
   const dimensions = BRACKET_DIMENSIONS[variant];
-  const hasBracket = matches.length > 0;
-  useEffect(() => {
-    if (hasBracket && telegramMiniAppService.isInTelegramMiniApp()) {
-      return telegramMiniAppService.protectBracketGestures();
-    }
-  }, [hasBracket]);
   const [playerSearch, setPlayerSearch] = useState("");
   const [choices, setChoices] = useState<bigint[]>([]);
   const [feedback, setFeedback] = useState<LocalizedMessage | null>(null);

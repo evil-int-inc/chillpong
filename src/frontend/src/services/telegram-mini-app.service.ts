@@ -8,9 +8,8 @@ export interface TelegramMiniAppApi {
   requestFullscreen?(): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
-  isVerticalSwipesEnabled: boolean;
-  disableVerticalSwipes(): void;
-  enableVerticalSwipes(): void;
+  isVerticalSwipesEnabled?: boolean;
+  disableVerticalSwipes?(): void;
 }
 
 export interface TelegramEventReceiver {
@@ -23,7 +22,6 @@ declare global {
   }
 }
 
-const SWIPE_EVENT = "web_app_setup_swipe_behavior";
 const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
 const CLUB_BACKGROUND = "#101010";
 
@@ -35,8 +33,6 @@ interface MiniAppLaunch {
 /** Telegram owns the Mini App window, including its close and minimize controls. */
 export class TelegramMiniAppService {
   private initialized = false;
-  private locks = 0;
-  private restore?: () => void;
   // The router can remove launch parameters when opening a shared bracket URL.
   private readonly launch = this.readLaunchParameters();
 
@@ -127,6 +123,14 @@ export class TelegramMiniAppService {
         color,
       );
     }
+    // Fullscreen and swipe-to-minimize are independent Telegram settings.
+    // Keep ordinary scrolling and bracket gestures inside the Mini App across
+    // route changes. The native header still provides close and minimize.
+    if (this.supports(7, 7) && app?.isVerticalSwipesEnabled !== false) {
+      send("web_app_setup_swipe_behavior", app?.disableVerticalSwipes, {
+        allow_vertical_swipe: false,
+      });
+    }
     send("web_app_ready", app?.ready);
     if (!app?.isExpanded && !app?.isFullscreen)
       send("web_app_expand", app?.expand);
@@ -203,54 +207,6 @@ export class TelegramMiniAppService {
     if (typeof external?.notify === "function") external.notify(payload);
     else if (window.parent !== window)
       window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
-  }
-
-  protectBracketGestures(): () => void {
-    if (!this.isInTelegramMiniApp()) return () => {};
-    if (!this.locks) {
-      const restore = this.disableVerticalSwipes();
-      if (!restore) return () => {};
-      this.restore = restore;
-    }
-    this.locks += 1;
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      this.locks -= 1;
-      if (this.locks) return;
-      const restore = this.restore;
-      this.restore = undefined;
-      try {
-        restore?.();
-      } catch {
-        // A closing or older Telegram host must not interrupt app navigation.
-      }
-    };
-  }
-
-  private disableVerticalSwipes(): (() => void) | undefined {
-    if (!this.supports(7, 7)) return;
-    const app = window.Telegram?.WebApp;
-    try {
-      if (
-        app &&
-        app.platform !== "unknown" &&
-        typeof app.disableVerticalSwipes === "function" &&
-        typeof app.enableVerticalSwipes === "function"
-      ) {
-        if (!app.isVerticalSwipesEnabled) return () => {};
-        app.disableVerticalSwipes();
-        return () => app.enableVerticalSwipes();
-      }
-
-      const toggle = (enabled: boolean) =>
-        this.postEvent(SWIPE_EVENT, { allow_vertical_swipe: enabled });
-      toggle(false);
-      return () => toggle(true);
-    } catch {
-      // Ordinary browsers and hosts without this API keep existing gestures.
-    }
   }
 }
 

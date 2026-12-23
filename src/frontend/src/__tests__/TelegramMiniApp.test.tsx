@@ -2,7 +2,6 @@ import { BracketGraph } from "@/components/tournaments/BracketGraph";
 import {
   type TelegramMiniAppApi,
   TelegramMiniAppService,
-  telegramMiniAppService,
 } from "@/services/telegram-mini-app.service";
 import type {
   TournamentMatchView,
@@ -13,7 +12,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 function miniApp(enabled = true, version = "8.0") {
-  const app: TelegramMiniAppApi = {
+  const app: TelegramMiniAppApi & { enableVerticalSwipes(): void } = {
     version,
     platform: "ios",
     isVerticalSwipesEnabled: enabled,
@@ -47,7 +46,7 @@ afterEach(() => {
 });
 
 describe("Telegram Mini App launch", () => {
-  it("requests fullscreen once, leaving the native controls and swipe policy alone", () => {
+  it("requests fullscreen and disables swipe-to-minimize once for the entire Mini App", () => {
     const app = {
       ...miniApp(),
       ready: vi.fn(),
@@ -66,7 +65,8 @@ describe("Telegram Mini App launch", () => {
     expect(app.requestFullscreen).toHaveBeenCalledOnce();
     expect(app.setHeaderColor).toHaveBeenCalledWith("#101010");
     expect(app.setBackgroundColor).toHaveBeenCalledWith("#101010");
-    expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
+    expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
+    expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
     expect(document.documentElement).toHaveAttribute("data-telegram-mini-app");
   });
 
@@ -83,6 +83,7 @@ describe("Telegram Mini App launch", () => {
     expect(app.ready).toHaveBeenCalledOnce();
     expect(app.expand).not.toHaveBeenCalled();
     expect(app.requestFullscreen).not.toHaveBeenCalled();
+    expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
   });
 
   it.each(["7.10", "8.0"])(
@@ -100,6 +101,7 @@ describe("Telegram Mini App launch", () => {
       expect(() => new TelegramMiniAppService().initialize()).not.toThrow();
       expect(app.ready).toHaveBeenCalledOnce();
       expect(app.expand).toHaveBeenCalledOnce();
+      expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
       expect(app.requestFullscreen).toHaveBeenCalledTimes(
         version === "7.10" ? 0 : 1,
       );
@@ -120,12 +122,17 @@ describe("Telegram Mini App launch", () => {
     expect(postEvent.mock.calls.map(([type]) => type)).toEqual([
       "web_app_set_header_color",
       "web_app_set_background_color",
+      "web_app_setup_swipe_behavior",
       "web_app_ready",
       "web_app_expand",
       "web_app_request_fullscreen",
       "web_app_request_safe_area",
       "web_app_request_content_safe_area",
     ]);
+    expect(postEvent).toHaveBeenCalledWith(
+      "web_app_setup_swipe_behavior",
+      '{"allow_vertical_swipe":false}',
+    );
     const bridge = window.Telegram?.WebView;
     const style = document.documentElement.style;
     bridge?.receiveEvent("safe_area_changed", { top: 47, bottom: 34 });
@@ -195,14 +202,12 @@ describe("Telegram Mini App launch", () => {
   });
 });
 
-describe("Telegram bracket swipe policy", () => {
+describe("Telegram Mini App swipe policy", () => {
   it("does nothing in an ordinary browser", () => {
     const send = vi.spyOn(window, "postMessage");
     const service = new TelegramMiniAppService();
     expect(service.isInTelegramMiniApp()).toBe(false);
-    const release = service.protectBracketGestures();
-    release();
-    release();
+    service.initialize();
     expect(send).not.toHaveBeenCalled();
     expect(window.Telegram).toBeUndefined();
   });
@@ -212,7 +217,7 @@ describe("Telegram bracket swipe policy", () => {
     window.Telegram = { WebApp: app };
     const service = new TelegramMiniAppService();
     expect(service.isInTelegramMiniApp()).toBe(false);
-    service.protectBracketGestures()();
+    service.initialize();
     expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
     expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
   });
@@ -223,7 +228,7 @@ describe("Telegram bracket swipe policy", () => {
     window.Telegram = { Login: { auth: vi.fn(), close: vi.fn() } };
     const service = new TelegramMiniAppService();
     expect(service.isInTelegramMiniApp()).toBe(false);
-    service.protectBracketGestures()();
+    service.initialize();
     expect(postEvent).not.toHaveBeenCalled();
   });
 
@@ -232,7 +237,7 @@ describe("Telegram bracket swipe policy", () => {
     vi.stubGlobal("external", { notify });
     const service = new TelegramMiniAppService();
     expect(service.isInTelegramMiniApp()).toBe(false);
-    service.protectBracketGestures()();
+    service.initialize();
     expect(notify).not.toHaveBeenCalled();
   });
 
@@ -244,7 +249,7 @@ describe("Telegram bracket swipe policy", () => {
       vi.stubGlobal("parent", { postMessage });
       const service = new TelegramMiniAppService();
       expect(service.isInTelegramMiniApp()).toBe(false);
-      service.protectBracketGestures()();
+      service.initialize();
       expect(postMessage).not.toHaveBeenCalled();
     },
   );
@@ -260,28 +265,18 @@ describe("Telegram bracket swipe policy", () => {
     expect(window.Telegram).toBeUndefined();
   });
 
-  it("disables host swipes while a bracket is active and restores them only after the last bracket leaves", () => {
-    const app = miniApp();
+  it("disables swipe-to-minimize on the first supported version even without fullscreen", () => {
+    const app = miniApp(true, "7.7");
     window.Telegram = { WebApp: app };
-    const service = new TelegramMiniAppService();
-    expect(service.isInTelegramMiniApp()).toBe(true);
-    const first = service.protectBracketGestures();
-    const second = service.protectBracketGestures();
-    expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
+    new TelegramMiniAppService().initialize();
     expect(app.isVerticalSwipesEnabled).toBe(false);
-    first();
-    first();
-    expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
-    second();
-    second();
-    expect(app.enableVerticalSwipes).toHaveBeenCalledOnce();
-    expect(app.isVerticalSwipesEnabled).toBe(true);
+    expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
   });
 
-  it("preserves a swipe policy that was already disabled before entering the bracket", () => {
+  it("preserves a swipe policy that was already disabled at launch", () => {
     const app = miniApp(false);
     window.Telegram = { WebApp: app };
-    new TelegramMiniAppService().protectBracketGestures()();
+    new TelegramMiniAppService().initialize();
     expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
     expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
     expect(app.isVerticalSwipesEnabled).toBe(false);
@@ -300,8 +295,11 @@ describe("Telegram bracket swipe policy", () => {
       WebView: { receiveEvent: vi.fn() },
     };
     window.Telegram = telegram;
-    const release = new TelegramMiniAppService().protectBracketGestures();
-    expect(postEvent).toHaveBeenCalledExactlyOnceWith(
+    const service = new TelegramMiniAppService();
+    service.initialize();
+    window.history.replaceState(null, "", "/players");
+    service.initialize();
+    expect(postEvent).toHaveBeenCalledWith(
       "web_app_setup_swipe_behavior",
       '{"allow_vertical_swipe":false}',
     );
@@ -309,11 +307,11 @@ describe("Telegram bracket swipe policy", () => {
     expect(telegram.Login.auth).not.toHaveBeenCalled();
     expect(telegram.Login.close).not.toHaveBeenCalled();
     expect(telegram.WebView.receiveEvent).not.toHaveBeenCalled();
-    release();
-    expect(postEvent).toHaveBeenLastCalledWith(
-      "web_app_setup_swipe_behavior",
-      '{"allow_vertical_swipe":true}',
-    );
+    expect(
+      postEvent.mock.calls.filter(
+        ([type]) => type === "web_app_setup_swipe_behavior",
+      ),
+    ).toHaveLength(1);
   });
 
   it("supports the desktop notify transport", () => {
@@ -324,15 +322,13 @@ describe("Telegram bracket swipe policy", () => {
     );
     const notify = vi.fn();
     vi.stubGlobal("external", { notify });
-    const release = new TelegramMiniAppService().protectBracketGestures();
-    expect(JSON.parse(notify.mock.calls[0][0])).toEqual({
-      eventType: "web_app_setup_swipe_behavior",
-      eventData: { allow_vertical_swipe: false },
-    });
-    release();
-    expect(
-      JSON.parse(notify.mock.calls[1][0]).eventData.allow_vertical_swipe,
-    ).toBe(true);
+    new TelegramMiniAppService().initialize();
+    expect(notify).toHaveBeenCalledWith(
+      JSON.stringify({
+        eventType: "web_app_setup_swipe_behavior",
+        eventData: { allow_vertical_swipe: false },
+      }),
+    );
   });
 
   it("supports Telegram Web after SPA navigation removes the launch hash, with a fixed Telegram target origin", () => {
@@ -345,16 +341,16 @@ describe("Telegram bracket swipe policy", () => {
     vi.stubGlobal("parent", { postMessage });
     const service = new TelegramMiniAppService();
     window.history.replaceState(null, "", "/tournaments/0?view=bracket");
-    const release = service.protectBracketGestures();
+    service.initialize();
     expect(service.isInTelegramMiniApp()).toBe(true);
-    expect(postMessage).toHaveBeenCalledExactlyOnceWith(
+    expect(postMessage).toHaveBeenCalledWith(
       '{"eventType":"web_app_setup_swipe_behavior","eventData":{"allow_vertical_swipe":false}}',
       "https://web.telegram.org",
     );
-    release();
-    expect(postMessage.mock.calls[1][1]).toBe("https://web.telegram.org");
     expect(
-      JSON.parse(postMessage.mock.calls[1][0]).eventData.allow_vertical_swipe,
+      postMessage.mock.calls.every(
+        ([, origin]) => origin === "https://web.telegram.org",
+      ),
     ).toBe(true);
   });
 
@@ -365,28 +361,31 @@ describe("Telegram bracket swipe policy", () => {
       const postEvent = vi.fn();
       window.Telegram = { WebApp: app };
       window.TelegramWebviewProxy = { postEvent };
-      new TelegramMiniAppService().protectBracketGestures()();
+      new TelegramMiniAppService().initialize();
       expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
-      expect(postEvent).not.toHaveBeenCalled();
+      expect(postEvent).not.toHaveBeenCalledWith(
+        "web_app_setup_swipe_behavior",
+        expect.anything(),
+      );
     },
   );
 
-  it("does not interrupt navigation if a host bridge throws during setup or cleanup", () => {
+  it("keeps launching even if the host rejects swipe setup", () => {
     window.history.replaceState(
       null,
       "",
       "/tournaments/0#tgWebAppVersion=8.0&tgWebAppPlatform=android",
     );
-    const postEvent = vi.fn<() => void>(() => {
-      throw new Error("Host not available");
+    const postEvent = vi.fn((event: string) => {
+      if (event === "web_app_setup_swipe_behavior")
+        throw new Error("Host not available");
     });
     window.TelegramWebviewProxy = { postEvent };
-    const service = new TelegramMiniAppService();
-    expect(() => service.protectBracketGestures()()).not.toThrow();
-    expect(postEvent).toHaveBeenCalledOnce();
-    postEvent.mockImplementationOnce(() => {});
-    const release = service.protectBracketGestures();
-    expect(release).not.toThrow();
+    expect(() => new TelegramMiniAppService().initialize()).not.toThrow();
+    expect(postEvent).toHaveBeenCalledWith(
+      "web_app_request_fullscreen",
+      expect.anything(),
+    );
   });
 });
 
@@ -439,7 +438,6 @@ function pointer(
 
 describe("Telegram full bracket interaction", () => {
   it("does not activate the service in a regular browser and keeps match controls working", () => {
-    const protect = vi.spyOn(telegramMiniAppService, "protectBracketGestures");
     const notify = vi.fn();
     vi.stubGlobal("external", { notify });
     const onSelect = vi.fn();
@@ -451,16 +449,16 @@ describe("Telegram full bracket interaction", () => {
         fullscreen
       />,
     );
-    expect(protect).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("match.card.1"));
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(match);
   });
   it.each([false, true])(
-    "scopes the swipe policy to an inline/fullscreen bracket and handles StrictMode cleanup (fullscreen=%s)",
+    "keeps swipes disabled when a bracket mounts, rerenders and unmounts (fullscreen=%s)",
     (fullscreen) => {
       const app = miniApp();
       window.Telegram = { WebApp: app };
+      new TelegramMiniAppService().initialize();
       const page = render(
         <StrictMode>
           <BracketGraph
@@ -484,13 +482,16 @@ describe("Telegram full bracket interaction", () => {
       );
       expect(app.isVerticalSwipesEnabled).toBe(false);
       page.unmount();
-      expect(app.isVerticalSwipesEnabled).toBe(true);
+      expect(app.isVerticalSwipesEnabled).toBe(false);
+      expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
+      expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
     },
   );
 
   it("preserves touch panning, pinch zoom, match taps and the search controls while host swipes are disabled", () => {
     const app = miniApp();
     window.Telegram = { WebApp: app };
+    new TelegramMiniAppService().initialize();
     const onSelect = vi.fn();
     render(
       <BracketGraph
