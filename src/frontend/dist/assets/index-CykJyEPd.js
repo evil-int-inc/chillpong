@@ -50583,188 +50583,6 @@ function useIsMobile(breakpoint = 768) {
   }, [breakpoint]);
   return isMobile;
 }
-const SWIPE_EVENT = "web_app_setup_swipe_behavior";
-const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
-const CLUB_BACKGROUND = "#101010";
-class TelegramMiniAppService {
-  constructor() {
-    __publicField(this, "initialized", false);
-    __publicField(this, "locks", 0);
-    __publicField(this, "restore");
-    // The router can remove launch parameters when opening a shared bracket URL.
-    __publicField(this, "launch", this.readLaunchParameters());
-  }
-  /** UI environment detection only; account authentication still uses verified proofs. */
-  isInTelegramMiniApp() {
-    var _a2, _b2, _c2;
-    if (typeof window === "undefined") return false;
-    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
-    const current = this.readLaunchParameters();
-    if (!this.hasLaunchContext({
-      version: current.version ?? this.launch.version,
-      platform: current.platform ?? this.launch.platform
-    }))
-      return false;
-    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
-  }
-  readLaunchParameters() {
-    if (typeof window === "undefined") return {};
-    const parameters = new URLSearchParams(window.location.hash.slice(1));
-    return {
-      version: parameters.get("tgWebAppVersion") ?? void 0,
-      platform: parameters.get("tgWebAppPlatform") ?? void 0
-    };
-  }
-  hasLaunchContext(context) {
-    var _a2;
-    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
-  }
-  supports(major, minor = 0) {
-    var _a2, _b2;
-    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
-    if (!version) return false;
-    const [currentMajor, currentMinor] = version.split(".").map(Number);
-    return currentMajor > major || currentMajor === major && currentMinor >= minor;
-  }
-  /** Run once per document so navigation never undoes a user's choice to collapse. */
-  initialize() {
-    var _a2, _b2, _c2;
-    if (this.initialized || !this.isInTelegramMiniApp()) return;
-    this.initialized = true;
-    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    const fullscreen = this.supports(8);
-    if (fullscreen) {
-      document.documentElement.dataset.telegramMiniApp = "";
-      if (!app) this.listenForInsets();
-    }
-    const send = (event, action, data) => {
-      try {
-        if (action) action.call(app);
-        else this.postEvent(event, data);
-      } catch {
-      }
-    };
-    if (fullscreen) {
-      const color = { color: CLUB_BACKGROUND };
-      send(
-        "web_app_set_header_color",
-        (_b2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _b2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-      send(
-        "web_app_set_background_color",
-        (_c2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _c2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-    }
-    send("web_app_ready", app == null ? void 0 : app.ready);
-    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
-      send("web_app_expand", app == null ? void 0 : app.expand);
-    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
-      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
-    }
-    if (fullscreen && !app) {
-      send("web_app_request_safe_area");
-      send("web_app_request_content_safe_area");
-    }
-  }
-  listenForInsets() {
-    const receiveEvent = (type, data) => {
-      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
-        return;
-      if (!data || typeof data !== "object") return;
-      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
-      for (const edge of ["top", "right", "bottom", "left"]) {
-        const value = data[edge];
-        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
-          document.documentElement.style.setProperty(
-            prefix2 + edge,
-            `${value}px`
-          );
-        }
-      }
-    };
-    if (window.parent !== window) {
-      window.addEventListener("message", (event) => {
-        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
-          return;
-        try {
-          const message = JSON.parse(event.data);
-          receiveEvent(message.eventType, message.eventData);
-        } catch {
-        }
-      });
-      return;
-    }
-    const listen = (bridge) => {
-      const previous = bridge.receiveEvent;
-      bridge.receiveEvent = (type, data) => {
-        receiveEvent(type, data);
-        previous.call(bridge, type, data);
-      };
-    };
-    window.Telegram ?? (window.Telegram = {});
-    const telegram = window.Telegram;
-    if (telegram.WebView) listen(telegram.WebView);
-    else telegram.WebView = { receiveEvent };
-    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
-    else window.TelegramGameProxy = { receiveEvent };
-  }
-  postEvent(eventType, eventData = "") {
-    const proxy = window.TelegramWebviewProxy;
-    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
-      proxy.postEvent(eventType, JSON.stringify(eventData));
-      return;
-    }
-    const payload = JSON.stringify({ eventType, eventData });
-    const external = window.external;
-    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
-    else if (window.parent !== window)
-      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
-  }
-  protectBracketGestures() {
-    if (!this.isInTelegramMiniApp()) return () => {
-    };
-    if (!this.locks) {
-      const restore = this.disableVerticalSwipes();
-      if (!restore) return () => {
-      };
-      this.restore = restore;
-    }
-    this.locks += 1;
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      this.locks -= 1;
-      if (this.locks) return;
-      const restore = this.restore;
-      this.restore = void 0;
-      try {
-        restore == null ? void 0 : restore();
-      } catch {
-      }
-    };
-  }
-  disableVerticalSwipes() {
-    var _a2;
-    if (!this.supports(7, 7)) return;
-    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    try {
-      if (app && app.platform !== "unknown" && typeof app.disableVerticalSwipes === "function" && typeof app.enableVerticalSwipes === "function") {
-        if (!app.isVerticalSwipesEnabled) return () => {
-        };
-        app.disableVerticalSwipes();
-        return () => app.enableVerticalSwipes();
-      }
-      const toggle = (enabled) => this.postEvent(SWIPE_EVENT, { allow_vertical_swipe: enabled });
-      toggle(false);
-      return () => toggle(true);
-    } catch {
-    }
-  }
-}
-const telegramMiniAppService = new TelegramMiniAppService();
 function MatchCard({
   match,
   players,
@@ -51323,12 +51141,6 @@ function BracketGraph({
   const { t, locale } = useI18n();
   const isMobile = useIsMobile();
   const dimensions = BRACKET_DIMENSIONS[variant];
-  const hasBracket = matches.length > 0;
-  reactExports.useEffect(() => {
-    if (hasBracket && telegramMiniAppService.isInTelegramMiniApp()) {
-      return telegramMiniAppService.protectBracketGestures();
-    }
-  }, [hasBracket]);
   const [playerSearch, setPlayerSearch] = reactExports.useState("");
   const [choices, setChoices] = reactExports.useState([]);
   const [feedback, setFeedback] = reactExports.useState(null);
@@ -55396,23 +55208,6 @@ function SignInDialog({
             "button",
             {
               type: "button",
-              className: "btn btn-primary h-auto min-h-12 py-3",
-              disabled: busy,
-              onClick: () => {
-                setUsedII(true);
-                setError("");
-                ii.login();
-              },
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { className: "size-5 shrink-0", "aria-hidden": "true" }),
-                t("Continue with Internet Identity")
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
               className: "btn btn-outline h-auto min-h-12 py-3",
               disabled: busy || !challenge.data || challenge.isFetching || challenge.isError,
               onClick: startTelegram,
@@ -55425,6 +55220,23 @@ function SignInDialog({
                   }
                 ) : /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "size-5 shrink-0", "aria-hidden": "true" }),
                 t("Continue with Telegram")
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "btn btn-primary h-auto min-h-12 py-3",
+              disabled: busy,
+              onClick: () => {
+                setUsedII(true);
+                setError("");
+                ii.login();
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { className: "size-5 shrink-0", "aria-hidden": "true" }),
+                t("Continue with Internet Identity")
               ]
             }
           )
@@ -55523,6 +55335,149 @@ function SignInProvider({ children }) {
     )
   ] }, signer ?? "anonymous") });
 }
+const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
+const CLUB_BACKGROUND = "#101010";
+class TelegramMiniAppService {
+  constructor() {
+    __publicField(this, "initialized", false);
+    // The router can remove launch parameters when opening a shared bracket URL.
+    __publicField(this, "launch", this.readLaunchParameters());
+  }
+  /** UI environment detection only; account authentication still uses verified proofs. */
+  isInTelegramMiniApp() {
+    var _a2, _b2, _c2;
+    if (typeof window === "undefined") return false;
+    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
+    const current = this.readLaunchParameters();
+    if (!this.hasLaunchContext({
+      version: current.version ?? this.launch.version,
+      platform: current.platform ?? this.launch.platform
+    }))
+      return false;
+    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
+  }
+  readLaunchParameters() {
+    if (typeof window === "undefined") return {};
+    const parameters = new URLSearchParams(window.location.hash.slice(1));
+    return {
+      version: parameters.get("tgWebAppVersion") ?? void 0,
+      platform: parameters.get("tgWebAppPlatform") ?? void 0
+    };
+  }
+  hasLaunchContext(context) {
+    var _a2;
+    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
+  }
+  supports(major, minor = 0) {
+    var _a2, _b2;
+    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
+    if (!version) return false;
+    const [currentMajor, currentMinor] = version.split(".").map(Number);
+    return currentMajor > major || currentMajor === major && currentMinor >= minor;
+  }
+  /** Run once per document so navigation never undoes a user's choice to collapse. */
+  initialize() {
+    var _a2, _b2, _c2;
+    if (this.initialized || !this.isInTelegramMiniApp()) return;
+    this.initialized = true;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    const fullscreen = this.supports(8);
+    if (fullscreen) {
+      document.documentElement.dataset.telegramMiniApp = "";
+      if (!app) this.listenForInsets();
+    }
+    const send = (event, action, data) => {
+      try {
+        if (action) action.call(app);
+        else this.postEvent(event, data);
+      } catch {
+      }
+    };
+    if (fullscreen) {
+      const color = { color: CLUB_BACKGROUND };
+      send(
+        "web_app_set_header_color",
+        (_b2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _b2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+      send(
+        "web_app_set_background_color",
+        (_c2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _c2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+    }
+    if (this.supports(7, 7) && (app == null ? void 0 : app.isVerticalSwipesEnabled) !== false) {
+      send("web_app_setup_swipe_behavior", app == null ? void 0 : app.disableVerticalSwipes, {
+        allow_vertical_swipe: false
+      });
+    }
+    send("web_app_ready", app == null ? void 0 : app.ready);
+    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
+      send("web_app_expand", app == null ? void 0 : app.expand);
+    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
+      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
+    }
+    if (fullscreen && !app) {
+      send("web_app_request_safe_area");
+      send("web_app_request_content_safe_area");
+    }
+  }
+  listenForInsets() {
+    const receiveEvent = (type, data) => {
+      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
+        return;
+      if (!data || typeof data !== "object") return;
+      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
+      for (const edge of ["top", "right", "bottom", "left"]) {
+        const value = data[edge];
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          document.documentElement.style.setProperty(
+            prefix2 + edge,
+            `${value}px`
+          );
+        }
+      }
+    };
+    if (window.parent !== window) {
+      window.addEventListener("message", (event) => {
+        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
+          return;
+        try {
+          const message = JSON.parse(event.data);
+          receiveEvent(message.eventType, message.eventData);
+        } catch {
+        }
+      });
+      return;
+    }
+    const listen = (bridge) => {
+      const previous = bridge.receiveEvent;
+      bridge.receiveEvent = (type, data) => {
+        receiveEvent(type, data);
+        previous.call(bridge, type, data);
+      };
+    };
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    if (telegram.WebView) listen(telegram.WebView);
+    else telegram.WebView = { receiveEvent };
+    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
+    else window.TelegramGameProxy = { receiveEvent };
+  }
+  postEvent(eventType, eventData = "") {
+    const proxy = window.TelegramWebviewProxy;
+    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
+      proxy.postEvent(eventType, JSON.stringify(eventData));
+      return;
+    }
+    const payload = JSON.stringify({ eventType, eventData });
+    const external = window.external;
+    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
+    else if (window.parent !== window)
+      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
+  }
+}
+const telegramMiniAppService = new TelegramMiniAppService();
 const themeService = {
   initialize() {
     document.documentElement.setAttribute("data-theme", "black");
