@@ -1,4 +1,5 @@
 export interface TelegramMiniAppApi {
+  initData?: string;
   version?: string;
   platform?: string;
   isExpanded?: boolean;
@@ -10,6 +11,7 @@ export interface TelegramMiniAppApi {
   ready?(): void;
   expand?(): void;
   requestFullscreen?(): void;
+  openLink?(url: string): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   isVerticalSwipesEnabled?: boolean;
@@ -40,6 +42,27 @@ export class TelegramMiniAppService {
   private initialized = false;
   // The router can remove launch parameters when opening a shared bracket URL.
   private readonly launch = this.initialLaunch();
+  // Capture before the router removes the launch hash. Never cache proof in storage.
+  private readonly launchData =
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData");
+
+  signInFields(): [string, string][] | null {
+    if (!this.isInTelegramMiniApp()) return null;
+    const raw = window.Telegram?.WebApp?.initData || this.launchData;
+    if (!raw || raw.length > 32768) return null;
+    const fields = new URLSearchParams(raw);
+    if (
+      !fields.has("signature") ||
+      !fields.has("user") ||
+      !fields.has("auth_date")
+    )
+      return null;
+    // Preserve the signed JSON verbatim and leave duplicate detection to the verifier.
+    fields.delete("hash");
+    return Array.from(fields.entries());
+  }
 
   private initialLaunch(): MiniAppLaunch {
     const launch = this.readLaunchParameters();
@@ -256,6 +279,72 @@ export class TelegramMiniAppService {
     else telegram.WebView = { receiveEvent };
     if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
     else window.TelegramGameProxy = { receiveEvent };
+  }
+
+  requestOAuth(url?: string) {
+    this.postEvent("oauth_request", url ? { url } : {});
+  }
+
+  openProfileInBrowser(): boolean {
+    if (!this.isInTelegramMiniApp()) return false;
+    const url = new URL("/profile", window.location.origin).href;
+    const app = window.Telegram?.WebApp;
+    try {
+      if (app?.openLink) app.openLink(url);
+      else if (this.supports(6, 1))
+        this.postEvent("web_app_open_link", { url });
+      else return false;
+      return true;
+    } catch {
+      // Let the ordinary link handle clients without the open-link capability.
+      return false;
+    }
+  }
+
+  // iOS can deliver replies through TelegramGameProxy, Android through
+  // Telegram.WebView. Subscribe only for this approval and preserve the
+  // existing SDK and layout handlers on both transports.
+  onOAuthEvent(receive: TelegramEventReceiver["receiveEvent"]) {
+    if (window.parent !== window) {
+      const listen = (event: MessageEvent) => {
+        if (
+          event.source !== window.parent ||
+          event.origin !== TELEGRAM_WEB_ORIGIN
+        )
+          return;
+        try {
+          const message =
+            typeof event.data === "string"
+              ? JSON.parse(event.data)
+              : event.data;
+          if (message?.eventType?.startsWith("oauth_"))
+            receive(message.eventType, message.eventData);
+        } catch {
+          // Ignore unrelated messages.
+        }
+      };
+      window.addEventListener("message", listen);
+      return () => window.removeEventListener("message", listen);
+    }
+    window.Telegram ??= {};
+    const telegram = window.Telegram;
+    const web = telegram.WebView;
+    const game = window.TelegramGameProxy;
+    const wrap = (previous?: TelegramEventReceiver): TelegramEventReceiver => ({
+      receiveEvent(type, data) {
+        if (type.startsWith("oauth_")) receive(type, data);
+        else previous?.receiveEvent(type, data);
+      },
+    });
+    const webReceiver = wrap(web);
+    const gameReceiver = wrap(game);
+    telegram.WebView = webReceiver;
+    window.TelegramGameProxy = gameReceiver;
+    return () => {
+      if (telegram.WebView === webReceiver) telegram.WebView = web;
+      if (window.TelegramGameProxy === gameReceiver)
+        window.TelegramGameProxy = game;
+    };
   }
 
   private postEvent(eventType: string, eventData: object | string = ""): void {

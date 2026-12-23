@@ -1,5 +1,6 @@
 import { useI18n } from "@/i18n";
 import { telegramLoginService } from "@/services/telegram-login.service";
+import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import {
   type TelegramSession,
   telegramSessionService,
@@ -8,6 +9,26 @@ import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useQuery } from "@tanstack/react-query";
 import { KeyRound, Loader2, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+async function prepareTelegram() {
+  let timer: number | undefined;
+  try {
+    return await Promise.race([
+      Promise.all([
+        telegramSessionService.prepare(),
+        telegramLoginService.load(),
+      ]),
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(
+          () => reject(new Error("Telegram sign-in timed out")),
+          25000,
+        );
+      }),
+    ]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 export function SignInDialog({
   onClose,
@@ -29,11 +50,8 @@ export function SignInDialog({
   // Prepare before the click to preserve user activation on mobile Safari.
   const challenge = useQuery({
     queryKey: ["telegramSignIn"],
-    queryFn: () =>
-      Promise.all([
-        telegramSessionService.prepare(),
-        telegramLoginService.load(),
-      ]),
+    queryFn: prepareTelegram,
+    networkMode: "always",
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -55,10 +73,12 @@ export function SignInDialog({
   useEffect(() => () => sdk?.close(), [sdk]);
 
   function close() {
-    if (phase !== "verifying") onClose();
+    attempt.current++;
+    window.clearTimeout(timeout.current);
+    onClose();
   }
 
-  function startTelegram() {
+  async function startTelegram() {
     if (busy || !challenge.data || challenge.isFetching) return;
     setUsedII(false);
     setError("");
@@ -66,19 +86,46 @@ export function SignInDialog({
     const { request } = prepared;
     const current = ++attempt.current;
     let submitted = false;
-    function fail() {
+    function fail(
+      message = "Telegram sign-in failed or was cancelled. Please try again.",
+    ) {
       if (attempt.current !== current) return;
       attempt.current++;
       window.clearTimeout(timeout.current);
       login.close();
       setPhase("idle");
-      setError("Telegram sign-in failed or was cancelled. Please try again.");
+      setError(message);
       void challenge.refetch();
     }
+    function begin(stage: "waiting" | "verifying") {
+      setPhase(stage);
+      window.clearTimeout(timeout.current);
+      timeout.current = window.setTimeout(
+        () => fail("Telegram sign-in timed out. Please try again."),
+        stage === "waiting" ? 60000 : 45000,
+      );
+    }
+    function finish(session: TelegramSession) {
+      if (attempt.current !== current) return;
+      attempt.current++;
+      window.clearTimeout(timeout.current);
+      onSignedIn(session);
+    }
     if (Number(request.expiresAt / 1_000_000n) <= Date.now()) return fail();
-    setPhase("waiting");
-    timeout.current = window.setTimeout(fail, 120_000);
     try {
+      const fields = telegramMiniAppService.signInFields();
+      if (fields) {
+        begin("verifying");
+        const session = await telegramSessionService.completeMiniApp(
+          prepared,
+          fields,
+        );
+        if (attempt.current !== current) return;
+        if (session) return finish(session);
+        // A legacy link needs one OpenID approval to bind the two IDs.
+        // The backend keeps the challenge usable when launch data is declined.
+      }
+      begin("waiting");
       login.auth(
         {
           client_id: Number(request.clientId),
@@ -88,13 +135,16 @@ export function SignInDialog({
         },
         (result) => {
           if (attempt.current !== current || submitted) return;
-          window.clearTimeout(timeout.current);
+          if (result.error === "oauth_unsupported")
+            return fail(
+              "This version of Telegram cannot approve sign-in here.",
+            );
           if (result.error || !result.id_token) return fail();
           submitted = true;
-          setPhase("verifying");
+          begin("verifying");
           void telegramSessionService
             .complete(prepared, result.id_token)
-            .then(onSignedIn, fail);
+            .then(finish, () => fail());
         },
       );
     } catch {
@@ -136,7 +186,6 @@ export function SignInDialog({
             type="button"
             aria-label={t("Close")}
             className="btn btn-ghost btn-square self-start"
-            disabled={phase === "verifying"}
             onClick={close}
           >
             <X aria-hidden="true" />
@@ -201,6 +250,27 @@ export function SignInDialog({
             {t(error)}
           </p>
         ) : null}
+        {error && !busy && telegramMiniAppService.isInTelegramMiniApp() && (
+          <div className="mt-3 text-sm">
+            <p>
+              {t(
+                "Sign in with Telegram on the website once, then reopen the Mini App.",
+              )}
+            </p>
+            <a
+              href="/profile"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => {
+                if (telegramMiniAppService.openProfileInBrowser())
+                  event.preventDefault();
+              }}
+              className="btn btn-link px-0"
+            >
+              {t("Open ChillPong in browser")}
+            </a>
+          </div>
+        )}
         {usedII && ii.isLoginError && (
           <p role="alert" className="mt-4 text-sm text-error">
             {t(

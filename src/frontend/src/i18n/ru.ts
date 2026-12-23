@@ -900,6 +900,13 @@ export const ru = {
     "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
   "Signed in with Telegram": "Вход через Telegram",
   "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Telegram sign-in timed out. Please try again.":
+    "Время ожидания входа через Telegram истекло. Попробуйте ещё раз.",
+  "This version of Telegram cannot approve sign-in here.":
+    "В этой версии Telegram нельзя подтвердить вход прямо в мини-приложении.",
+  "Sign in with Telegram on the website once, then reopen the Mini App.":
+    "Войдите через Telegram один раз на сайте, затем заново откройте мини-приложение.",
+  "Open ChillPong in browser": "Открыть ChillPong в браузере",
   "Telegram sign-in failed or was cancelled. Please try again.":
     "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
   "Internet Identity sign-in failed or was cancelled. Please try again.":

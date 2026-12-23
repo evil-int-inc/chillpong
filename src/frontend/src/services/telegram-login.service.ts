@@ -1,6 +1,7 @@
-import type {
-  TelegramEventReceiver,
-  TelegramMiniAppApi,
+import {
+  type TelegramEventReceiver,
+  type TelegramMiniAppApi,
+  telegramMiniAppService,
 } from "@/services/telegram-mini-app.service";
 
 export interface TelegramLoginResult {
@@ -39,6 +40,101 @@ declare global {
 const TELEGRAM_ORIGIN = "https://oauth.telegram.org";
 const SDK_URL = "https://oauth.telegram.org/js/telegram-login.js?6";
 const POPUP_CLOSE_GRACE_MS = 1_000;
+
+// Use Telegram Login's in-app exchange without letting the popup SDK fall
+// back to a browser that cannot post the approval back to this WebView.
+class MiniAppTelegramLogin implements TelegramLoginSdk {
+  private dispose?: () => void;
+
+  close() {
+    this.dispose?.();
+    this.dispose = undefined;
+  }
+
+  auth(
+    options: TelegramLoginOptions,
+    callback: (result: TelegramLoginResult) => void,
+  ) {
+    this.close();
+    const controller = new AbortController();
+    const { signal } = controller;
+    let stage: "probe" | "request" | "approval" | "exchange" = "probe";
+    const finish = (result: TelegramLoginResult) => {
+      if (signal.aborted) return;
+      this.close();
+      callback(result);
+    };
+    const request = async (params: URLSearchParams) => {
+      const response = await fetch(`${TELEGRAM_ORIGIN}/inapp?${params}`, {
+        signal,
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!response.ok) throw new Error("Telegram authorization failed");
+      return response.json();
+    };
+    const receive = async (type: string, data: unknown) => {
+      if (signal.aborted) return;
+      if (type === "oauth_result_failed") return finish({ error: "cancelled" });
+      if (type === "oauth_supported" && stage === "probe") {
+        window.clearTimeout(probe);
+        stage = "request";
+        const { url } = await request(
+          new URLSearchParams({
+            scope: ["openid", ...options.scope].join(" "),
+            origin: window.location.origin,
+            client_id: String(options.client_id),
+            response_type: "id_token",
+            nonce: options.nonce,
+          }),
+        );
+        if (signal.aborted) return;
+        const link = new URL(url);
+        if (
+          !(
+            (link.origin === "https://t.me" && link.pathname === "/oauth") ||
+            (link.protocol === "tg:" &&
+              (link.hostname === "oauth" ||
+                (link.hostname === "resolve" &&
+                  link.searchParams.get("domain") === "oauth")))
+          )
+        ) {
+          return finish({ error: "invalid_oauth_link" });
+        }
+        stage = "approval";
+        telegramMiniAppService.requestOAuth(url);
+      } else if (type === "oauth_result_confirmed" && stage === "approval") {
+        stage = "exchange";
+        const payload = typeof data === "string" ? JSON.parse(data) : data;
+        const code = new URL(payload.result_url).searchParams.get("token");
+        if (!code) return finish({ error: "missing_token" });
+        const { result } = await request(new URLSearchParams({ code }));
+        finish(
+          typeof result === "string" && result
+            ? { id_token: result }
+            : { error: "missing_id_token" },
+        );
+      }
+    };
+    const unsubscribe = telegramMiniAppService.onOAuthEvent((type, data) => {
+      void receive(type, data).catch(() => finish({ error: "oauth_failed" }));
+    });
+    const probe = window.setTimeout(
+      () => finish({ error: "oauth_unsupported" }),
+      2500,
+    );
+    this.dispose = () => {
+      controller.abort();
+      window.clearTimeout(probe);
+      unsubscribe();
+    };
+    try {
+      telegramMiniAppService.requestOAuth();
+    } catch {
+      finish({ error: "oauth_unsupported" });
+    }
+  }
+}
 
 class BrowserTelegramLogin implements TelegramLoginSdk {
   private dispose: (() => void) | undefined;
@@ -146,10 +242,13 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
 }
 
 export class TelegramLoginService {
+  private miniAppLogin = new MiniAppTelegramLogin();
   private loading: Promise<TelegramLoginSdk> | undefined;
   private browserLogin: TelegramLoginSdk | undefined;
 
   load(): Promise<TelegramLoginSdk> {
+    if (telegramMiniAppService.isInTelegramMiniApp())
+      return Promise.resolve(this.miniAppLogin);
     if (typeof window.TelegramWebviewProxy?.postEvent !== "function") {
       this.browserLogin ??= new BrowserTelegramLogin();
       return Promise.resolve(this.browserLogin);

@@ -493,6 +493,7 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     bootstrapOwner(): Promise<void>;
     completeTelegramLink(idToken: string): Promise<User>;
+    completeTelegramMiniAppSignIn(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<SignIn | null>;
     completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
@@ -534,7 +535,7 @@ export interface backendInterface {
     updateTournament(id: bigint, input: TournamentInput): Promise<Tournament>;
     updateUser(userId: UserId, input: UserInput): Promise<User>;
 }
-import type { Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, Result as _Result, Result__1 as _Result__1, Role as _Role, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, Result as _Result, Result__1 as _Result__1, Role as _Role, SignIn as _SignIn, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _immutableObjectStorageBlobsAreLive(arg0: Array<Uint8Array>): Promise<Array<boolean>> {
@@ -719,6 +720,20 @@ export class Backend implements backendInterface {
             return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
         }
     }
+    async completeTelegramMiniAppSignIn(arg0: Array<[string, string]>, arg1: Uint8Array): Promise<SignIn | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.completeTelegramMiniAppSignIn(arg0, arg1);
+                return from_candid_opt_n58(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.completeTelegramMiniAppSignIn(arg0, arg1);
+            return from_candid_opt_n58(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async completeTelegramSignIn(arg0: string, arg1: Uint8Array): Promise<SignIn> {
         if (this.processError) {
             try {
@@ -737,41 +752,41 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.createPlayer(arg0);
-                return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+                return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.createPlayer(arg0);
-            return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+            return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
         }
     }
     async createTournament(arg0: TournamentInput): Promise<Tournament> {
         if (this.processError) {
             try {
-                const result = await this.actor.createTournament(to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg0));
-                return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.createTournament(to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg0));
+                return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.createTournament(to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg0));
-            return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.createTournament(to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg0));
+            return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
         }
     }
     async createUser(arg0: UserId, arg1: UserInput): Promise<User> {
         if (this.processError) {
             try {
-                const result = await this.actor.createUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.createUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
                 return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.createUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.createUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
             return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
         }
     }
@@ -779,42 +794,42 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.deletePlayer(arg0);
-                return from_candid_DeletePlayerResult_n74(this._uploadFile, this._downloadFile, result);
+                return from_candid_DeletePlayerResult_n75(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.deletePlayer(arg0);
-            return from_candid_DeletePlayerResult_n74(this._uploadFile, this._downloadFile, result);
+            return from_candid_DeletePlayerResult_n75(this._uploadFile, this._downloadFile, result);
         }
     }
     async deleteTournament(arg0: bigint): Promise<DeleteTournamentResult> {
         if (this.processError) {
             try {
                 const result = await this.actor.deleteTournament(arg0);
-                return from_candid_DeleteTournamentResult_n78(this._uploadFile, this._downloadFile, result);
+                return from_candid_DeleteTournamentResult_n79(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.deleteTournament(arg0);
-            return from_candid_DeleteTournamentResult_n78(this._uploadFile, this._downloadFile, result);
+            return from_candid_DeleteTournamentResult_n79(this._uploadFile, this._downloadFile, result);
         }
     }
     async execute(arg0: string): Promise<Result> {
         if (this.processError) {
             try {
                 const result = await this.actor.execute(arg0);
-                return from_candid_Result_n81(this._uploadFile, this._downloadFile, result);
+                return from_candid_Result_n82(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.execute(arg0);
-            return from_candid_Result_n81(this._uploadFile, this._downloadFile, result);
+            return from_candid_Result_n82(this._uploadFile, this._downloadFile, result);
         }
     }
     async getApiDoc(): Promise<string> {
@@ -835,42 +850,42 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getCallerProfile();
-                return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getCallerProfile();
-            return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getCallerTelegramLink(): Promise<Link | null> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getCallerTelegramLink();
                 return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getCallerTelegramLink();
+            const result = await this.actor.getCallerProfile();
             return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getCallerTelegramLink(): Promise<Link | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCallerTelegramLink();
+                return from_candid_opt_n91(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCallerTelegramLink();
+            return from_candid_opt_n91(this._uploadFile, this._downloadFile, result);
         }
     }
     async getCallerUserRole(): Promise<UserRole> {
         if (this.processError) {
             try {
                 const result = await this.actor.getCallerUserRole();
-                return from_candid_UserRole_n91(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRole_n92(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getCallerUserRole();
-            return from_candid_UserRole_n91(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRole_n92(this._uploadFile, this._downloadFile, result);
         }
     }
     async getMyRole(): Promise<Role | null> {
@@ -891,14 +906,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getTelegramLinkConfig();
-                return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+                return from_candid_Config_n94(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getTelegramLinkConfig();
-            return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+            return from_candid_Config_n94(this._uploadFile, this._downloadFile, result);
         }
     }
     async getTelegramSignInSignature(): Promise<Uint8Array> {
@@ -919,84 +934,84 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getTournament(arg0);
-                return from_candid_opt_n95(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getTournament(arg0);
-            return from_candid_opt_n95(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getTournamentState(arg0: bigint): Promise<TournamentState | null> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getTournamentState(arg0);
                 return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getTournamentState(arg0);
+            const result = await this.actor.getTournament(arg0);
             return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getTournamentState(arg0: bigint): Promise<TournamentState | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTournamentState(arg0);
+                return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTournamentState(arg0);
+            return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
         }
     }
     async getTournaments(): Promise<Array<Tournament>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getTournaments();
-                return from_candid_vec_n97(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getTournaments();
-            return from_candid_vec_n97(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUser(arg0: UserId): Promise<User | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getUser(arg0);
-                return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getUser(arg0);
-            return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUserByUsername(arg0: string): Promise<User | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getUserByUsername(arg0);
-                return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getUserByUsername(arg0);
-            return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
         }
     }
     async grantAdminRole(arg0: UserId): Promise<UserRoleView> {
         if (this.processError) {
             try {
                 const result = await this.actor.grantAdminRole(arg0);
-                return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.grantAdminRole(arg0);
-            return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
         }
     }
     async isCallerAdmin(): Promise<boolean> {
@@ -1017,70 +1032,70 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.linkPlayerToUser(arg0, arg1);
-                return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+                return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.linkPlayerToUser(arg0, arg1);
-            return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+            return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
         }
     }
     async listPlayers(): Promise<Array<GlobalPlayerView>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listPlayers();
-                return from_candid_vec_n100(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.listPlayers();
-            return from_candid_vec_n100(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async listUsers(): Promise<Array<User>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.listUsers();
                 return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listUsers();
+            const result = await this.actor.listPlayers();
             return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
         }
     }
-    async listUsersWithRoles(): Promise<Array<UserRoleView>> {
+    async listUsers(): Promise<Array<User>> {
         if (this.processError) {
             try {
-                const result = await this.actor.listUsersWithRoles();
+                const result = await this.actor.listUsers();
                 return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listUsersWithRoles();
+            const result = await this.actor.listUsers();
             return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async listUsersWithRoles(): Promise<Array<UserRoleView>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.listUsersWithRoles();
+                return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.listUsersWithRoles();
+            return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
         }
     }
     async revokeAdminRole(arg0: UserId): Promise<UserRoleView> {
         if (this.processError) {
             try {
                 const result = await this.actor.revokeAdminRole(arg0);
-                return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.revokeAdminRole(arg0);
-            return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
         }
     }
     async saveCallerProfile(arg0: ProfileInput): Promise<User> {
@@ -1114,14 +1129,14 @@ export class Backend implements backendInterface {
     async setTelegramLinkConfig(arg0: string | null): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n103(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n103(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
@@ -1174,14 +1189,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.unlinkPlayerFromUser(arg0);
-                return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+                return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.unlinkPlayerFromUser(arg0);
-            return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+            return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
         }
     }
     async unlinkTelegram(): Promise<User> {
@@ -1202,62 +1217,62 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.updatePlayer(arg0, arg1);
-                return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+                return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.updatePlayer(arg0, arg1);
-            return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+            return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
         }
     }
     async updateTournament(arg0: bigint, arg1: TournamentInput): Promise<Tournament> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg1));
-                return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg1));
+                return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg1));
-            return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg1));
+            return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
         }
     }
     async updateUser(arg0: UserId, arg1: UserInput): Promise<User> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.updateUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
                 return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.updateUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
             return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
         }
     }
 }
-function from_candid_Cell_n85(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Cell): Cell {
-    return from_candid_record_n86(_uploadFile, _downloadFile, value);
+function from_candid_Cell_n86(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Cell): Cell {
+    return from_candid_record_n87(_uploadFile, _downloadFile, value);
 }
-function from_candid_Config_n93(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Config): Config {
-    return from_candid_record_n94(_uploadFile, _downloadFile, value);
+function from_candid_Config_n94(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Config): Config {
+    return from_candid_record_n95(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeletePlayerError_n76(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeletePlayerError): DeletePlayerError {
-    return from_candid_variant_n77(_uploadFile, _downloadFile, value);
+function from_candid_DeletePlayerError_n77(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeletePlayerError): DeletePlayerError {
+    return from_candid_variant_n78(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeletePlayerResult_n74(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeletePlayerResult): DeletePlayerResult {
-    return from_candid_variant_n75(_uploadFile, _downloadFile, value);
+function from_candid_DeletePlayerResult_n75(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeletePlayerResult): DeletePlayerResult {
+    return from_candid_variant_n76(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeleteTournamentError_n80(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeleteTournamentError): DeleteTournamentError {
-    return from_candid_variant_n77(_uploadFile, _downloadFile, value);
+function from_candid_DeleteTournamentError_n81(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeleteTournamentError): DeleteTournamentError {
+    return from_candid_variant_n78(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeleteTournamentResult_n78(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeleteTournamentResult): DeleteTournamentResult {
-    return from_candid_variant_n79(_uploadFile, _downloadFile, value);
+function from_candid_DeleteTournamentResult_n79(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DeleteTournamentResult): DeleteTournamentResult {
+    return from_candid_variant_n80(_uploadFile, _downloadFile, value);
 }
 function from_candid_Error_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Error): Error_ {
     return from_candid_variant_n11(_uploadFile, _downloadFile, value);
@@ -1265,8 +1280,8 @@ function from_candid_Error_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint
 async function from_candid_ExternalBlob_n57(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ExternalBlob): Promise<ExternalBlob> {
     return await _downloadFile(value);
 }
-function from_candid_GlobalPlayerView_n58(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _GlobalPlayerView): GlobalPlayerView {
-    return from_candid_record_n59(_uploadFile, _downloadFile, value);
+function from_candid_GlobalPlayerView_n59(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _GlobalPlayerView): GlobalPlayerView {
+    return from_candid_record_n60(_uploadFile, _downloadFile, value);
 }
 function from_candid_MatchSource_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MatchSource): MatchSource {
     return from_candid_variant_n41(_uploadFile, _downloadFile, value);
@@ -1274,8 +1289,8 @@ function from_candid_MatchSource_n40(_uploadFile: (file: ExternalBlob) => Promis
 function from_candid_Result__1_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result__1): Result__1 {
     return from_candid_variant_n9(_uploadFile, _downloadFile, value);
 }
-function from_candid_Result_n81(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result): Result {
-    return from_candid_record_n82(_uploadFile, _downloadFile, value);
+function from_candid_Result_n82(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result): Result {
+    return from_candid_record_n83(_uploadFile, _downloadFile, value);
 }
 function from_candid_Role_n54(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Role): Role {
     return from_candid_variant_n55(_uploadFile, _downloadFile, value);
@@ -1286,8 +1301,8 @@ function from_candid_TournamentBracket_n38(_uploadFile: (file: ExternalBlob) => 
 function from_candid_TournamentElimination_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentElimination): TournamentElimination {
     return from_candid_variant_n27(_uploadFile, _downloadFile, value);
 }
-function from_candid_TournamentFormat_n70(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentFormat): TournamentFormat {
-    return from_candid_variant_n71(_uploadFile, _downloadFile, value);
+function from_candid_TournamentFormat_n71(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentFormat): TournamentFormat {
+    return from_candid_variant_n72(_uploadFile, _downloadFile, value);
 }
 function from_candid_TournamentMatchStatus_n36(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentMatchStatus): TournamentMatchStatus {
     return from_candid_variant_n37(_uploadFile, _downloadFile, value);
@@ -1304,8 +1319,8 @@ function from_candid_TournamentPlayer_n43(_uploadFile: (file: ExternalBlob) => P
 function from_candid_TournamentState_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentState): TournamentState {
     return from_candid_record_n25(_uploadFile, _downloadFile, value);
 }
-function from_candid_TournamentStatus_n68(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentStatus): TournamentStatus {
-    return from_candid_variant_n69(_uploadFile, _downloadFile, value);
+function from_candid_TournamentStatus_n69(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentStatus): TournamentStatus {
+    return from_candid_variant_n70(_uploadFile, _downloadFile, value);
 }
 function from_candid_TournamentTableStatus_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentTableStatus): TournamentTableStatus {
     return from_candid_variant_n32(_uploadFile, _downloadFile, value);
@@ -1313,20 +1328,20 @@ function from_candid_TournamentTableStatus_n31(_uploadFile: (file: ExternalBlob)
 function from_candid_TournamentTable_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TournamentTable): TournamentTable {
     return from_candid_record_n30(_uploadFile, _downloadFile, value);
 }
-function from_candid_Tournament_n66(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Tournament): Tournament {
-    return from_candid_record_n67(_uploadFile, _downloadFile, value);
+function from_candid_Tournament_n67(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Tournament): Tournament {
+    return from_candid_record_n68(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRoleView_n98(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRoleView): UserRoleView {
-    return from_candid_record_n99(_uploadFile, _downloadFile, value);
+function from_candid_UserRoleView_n99(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRoleView): UserRoleView {
+    return from_candid_record_n100(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRole_n91(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
-    return from_candid_variant_n92(_uploadFile, _downloadFile, value);
+function from_candid_UserRole_n92(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
+    return from_candid_variant_n93(_uploadFile, _downloadFile, value);
 }
 async function from_candid_User_n51(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _User): Promise<User> {
     return await from_candid_record_n52(_uploadFile, _downloadFile, value);
 }
-function from_candid_Value_n87(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Value): Value {
-    return from_candid_variant_n88(_uploadFile, _downloadFile, value);
+function from_candid_Value_n88(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Value): Value {
+    return from_candid_variant_n89(_uploadFile, _downloadFile, value);
 }
 function from_candid__ImmutableObjectStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __ImmutableObjectStorageRefillResult): _ImmutableObjectStorageRefillResult {
     return from_candid_record_n5(_uploadFile, _downloadFile, value);
@@ -1343,23 +1358,47 @@ function from_candid_opt_n53(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 async function from_candid_opt_n56(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_ExternalBlob]): Promise<ExternalBlob | null> {
     return value.length === 0 ? null : await from_candid_ExternalBlob_n57(_uploadFile, _downloadFile, value[0]);
 }
+function from_candid_opt_n58(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_SignIn]): SignIn | null {
+    return value.length === 0 ? null : value[0];
+}
 function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
     return value.length === 0 ? null : value[0];
 }
-async function from_candid_opt_n89(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_User]): Promise<User | null> {
+async function from_candid_opt_n90(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_User]): Promise<User | null> {
     return value.length === 0 ? null : await from_candid_User_n51(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n90(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Link]): Link | null {
+function from_candid_opt_n91(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Link]): Link | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n95(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Tournament]): Tournament | null {
-    return value.length === 0 ? null : from_candid_Tournament_n66(_uploadFile, _downloadFile, value[0]);
+function from_candid_opt_n96(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Tournament]): Tournament | null {
+    return value.length === 0 ? null : from_candid_Tournament_n67(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n96(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TournamentState]): TournamentState | null {
+function from_candid_opt_n97(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TournamentState]): TournamentState | null {
     return value.length === 0 ? null : from_candid_TournamentState_n24(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_record_n100(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _UserId;
+    username: string;
+    displayName: string;
+    role: [] | [_Role];
+    avatarUrl: [] | [string];
+}): {
+    id: UserId;
+    username: string;
+    displayName: string;
+    role?: Role;
+    avatarUrl?: string;
+} {
+    return {
+        id: value.id,
+        username: value.username,
+        displayName: value.displayName,
+        role: record_opt_to_undefined(from_candid_opt_n53(_uploadFile, _downloadFile, value.role)),
+        avatarUrl: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.avatarUrl))
+    };
 }
 function from_candid_record_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     elimination: _TournamentElimination;
@@ -1562,7 +1601,7 @@ async function from_candid_record_n52(_uploadFile: (file: ExternalBlob) => Promi
         avatar: record_opt_to_undefined(await from_candid_opt_n56(_uploadFile, _downloadFile, value.avatar))
     };
 }
-function from_candid_record_n59(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n60(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: bigint;
     userId: [] | [_UserId];
     name: string;
@@ -1589,7 +1628,7 @@ function from_candid_record_n59(_uploadFile: (file: ExternalBlob) => Promise<Uin
         skillLevel: value.skillLevel
     };
 }
-function from_candid_record_n67(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n68(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: bigint;
     status: _TournamentStatus;
     title: string;
@@ -1614,7 +1653,7 @@ function from_candid_record_n67(_uploadFile: (file: ExternalBlob) => Promise<Uin
 } {
     return {
         id: value.id,
-        status: from_candid_TournamentStatus_n68(_uploadFile, _downloadFile, value.status),
+        status: from_candid_TournamentStatus_n69(_uploadFile, _downloadFile, value.status),
         title: value.title,
         venue: value.venue,
         startsAt: value.startsAt,
@@ -1622,10 +1661,10 @@ function from_candid_record_n67(_uploadFile: (file: ExternalBlob) => Promise<Uin
         description: value.description,
         updatedAt: value.updatedAt,
         capacity: value.capacity,
-        format: from_candid_TournamentFormat_n70(_uploadFile, _downloadFile, value.format)
+        format: from_candid_TournamentFormat_n71(_uploadFile, _downloadFile, value.format)
     };
 }
-function from_candid_record_n82(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n83(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     hasMore: boolean;
     rows: Array<Array<_Cell>>;
 }): {
@@ -1634,10 +1673,10 @@ function from_candid_record_n82(_uploadFile: (file: ExternalBlob) => Promise<Uin
 } {
     return {
         hasMore: value.hasMore,
-        rows: from_candid_vec_n83(_uploadFile, _downloadFile, value.rows)
+        rows: from_candid_vec_n84(_uploadFile, _downloadFile, value.rows)
     };
 }
-function from_candid_record_n86(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n87(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     value: _Value;
     name: string;
 }): {
@@ -1645,38 +1684,17 @@ function from_candid_record_n86(_uploadFile: (file: ExternalBlob) => Promise<Uin
     name: string;
 } {
     return {
-        value: from_candid_Value_n87(_uploadFile, _downloadFile, value.value),
+        value: from_candid_Value_n88(_uploadFile, _downloadFile, value.value),
         name: value.name
     };
 }
-function from_candid_record_n94(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n95(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     clientId: [] | [string];
 }): {
     clientId?: string;
 } {
     return {
         clientId: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.clientId))
-    };
-}
-function from_candid_record_n99(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    id: _UserId;
-    username: string;
-    displayName: string;
-    role: [] | [_Role];
-    avatarUrl: [] | [string];
-}): {
-    id: UserId;
-    username: string;
-    displayName: string;
-    role?: Role;
-    avatarUrl?: string;
-} {
-    return {
-        id: value.id,
-        username: value.username,
-        displayName: value.displayName,
-        role: record_opt_to_undefined(from_candid_opt_n53(_uploadFile, _downloadFile, value.role)),
-        avatarUrl: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.avatarUrl))
     };
 }
 function from_candid_variant_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -1889,7 +1907,7 @@ function from_candid_variant_n55(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): Role {
     return "admin" in value ? Role.admin : value;
 }
-function from_candid_variant_n69(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n70(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     upcoming: null;
 } | {
     live: null;
@@ -1898,14 +1916,14 @@ function from_candid_variant_n69(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): TournamentStatus {
     return "upcoming" in value ? TournamentStatus.upcoming : "live" in value ? TournamentStatus.live : "completed" in value ? TournamentStatus.completed : value;
 }
-function from_candid_variant_n71(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n72(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     doubles: null;
 } | {
     singles: null;
 }): TournamentFormat {
     return "doubles" in value ? TournamentFormat.doubles : "singles" in value ? TournamentFormat.singles : value;
 }
-function from_candid_variant_n75(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n76(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     ok: null;
 } | {
     err: _DeletePlayerError;
@@ -1921,17 +1939,17 @@ function from_candid_variant_n75(_uploadFile: (file: ExternalBlob) => Promise<Ui
         ok: value.ok
     } : "err" in value ? {
         __kind__: "err",
-        err: from_candid_DeletePlayerError_n76(_uploadFile, _downloadFile, value.err)
+        err: from_candid_DeletePlayerError_n77(_uploadFile, _downloadFile, value.err)
     } : value;
 }
-function from_candid_variant_n77(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n78(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     notAuthorized: null;
 } | {
     notFound: null;
 }): DeletePlayerError {
     return "notAuthorized" in value ? DeletePlayerError.notAuthorized : "notFound" in value ? DeletePlayerError.notFound : value;
 }
-function from_candid_variant_n79(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n80(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     ok: null;
 } | {
     err: _DeleteTournamentError;
@@ -1947,10 +1965,10 @@ function from_candid_variant_n79(_uploadFile: (file: ExternalBlob) => Promise<Ui
         ok: value.ok
     } : "err" in value ? {
         __kind__: "err",
-        err: from_candid_DeleteTournamentError_n80(_uploadFile, _downloadFile, value.err)
+        err: from_candid_DeleteTournamentError_n81(_uploadFile, _downloadFile, value.err)
     } : value;
 }
-function from_candid_variant_n88(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n89(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     int: bigint;
 } | {
     nat: bigint;
@@ -2020,7 +2038,7 @@ function from_candid_variant_n9(_uploadFile: (file: ExternalBlob) => Promise<Uin
         err: from_candid_Error_n10(_uploadFile, _downloadFile, value.err)
     } : value;
 }
-function from_candid_variant_n92(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n93(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     admin: null;
 } | {
     user: null;
@@ -2029,14 +2047,14 @@ function from_candid_variant_n92(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): UserRole {
     return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
 }
-function from_candid_vec_n100(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_GlobalPlayerView>): Array<GlobalPlayerView> {
-    return value.map((x)=>from_candid_GlobalPlayerView_n58(_uploadFile, _downloadFile, x));
+function from_candid_vec_n101(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_GlobalPlayerView>): Array<GlobalPlayerView> {
+    return value.map((x)=>from_candid_GlobalPlayerView_n59(_uploadFile, _downloadFile, x));
 }
-async function from_candid_vec_n101(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_User>): Promise<Array<User>> {
+async function from_candid_vec_n102(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_User>): Promise<Array<User>> {
     return await Promise.all(value.map(async (x)=>await from_candid_User_n51(_uploadFile, _downloadFile, x)));
 }
-function from_candid_vec_n102(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserRoleView>): Array<UserRoleView> {
-    return value.map((x)=>from_candid_UserRoleView_n98(_uploadFile, _downloadFile, x));
+function from_candid_vec_n103(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserRoleView>): Array<UserRoleView> {
+    return value.map((x)=>from_candid_UserRoleView_n99(_uploadFile, _downloadFile, x));
 }
 function from_candid_vec_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_TournamentTable>): Array<TournamentTable> {
     return value.map((x)=>from_candid_TournamentTable_n29(_uploadFile, _downloadFile, x));
@@ -2047,14 +2065,14 @@ function from_candid_vec_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 function from_candid_vec_n42(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_TournamentPlayer>): Array<TournamentPlayer> {
     return value.map((x)=>from_candid_TournamentPlayer_n43(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n83(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<Array<_Cell>>): Array<Array<Cell>> {
-    return value.map((x)=>from_candid_vec_n84(_uploadFile, _downloadFile, x));
+function from_candid_vec_n84(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<Array<_Cell>>): Array<Array<Cell>> {
+    return value.map((x)=>from_candid_vec_n85(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n84(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Cell>): Array<Cell> {
-    return value.map((x)=>from_candid_Cell_n85(_uploadFile, _downloadFile, x));
+function from_candid_vec_n85(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Cell>): Array<Cell> {
+    return value.map((x)=>from_candid_Cell_n86(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n97(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Tournament>): Array<Tournament> {
-    return value.map((x)=>from_candid_Tournament_n66(_uploadFile, _downloadFile, x));
+function from_candid_vec_n98(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Tournament>): Array<Tournament> {
+    return value.map((x)=>from_candid_Tournament_n67(_uploadFile, _downloadFile, x));
 }
 function to_candid_TournamentCommand_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentCommand): _TournamentCommand {
     return to_candid_variant_n13(_uploadFile, _downloadFile, value);
@@ -2062,20 +2080,20 @@ function to_candid_TournamentCommand_n12(_uploadFile: (file: ExternalBlob) => Pr
 function to_candid_TournamentElimination_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentElimination): _TournamentElimination {
     return to_candid_variant_n20(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentFormat_n64(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentFormat): _TournamentFormat {
-    return to_candid_variant_n65(_uploadFile, _downloadFile, value);
+function to_candid_TournamentFormat_n65(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentFormat): _TournamentFormat {
+    return to_candid_variant_n66(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentInput_n60(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentInput): _TournamentInput {
-    return to_candid_record_n61(_uploadFile, _downloadFile, value);
+function to_candid_TournamentInput_n61(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentInput): _TournamentInput {
+    return to_candid_record_n62(_uploadFile, _downloadFile, value);
 }
 function to_candid_TournamentSlot_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentSlot): _TournamentSlot {
     return to_candid_variant_n16(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentStatus_n62(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentStatus): _TournamentStatus {
-    return to_candid_variant_n63(_uploadFile, _downloadFile, value);
+function to_candid_TournamentStatus_n63(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentStatus): _TournamentStatus {
+    return to_candid_variant_n64(_uploadFile, _downloadFile, value);
 }
-function to_candid_UserInput_n72(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserInput): _UserInput {
-    return to_candid_record_n73(_uploadFile, _downloadFile, value);
+function to_candid_UserInput_n73(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserInput): _UserInput {
+    return to_candid_record_n74(_uploadFile, _downloadFile, value);
 }
 function to_candid_UserRole_n49(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
     return to_candid_variant_n50(_uploadFile, _downloadFile, value);
@@ -2086,7 +2104,7 @@ function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile: (fil
 function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ImmutableObjectStorageRefillInformation | null): [] | [__ImmutableObjectStorageRefillInformation] {
     return value === null ? candid_none() : candid_some(to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n103(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+function to_candid_opt_n104(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
     return value === null ? candid_none() : candid_some(value);
 }
 function to_candid_record_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -2182,7 +2200,7 @@ function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
         proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
     };
 }
-function to_candid_record_n61(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_record_n62(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     status: TournamentStatus;
     title: string;
     venue: string;
@@ -2200,16 +2218,16 @@ function to_candid_record_n61(_uploadFile: (file: ExternalBlob) => Promise<Uint8
     format: _TournamentFormat;
 } {
     return {
-        status: to_candid_TournamentStatus_n62(_uploadFile, _downloadFile, value.status),
+        status: to_candid_TournamentStatus_n63(_uploadFile, _downloadFile, value.status),
         title: value.title,
         venue: value.venue,
         startsAt: value.startsAt,
         description: value.description,
         capacity: value.capacity,
-        format: to_candid_TournamentFormat_n64(_uploadFile, _downloadFile, value.format)
+        format: to_candid_TournamentFormat_n65(_uploadFile, _downloadFile, value.format)
     };
 }
-function to_candid_record_n73(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_record_n74(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     bio?: string;
     username: string;
     displayName: string;
@@ -2480,7 +2498,7 @@ function to_candid_variant_n50(_uploadFile: (file: ExternalBlob) => Promise<Uint
         guest: null
     } : value;
 }
-function to_candid_variant_n63(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentStatus): {
+function to_candid_variant_n64(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentStatus): {
     upcoming: null;
 } | {
     live: null;
@@ -2495,7 +2513,7 @@ function to_candid_variant_n63(_uploadFile: (file: ExternalBlob) => Promise<Uint
         completed: null
     } : value;
 }
-function to_candid_variant_n65(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentFormat): {
+function to_candid_variant_n66(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentFormat): {
     doubles: null;
 } | {
     singles: null;

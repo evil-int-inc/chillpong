@@ -217,35 +217,166 @@ describe("Telegram Mini App launch", () => {
     );
   });
 
-  it("continues receiving insets when opening Profile loads the native Login SDK", async () => {
-    const { TelegramLoginService } = await import(
-      "@/services/telegram-login.service"
-    );
+  it("keeps signed fields in memory across hash removal without changing encoded user data", () => {
+    const user = JSON.stringify({ id: 1234, first_name: "A+B & 100%" });
+    const raw = new URLSearchParams({
+      user,
+      signature: "launch-proof",
+      auth_date: "123",
+      hash: "omit",
+    }).toString();
     window.history.replaceState(
       null,
       "",
-      "/profile#tgWebAppVersion=8.0&tgWebAppPlatform=android",
+      `/#tgWebAppVersion=8.0&tgWebAppPlatform=ios&tgWebAppData=${encodeURIComponent(raw)}`,
+    );
+    const outside = new TelegramMiniAppService();
+    expect(outside.signInFields()).toBeNull();
+    window.TelegramWebviewProxy = { postEvent: vi.fn() };
+    const service = new TelegramMiniAppService();
+    window.history.replaceState(null, "", "/tournaments");
+    expect(service.signInFields()).toEqual([
+      ["user", user],
+      ["signature", "launch-proof"],
+      ["auth_date", "123"],
+    ]);
+    expect(sessionStorage.getItem("chillpong.telegram.layout")).not.toContain(
+      "launch-proof",
+    );
+    expect(new TelegramMiniAppService().signInFields()).toBeNull();
+    window.Telegram = {
+      WebApp: { ...miniApp(), initData: "user=unsigned&auth_date=123" },
+    };
+    expect(service.signInFields()).toBeNull();
+  });
+
+  it("opens the browser fallback without forwarding the signed launch or a session", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/tournaments/1#tgWebAppPlatform=ios&tgWebAppVersion=8.0&tgWebAppData=private",
     );
     window.TelegramWebviewProxy = { postEvent: vi.fn() };
-    new TelegramMiniAppService().initialize();
-    const loading = new TelegramLoginService().load();
-    const script = document.querySelector('script[src*="telegram-login.js"]')!;
-    const login = { auth: vi.fn(), close: vi.fn() };
-    const receiveLogin = vi.fn();
-    window.Telegram = { Login: login, WebView: { receiveEvent: receiveLogin } };
-    script.dispatchEvent(new Event("load"));
-    script.remove();
-    expect(await loading).toBe(login);
-    window.Telegram.WebView?.receiveEvent("oauth_supported", {});
-    window.Telegram.WebView?.receiveEvent("content_safe_area_changed", {
-      top: 42,
-    });
-    expect(receiveLogin).toHaveBeenCalledExactlyOnceWith("oauth_supported", {});
+    const service = new TelegramMiniAppService();
+    expect(service.openProfileInBrowser()).toBe(true);
     expect(
-      document.documentElement.style.getPropertyValue(
-        "--tg-content-safe-area-inset-top",
-      ),
-    ).toBe("42px");
+      window.TelegramWebviewProxy.postEvent,
+    ).toHaveBeenCalledExactlyOnceWith(
+      "web_app_open_link",
+      JSON.stringify({ url: new URL("/profile", window.location.origin).href }),
+    );
+  });
+
+  it.each(["ios", "android"])(
+    "handles native %s approval and keeps receiving layout events",
+    async (platform) => {
+      const { TelegramLoginService } = await import(
+        "@/services/telegram-login.service"
+      );
+      window.history.replaceState(
+        null,
+        "",
+        `/profile#tgWebAppVersion=8.0&tgWebAppPlatform=${platform}`,
+      );
+      window.TelegramWebviewProxy = { postEvent: vi.fn() };
+      new TelegramMiniAppService().initialize();
+      const originalWeb = window.Telegram?.WebView;
+      const originalGame = window.TelegramGameProxy;
+      const link = "tg://resolve?domain=oauth&startapp=test";
+      const fetch = vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ url: link }))
+        .mockResolvedValueOnce(Response.json({ result: "signed-token" }));
+      vi.stubGlobal("fetch", fetch);
+      const open = vi.spyOn(window, "open");
+      const login = await new TelegramLoginService().load();
+      const done = vi.fn();
+      login.auth(
+        { client_id: 12345, nonce: "n+1", scope: ["profile"], lang: "en" },
+        done,
+      );
+      const receiver =
+        platform === "ios"
+          ? window.TelegramGameProxy
+          : window.Telegram?.WebView;
+      expect(window.TelegramWebviewProxy.postEvent).toHaveBeenCalledWith(
+        "oauth_request",
+        "{}",
+      );
+      receiver?.receiveEvent("oauth_supported", {});
+      await vi.waitFor(() =>
+        expect(window.TelegramWebviewProxy?.postEvent).toHaveBeenCalledWith(
+          "oauth_request",
+          JSON.stringify({ url: link }),
+        ),
+      );
+      expect(new URL(fetch.mock.calls[0]![0]).searchParams.get("nonce")).toBe(
+        "n+1",
+      );
+      receiver?.receiveEvent("content_safe_area_changed", {
+        top: 42,
+      });
+      receiver?.receiveEvent("oauth_supported", {});
+      const payload = {
+        result_url: "https://oauth.telegram.org/?token=code%2B1",
+      };
+      receiver?.receiveEvent(
+        "oauth_result_confirmed",
+        platform === "ios" ? JSON.stringify(payload) : payload,
+      );
+      receiver?.receiveEvent("oauth_result_confirmed", payload);
+      await vi.waitFor(() =>
+        expect(done).toHaveBeenCalledExactlyOnceWith({
+          id_token: "signed-token",
+        }),
+      );
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(new URL(fetch.mock.calls[1]![0]).searchParams.get("code")).toBe(
+        "code+1",
+      );
+      expect(open).not.toHaveBeenCalled();
+      expect(window.Telegram?.WebView).toBe(originalWeb);
+      expect(window.TelegramGameProxy).toBe(originalGame);
+      expect(
+        document.documentElement.style.getPropertyValue(
+          "--tg-content-safe-area-inset-top",
+        ),
+      ).toBe("42px");
+    },
+  );
+
+  it("releases the Mini App bridge on cancellation, unsupported hosts and failed requests", async () => {
+    const { TelegramLoginService } = await import(
+      "@/services/telegram-login.service"
+    );
+    window.Telegram = { WebApp: miniApp() };
+    window.TelegramWebviewProxy = { postEvent: vi.fn() };
+    const login = await new TelegramLoginService().load();
+    const options = {
+      client_id: 123,
+      nonce: "nonce",
+      scope: ["profile"] as ["profile"],
+      lang: "en",
+    };
+    const done = vi.fn();
+    login.auth(options, done);
+    window.TelegramGameProxy?.receiveEvent("oauth_result_failed", {});
+    expect(done).toHaveBeenCalledExactlyOnceWith({ error: "cancelled" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    login.auth(options, done);
+    window.TelegramGameProxy?.receiveEvent("oauth_supported", {});
+    await vi.waitFor(() =>
+      expect(done).toHaveBeenCalledWith({ error: "oauth_failed" }),
+    );
+    vi.useFakeTimers();
+    try {
+      login.auth(options, done);
+      vi.advanceTimersByTime(2500);
+      expect(done).toHaveBeenCalledWith({ error: "oauth_unsupported" });
+      expect(window.TelegramGameProxy).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("does nothing for an ordinary Telegram browser tab with the login bridge", () => {

@@ -1,6 +1,7 @@
 import {
   type Backend,
   type LinkRequest,
+  type SignIn,
   type User,
   createActor,
 } from "@/backend";
@@ -31,6 +32,7 @@ interface SavedSession {
 }
 
 export interface TelegramSession {
+  persist?: () => Promise<void>;
   identity: DelegationIdentity;
   actor: Backend;
   profile: User;
@@ -49,9 +51,27 @@ export class TelegramSessionService {
     return { key, actor, request: await actor.startTelegramSignIn() };
   }
 
-  async complete({ key, actor }: Challenge, token: string) {
+  async complete(prepared: Challenge, token: string) {
+    const grant = await prepared.actor.completeTelegramSignIn(
+      token,
+      prepared.key.getPublicKey().toDer(),
+    );
+    return this.finish(prepared, grant);
+  }
+
+  async completeMiniApp(prepared: Challenge, fields: [string, string][]) {
+    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
+      fields,
+      prepared.key.getPublicKey().toDer(),
+    );
+    return grant ? this.finish(prepared, grant) : null;
+  }
+
+  private async finish(
+    { key, actor }: Challenge,
+    grant: SignIn,
+  ): Promise<TelegramSession> {
     const publicKey = key.getPublicKey().toDer();
-    const grant = await actor.completeTelegramSignIn(token, publicKey);
     // A query can reach a replica that has not yet certified the update.
     // Retry only the read, never the single-use proof.
     const signature = await actor
@@ -80,8 +100,12 @@ export class TelegramSessionService {
       chain: JSON.stringify(chain.toJSON()),
       memberId,
     };
-    await this.storage.set("session", saved).catch(() => undefined);
-    return session;
+    // Only an active attempt may commit a session. A suspended IndexedDB
+    // transaction in a WebView must not hold the dialog open after approval.
+    return {
+      ...session,
+      persist: () => this.storage.set("session", saved).catch(() => undefined),
+    };
   }
 
   async restore(): Promise<TelegramSession | null> {
@@ -90,7 +114,6 @@ export class TelegramSessionService {
       if (!saved) return null;
       const chain = DelegationChain.fromJSON(saved.chain);
       if (!isDelegationValid(chain)) {
-        await this.clear();
         return null;
       }
       return await this.connect(
@@ -120,7 +143,6 @@ export class TelegramSessionService {
     // the current link. A revoked alias must never restore a member session.
     const profile = await actor.getCallerProfile();
     if (!profile || profile.id.toText() !== memberId) {
-      await this.clear();
       throw new Error("Invalid Telegram session");
     }
     const expiresAt = Number(

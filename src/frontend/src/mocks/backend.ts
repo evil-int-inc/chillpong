@@ -148,6 +148,7 @@ export const mockBackend: backendInterface = {
   telegramKeysTransform: async ({ response }) => ({ ...response, headers: [] }),
   startTelegramLink: async () => { throw new Error("Telegram linking requires the real backend."); },
   startTelegramSignIn: async () => { throw new Error("Telegram sign-in requires the real backend."); },
+  completeTelegramMiniAppSignIn: async () => null,
   completeTelegramSignIn: async () => { throw new Error("Telegram sign-in requires the real backend."); },
   getTelegramSignInSignature: async () => { throw new Error("Telegram sign-in requires the real backend."); },
   completeTelegramLink: async () => { throw new Error("Telegram linking requires the real backend."); },

@@ -393,6 +393,11 @@ service : {
   assignCallerUserRole: (user: principal, role: UserRole) -> ();
   bootstrapOwner: () -> ();
   completeTelegramLink: (idToken: text) -> (User);
+  completeTelegramMiniAppSignIn: (fields: vec record {
+                                                text;
+                                                text;
+                                              }, sessionKey: blob) ->
+   (opt SignIn);
   completeTelegramSignIn: (idToken: text, sessionKey: blob) -> (SignIn);
   createPlayer: (input: PlayerInput) -> (GlobalPlayerView);
   createTournament: (input: TournamentInput) -> (Tournament);

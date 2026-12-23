@@ -4,6 +4,7 @@ import { SignInProvider } from "@/components/auth/SignInProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useActor } from "@/hooks/useSession";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import { Principal } from "@icp-sdk/core/principal";
 import {
   act,
@@ -27,6 +28,7 @@ const state = vi.hoisted(() => ({
   service: {
     prepare: vi.fn(),
     complete: vi.fn(),
+    completeMiniApp: vi.fn(),
     clear: vi.fn(),
     restore: vi.fn(),
   },
@@ -123,9 +125,99 @@ beforeEach(() => {
   });
   state.service.complete.mockResolvedValue(activeSession());
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("sign-in chooser", () => {
+  it("uses a verified launch without opening the OAuth flow or waiting for storage", async () => {
+    const fields: [string, string][] = [["signature", "signed"]];
+    vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue(fields);
+    const persist = vi.fn(() => new Promise(() => {}));
+    state.service.completeMiniApp.mockResolvedValueOnce({
+      ...activeSession(),
+      persist,
+    });
+    const user = await openChooser();
+    const button = screen.getByRole("button", {
+      name: "Continue with Telegram",
+    });
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(state.service.completeMiniApp).not.toHaveBeenCalled();
+    await user.click(button);
+    expect(await screen.findByText("Admin access")).toBeInTheDocument();
+    expect(state.service.completeMiniApp).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      fields,
+    );
+    expect(state.sdk.auth).not.toHaveBeenCalled();
+    expect(persist).toHaveBeenCalledOnce();
+  });
+
+  it("continues with the same challenge for a launch without a verified ID mapping", async () => {
+    vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue([
+      ["signature", "signed"],
+    ]);
+    state.service.completeMiniApp.mockResolvedValueOnce(null);
+    const { result } = await chooseTelegram();
+    await act(async () => result({ id_token: "confirmed" }));
+    expect(state.service.complete).toHaveBeenCalledExactlyOnceWith(
+      state.service.completeMiniApp.mock.calls[0]![0],
+      "confirmed",
+    );
+    expect(await screen.findByText("Admin access")).toBeInTheDocument();
+  });
+
+  it("offers a browser fallback when Telegram cannot show an in-app approval", async () => {
+    vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
+      true,
+    );
+    const { result } = await chooseTelegram();
+    act(() => result({ error: "oauth_unsupported" }));
+    expect(
+      await screen.findByRole("link", { name: "Open ChillPong in browser" }),
+    ).toHaveAttribute("href", "/profile");
+    expect(
+      screen.getByRole("button", { name: "Continue with Internet Identity" }),
+    ).toBeEnabled();
+  });
+
+  it.each(["approval", "verification"])(
+    "unblocks sign-in after stalled %s and ignores late success",
+    async (stage) => {
+      const persist = vi.fn();
+      let resolve!: () => void;
+      state.service.complete.mockImplementation(
+        () =>
+          new Promise((done) => {
+            resolve = () => done({ ...activeSession(), persist });
+          }),
+      );
+      await openChooser();
+      const button = screen.getByRole("button", {
+        name: "Continue with Telegram",
+      });
+      await waitFor(() => expect(button).toBeEnabled());
+      vi.useFakeTimers();
+      fireEvent.click(button);
+      const result = state.sdk.auth.mock.calls[0]![1];
+      if (stage === "verification") act(() => result({ id_token: "approved" }));
+      expect(screen.getByRole("button", { name: "Close" })).toBeEnabled();
+      await act(async () => vi.advanceTimersByTimeAsync(61000));
+      expect(screen.getByRole("alert")).toHaveTextContent(/timed out/);
+      expect(
+        screen.getByRole("button", { name: "Continue with Internet Identity" }),
+      ).toBeEnabled();
+      await act(async () => {
+        if (stage === "verification") resolve();
+        else result({ id_token: "too-late" });
+      });
+      expect(persist).not.toHaveBeenCalled();
+      expect(screen.queryByText("Admin access")).toBeNull();
+    },
+  );
+
   it("places Telegram before Internet Identity in the keyboard order", async () => {
     const user = await openChooser();
     const telegram = screen.getByRole("button", {

@@ -705,6 +705,62 @@ async function signIn(overrides: Record<string, unknown> = {}) {
 }
 
 describe("Telegram sign-in", () => {
+	// Public Telegram-signed test vector from https://docs.telegram-mini-apps.com/platform/init-data
+	const launch = new URLSearchParams("user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22Vladislav%20%2B%20-%20%3F%20%5C%2F%22%2C%22last_name%22%3A%22Kibenko%22%2C%22username%22%3A%22vdkfrost%22%2C%22language_code%22%3A%22ru%22%2C%22is_premium%22%3Atrue%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2F4FPEE4tmP3ATHa57u6MqTDih13LTOiMoKoLDRG4PnSA.svg%22%7D&chat_instance=8134722200314281151&chat_type=private&auth_date=1733584787&signature=zL-ucjNyREiHDE8aihFwpfR9aggP2xiAo3NSpfe-p7IbCisNlDKlo7Kb6G4D0Ao2mBrSgEk4maLSdv6MLIlADQ");
+	const fields = Array.from(launch.entries());
+	const issued = Number(launch.get("auth_date")) * 1000;
+	const profile = { id: 279058397, sub: "1234123412341234123" };
+
+	it("accepts a signed Mini App launch once for the linked member and preserves the OpenID fallback", async () => {
+		await pic.setTime(issued + 1_000);
+		await pic.tick();
+		const key = await ECDSAKeyIdentity.generate();
+		const pubkey = key.getPublicKey().toDer();
+		const mini = (values = fields) => actor.completeTelegramMiniAppSignIn(values, pubkey);
+		// A valid launch for another bot must not authorize this device.
+		await completeWithKeys(token(await actor.startTelegramLink(), profile));
+		actor.setPrincipal(key.getPrincipal());
+		await actor.startTelegramSignIn();
+		await expect(mini()).resolves.toEqual([]);
+		actor.setPrincipal(owner);
+		await actor.setTelegramLinkConfig(["7342037359"]);
+		// An older link only knows the OpenID subject. Require a fresh
+		// OpenID proof before using the numeric ID from the launch.
+		await completeWithKeys(token(await actor.startTelegramLink(), { sub: profile.sub }));
+		actor.setPrincipal(key.getPrincipal());
+		const consent = await actor.startTelegramSignIn();
+		await expect(mini()).resolves.toEqual([]);
+		const linked = await actor.completeTelegramSignIn(token(consent, profile), pubkey);
+		expect(linked.memberId.toText()).toBe(owner.toText());
+		await actor.startTelegramSignIn();
+		await expect(mini([...fields, ["user", "{}"]])).resolves.toEqual([]);
+		await expect(mini([...fields, ["extra", "changed"]])).resolves.toEqual([]);
+		const [grant] = await mini();
+		expect(grant?.memberId.toText()).toBe(owner.toText());
+		expect((await actor.getTelegramSignInSignature()).length).toBeGreaterThan(0);
+
+		const second = await ECDSAKeyIdentity.generate();
+		actor.setPrincipal(second.getPrincipal());
+		const request = await actor.startTelegramSignIn();
+		const secondKey = second.getPublicKey().toDer();
+		await expect(actor.completeTelegramMiniAppSignIn([...fields].reverse(), secondKey)).resolves.toEqual([]);
+		const fallback = await actor.completeTelegramSignIn(token(request, profile), secondKey);
+		expect(fallback.memberId.toText()).toBe(owner.toText());
+		actor.setPrincipal(owner);
+		expect(await actor.listUsersWithRoles()).toHaveLength(2);
+	});
+
+	it("rejects an expired signed launch even for a known Telegram user", async () => {
+		await pic.setTime(issued + 1_800_000);
+		await pic.tick();
+		await actor.setTelegramLinkConfig(["7342037359"]);
+		await completeWithKeys(token(await actor.startTelegramLink(), profile));
+		const key = await ECDSAKeyIdentity.generate();
+		actor.setPrincipal(key.getPrincipal());
+		await actor.startTelegramSignIn();
+		await expect(actor.completeTelegramMiniAppSignIn(fields, key.getPublicKey().toDer())).resolves.toEqual([]);
+	});
+
 	it("signs in before any profile linking and preserves the new member across upgrades", async () => {
 		const key = await ECDSAKeyIdentity.generate();
 		actor.setPrincipal(key.getPrincipal());

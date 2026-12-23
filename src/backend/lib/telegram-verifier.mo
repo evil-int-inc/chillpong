@@ -1,6 +1,7 @@
 import Array "mo:core/Array";
 import Base64 "mo:core/Base64";
 import Blob "mo:core/Blob";
+import Int "mo:core/Int";
 import Iter "mo:core/Iter";
 import Nat "mo:core/Nat";
 import Nat8 "mo:core/Nat8";
@@ -20,7 +21,7 @@ module {
   let clockSkewSeconds : Int = 60;
 
   public type Outcome<T> = { #ok : T; #err : Text };
-  public type Claims = { subject : Text; username : Text; avatarUrl : ?Text };
+  public type Claims = { subject : Text; userId : ?Text; username : Text; avatarUrl : ?Text };
   public type Token = {
     kid : Text;
     message : Blob;
@@ -33,7 +34,7 @@ module {
     Base64.encode(value).replace(#char '+', "-").replace(#char '/', "_").replace(#char '=', "");
   };
 
-  func base64UrlDecode(value : Text) : ?Blob {
+  public func base64UrlDecode(value : Text) : ?Blob {
     if (value == "" or value.size() % 4 == 1) { return null };
     for (c in value.chars()) {
       if (not ((c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c == '-' or c == '_')) {
@@ -107,6 +108,17 @@ module {
 
   func intField(value : Json.Json, name : Text) : ?Int {
     switch (field(value, name)) { case (?#number(#int number)) { ?number }; case _ { null } };
+  };
+
+  func userId(payload : Json.Json) : ?Text {
+    let ?id = intField(payload, "id") else return null;
+    if (id <= 0 or id > 4_503_599_627_370_495) { return null };
+    ?id.toText();
+  };
+
+  public func miniAppUserId(user : Text) : ?Text {
+    let #ok payload = boundedJson(user) else return null;
+    userId(payload);
   };
 
   public func validUsername(username : Text) : Bool {
@@ -191,7 +203,7 @@ module {
         "";
       };
     };
-    #ok({ kid; message = Text.encodeUtf8(parts[0] # "." # parts[1]); signature; claims = { subject; username = username.toLower(); avatarUrl = picture(payload) } });
+    #ok({ kid; message = Text.encodeUtf8(parts[0] # "." # parts[1]); signature; claims = { subject; userId = userId(payload); username = username.toLower(); avatarUrl = picture(payload) } });
   };
 
   func fromBytes(bytes : Blob) : Nat {

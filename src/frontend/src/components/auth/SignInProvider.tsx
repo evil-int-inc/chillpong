@@ -54,13 +54,18 @@ export function SignInProvider({ children }: { children: ReactNode }) {
     }
     if (!restoring) return;
     let active = true;
-    void telegramSessionService.restore().then((saved) => {
+    const finish = (saved: TelegramSession | null) => {
       if (!active) return;
+      active = false;
+      window.clearTimeout(timer);
       setSession(saved);
       setRestoring(false);
-    });
+    };
+    const timer = window.setTimeout(() => finish(null), 12000);
+    void telegramSessionService.restore().then(finish, () => finish(null));
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, [ii.isInitializing, ii.isAuthenticated, restoring]);
 
@@ -81,6 +86,7 @@ export function SignInProvider({ children }: { children: ReactNode }) {
           <SignInDialog
             onClose={() => setOpen(false)}
             onSignedIn={(active) => {
+              void active.persist?.();
               setSession(active);
               setOpen(false);
             }}

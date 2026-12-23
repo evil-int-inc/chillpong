@@ -18,6 +18,7 @@ import Telegram "../types/telegram";
 import RolesLib "../lib/roles";
 import UsersLib "../lib/users";
 import Verifier "../lib/telegram-verifier";
+import MiniApp "../lib/telegram-mini-app";
 import Sessions "../lib/telegram-sessions";
 
 mixin (
@@ -32,12 +33,26 @@ mixin (
   telegramCache : Telegram.CacheState,
   telegramSignInSeeds : Map.Map<Principal, Blob>,
   telegramAliases : Map.Map<Principal, Principal>,
+  telegramMiniAppUsers : Map.Map<Text, Text>,
+  telegramLaunches : Map.Map<Blob, Int>,
   resolveMember : Principal -> Principal,
   target : Principal,
 ) {
   transient let sessions = Sessions.Sessions(target);
   transient let signIns = Map.empty<Principal, Telegram.Challenge>();
   transient var nextKeyFetch : Int = 0;
+
+  // Only a verified OpenID profile contains BOTH identifiers. Never join
+  // accounts by handle or assume Telegram's numeric id equals the OIDC sub.
+  func rememberTelegramUser(verified : Verifier.Claims) {
+    let ?userId = verified.userId else return;
+    switch (telegramMiniAppUsers.get(userId)) {
+      case (?subject) {
+        if (subject != verified.subject) { Runtime.trap("This Telegram account is already linked to another member") };
+      };
+      case null { telegramMiniAppUsers.add(userId, verified.subject) };
+    };
+  };
 
   func requireTelegramMember(caller : Principal) {
     if (caller.isAnonymous() or accessControlState.userRoles.get(caller) == null) {
@@ -56,6 +71,14 @@ mixin (
 
   // Rotate the signer on unlink, even if the same account is linked again.
   func revokeTelegramAccess(member : Principal) {
+    switch (telegramLinks.get(member)) {
+      case (?link) {
+        for ((userId, subject) in telegramMiniAppUsers.entries().toArray().values()) {
+          if (subject == link.subject) { telegramMiniAppUsers.remove(userId) };
+        };
+      };
+      case null {};
+    };
     switch (telegramSignInSeeds.take(member)) {
       case (?seed) { telegramAliases.remove(Sessions.memberId(target, seed)) };
       case null {};
@@ -87,6 +110,7 @@ mixin (
         };
       };
     };
+    if (telegramConfig.clientId != normalized) { telegramMiniAppUsers.clear() };
     telegramConfig.clientId := normalized;
     telegramChallenges.clear();
     signIns.clear();
@@ -228,13 +252,50 @@ mixin (
     verified;
   };
 
-  public shared ({ caller }) func completeTelegramSignIn(idToken : Text, sessionKey : Blob) : async Telegram.SignIn {
+  func checkSignInKey(caller : Principal, sessionKey : Blob) {
     if (sessionKey.size() > 256 or sessionKey.size() == 0 or CanisterSigs.selfAuthenticatingPrincipal(sessionKey) != caller) {
       Runtime.trap("Sign-in key does not match the caller");
     };
     if (not signIns.containsKey(caller)) { Runtime.trap("Start Telegram sign-in first") };
+  };
+
+  public shared ({ caller }) func completeTelegramMiniAppSignIn(fields : [(Text, Text)], sessionKey : Blob) : async ?Telegram.SignIn {
+    checkSignInKey(caller, sessionKey);
+    let challenge = signIns.get(caller) ?? Runtime.trap("Start Telegram sign-in first");
+    let now = Time.now();
+    if (challenge.expiresAt <= now or ?challenge.clientId != telegramConfig.clientId) { return null };
+    let ?launch = MiniApp.verify(fields, challenge.clientId, now) else return null;
+    if (telegramLaunches.containsKey(launch.digest)) { return null };
+    // The first sign-in for a legacy link still needs an OpenID approval.
+    // Leave the challenge usable for that flow and never create a second user.
+    let ?subject = telegramMiniAppUsers.get(launch.userId) else return null;
+    let ?member = telegramOwners.get(subject) else return null;
+    let ?link = telegramLinks.get(member) else return null;
+    if (link.subject != subject or not accessControlState.userRoles.containsKey(member)) { return null };
+    let ?seed = telegramSignInSeeds.get(member) else return null;
+    for ((digest, expiry) in telegramLaunches.entries().toArray().values()) {
+      if (expiry <= now) { telegramLaunches.remove(digest) };
+    };
+    if (telegramLaunches.size() >= 2_000) { return null };
+    telegramLaunches.add(launch.digest, launch.expiresAt);
+    signIns.remove(caller);
+    ?sessions.prepare(caller, sessionKey, seed, member);
+  };
+
+  func ensureSigner(member : Principal, fresh : Blob) : Blob {
+    let ?seed = telegramSignInSeeds.get(member) else {
+      telegramAliases.add(Sessions.memberId(target, fresh), member);
+      telegramSignInSeeds.add(member, fresh);
+      return fresh;
+    };
+    seed;
+  };
+
+  public shared ({ caller }) func completeTelegramSignIn(idToken : Text, sessionKey : Blob) : async Telegram.SignIn {
+    checkSignInKey(caller, sessionKey);
     let fresh = await ic.raw_rand();
     let verified = await* verifyTelegram(caller, idToken, #login);
+    rememberTelegramUser(verified);
     // Read ownership after the final await so simultaneous sign-ins and
     // profile links cannot create separate members for the same subject.
     let (member, seed) = switch (telegramOwners.get(verified.subject)) {
@@ -243,16 +304,7 @@ mixin (
         if (link.subject != verified.subject or not accessControlState.userRoles.containsKey(id)) {
           Runtime.trap("Telegram link unavailable");
         };
-        switch (telegramSignInSeeds.get(id)) {
-          case (?existing) { (id, existing) };
-          case null {
-            // The member already uses Internet Identity. This signer only
-            // grants access to that member while the link remains in place.
-            telegramAliases.add(Sessions.memberId(target, fresh), id);
-            telegramSignInSeeds.add(id, fresh);
-            (id, fresh);
-          };
-        };
+        (id, ensureSigner(id, fresh));
       };
       case null {
         let id = Sessions.memberId(target, fresh);
@@ -278,6 +330,7 @@ mixin (
 
   public shared ({ caller }) func completeTelegramLink(idToken : Text) : async Users.User {
     requireTelegramMember(caller);
+    let fresh = await ic.raw_rand();
     let verified = await* verifyTelegram(caller, idToken, #link);
     requireTelegramMember(caller);
     switch (telegramOwners.get(verified.subject)) {
@@ -301,6 +354,8 @@ mixin (
     };
     telegramLinks.add(caller, { subject = verified.subject; username = verified.username; linkedAt = Time.now() });
     telegramOwners.add(verified.subject, caller);
+    rememberTelegramUser(verified);
+    ignore ensureSigner(caller, fresh);
     { saved with role };
   };
 

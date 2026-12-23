@@ -45,6 +45,8 @@ actor ChillPong {
   let telegramSignInSeeds : Map.Map<Principal, Blob>;
 
   let telegramAliases : Map.Map<Principal, Principal>;
+  let telegramMiniAppUsers : Map.Map<Text, Text>;
+  let telegramLaunches : Map.Map<Blob, Int>;
 
   // A Telegram delegation cannot sign as an Internet Identity principal.
   // Resolve its alias on every call so permissions are never copied or cached.
@@ -57,7 +59,7 @@ actor ChillPong {
   include UsersApi(memberIdFor, accessControlState, users, usernames, owner);
   include TournamentsApi(memberIdFor, accessControlState, tournaments, tournamentStates, counters, players, users);
   include PlayersApi(memberIdFor, accessControlState, users, usernames, owner, players, counters);
-  include TelegramApi(accessControlState, users, usernames, owner, telegramConfig, telegramLinks, telegramOwners, telegramChallenges, telegramCache, telegramSignInSeeds, telegramAliases, memberIdFor, Principal.fromActor(ChillPong));
+  include TelegramApi(accessControlState, users, usernames, owner, telegramConfig, telegramLinks, telegramOwners, telegramChallenges, telegramCache, telegramSignInSeeds, telegramAliases, telegramMiniAppUsers, telegramLaunches, memberIdFor, Principal.fromActor(ChillPong));
   include RolesApi(memberIdFor, accessControlState, users, owner);
   include ApiDocMixin();
 

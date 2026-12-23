@@ -321,6 +321,10 @@ export interface _SERVICE {
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'bootstrapOwner' : ActorMethod<[], undefined>,
   'completeTelegramLink' : ActorMethod<[string], User>,
+  'completeTelegramMiniAppSignIn' : ActorMethod<
+    [Array<[string, string]>, Uint8Array],
+    [] | [SignIn]
+  >,
   'completeTelegramSignIn' : ActorMethod<[string, Uint8Array], SignIn>,
   'createPlayer' : ActorMethod<[PlayerInput], GlobalPlayerView>,
   'createTournament' : ActorMethod<[TournamentInput], Tournament>,

@@ -359,6 +359,11 @@ export const idlService = IDL.Service({
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'bootstrapOwner' : IDL.Func([], [], []),
   'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
+  'completeTelegramMiniAppSignIn' : IDL.Func(
+      [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+      [IDL.Opt(SignIn)],
+      [],
+    ),
   'completeTelegramSignIn' : IDL.Func(
       [IDL.Text, IDL.Vec(IDL.Nat8)],
       [SignIn],
@@ -769,6 +774,11 @@ export const idlFactory = ({ IDL }) => {
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'bootstrapOwner' : IDL.Func([], [], []),
     'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
+    'completeTelegramMiniAppSignIn' : IDL.Func(
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+        [IDL.Opt(SignIn)],
+        [],
+      ),
     'completeTelegramSignIn' : IDL.Func(
         [IDL.Text, IDL.Vec(IDL.Nat8)],
         [SignIn],

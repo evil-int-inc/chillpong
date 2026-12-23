@@ -429,6 +429,7 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     bootstrapOwner(): Promise<void>;
     completeTelegramLink(idToken: string): Promise<User>;
+    completeTelegramMiniAppSignIn(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<SignIn | null>;
     completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
