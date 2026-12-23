@@ -175,20 +175,24 @@
 
 /* Telegram draws its fullscreen controls inside the device's safe area. */
 :root[data-telegram-mini-app] {
+  --club-device-top: max(
+    env(safe-area-inset-top, 0px),
+    var(--tg-safe-area-inset-top, 0px)
+  );
   --club-top: calc(
-    var(--tg-safe-area-inset-top, 0px) +
+    var(--club-device-top) +
     var(--tg-content-safe-area-inset-top, 0px)
   );
   --club-right: calc(
-    var(--tg-safe-area-inset-right, 0px) +
+    max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px)) +
     var(--tg-content-safe-area-inset-right, 0px)
   );
   --club-bottom: calc(
-    var(--tg-safe-area-inset-bottom, 0px) +
+    max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) +
     var(--tg-content-safe-area-inset-bottom, 0px)
   );
   --club-left: calc(
-    var(--tg-safe-area-inset-left, 0px) +
+    max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px)) +
     var(--tg-content-safe-area-inset-left, 0px)
   );
   --club-height: calc(100dvh - var(--club-top) - var(--club-bottom));
@@ -198,6 +202,49 @@
 [data-telegram-mini-app] .club-layout,
 [data-telegram-mini-app] .club-modal {
   padding: var(--club-top) var(--club-right) var(--club-bottom) var(--club-left);
+}
+/* The status bar and Telegram's close/menu row are separate overlays. Keep
+   both clear while the host reports missing or zero fullscreen insets. */
+[data-telegram-fullscreen] .club-bracket-layout {
+  padding-top: max(
+    var(--club-top),
+    calc(var(--club-device-top) + 44px),
+    var(--bracket-top, 0px)
+  );
+  padding-bottom: max(var(--club-bottom), var(--bracket-bottom, 16px));
+}
+@media (orientation: portrait) {
+  [data-telegram-fullscreen="ios"] .club-bracket-layout {
+    --bracket-top: 91px;
+    --bracket-bottom: 24px;
+  }
+  [data-telegram-fullscreen^="android"] .club-bracket-layout {
+    --bracket-top: 76px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-telegram-fullscreen="ios"] .club-bracket-layout {
+    padding-left: max(var(--club-left), 44px);
+    padding-right: max(var(--club-right), 44px);
+  }
+  [data-telegram-fullscreen] .bracket-frame {
+    padding-block: 6px;
+    gap: 6px;
+  }
+  [data-telegram-fullscreen] .bracket-frame > header {
+    padding-bottom: 6px;
+  }
+  [data-telegram-fullscreen] .bracket-frame form,
+  [data-telegram-fullscreen] .bracket-frame .bracket-tools {
+    margin-bottom: 6px;
+  }
+  [data-telegram-fullscreen] .bracket-frame .bracket-tools {
+    gap: 6px;
+  }
+  [data-telegram-fullscreen] .bracket-frame .bracket-legend {
+    flex: 1 1 9rem;
+    gap: 4px 12px;
+  }
 }
 [data-telegram-mini-app] .club-content {
   min-height: calc(var(--club-height) - 145px);

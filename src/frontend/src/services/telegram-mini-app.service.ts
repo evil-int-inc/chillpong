@@ -3,6 +3,10 @@ export interface TelegramMiniAppApi {
   platform?: string;
   isExpanded?: boolean;
   isFullscreen?: boolean;
+  onEvent?(
+    event: "fullscreenChanged" | "fullscreenFailed",
+    callback: () => void,
+  ): void;
   ready?(): void;
   expand?(): void;
   requestFullscreen?(): void;
@@ -24,6 +28,7 @@ declare global {
 
 const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
 const CLUB_BACKGROUND = "#101010";
+const LAUNCH_KEY = "chillpong.telegram.layout";
 
 interface MiniAppLaunch {
   version?: string;
@@ -34,7 +39,36 @@ interface MiniAppLaunch {
 export class TelegramMiniAppService {
   private initialized = false;
   // The router can remove launch parameters when opening a shared bracket URL.
-  private readonly launch = this.readLaunchParameters();
+  private readonly launch = this.initialLaunch();
+
+  private initialLaunch(): MiniAppLaunch {
+    const launch = this.readLaunchParameters();
+    if (
+      typeof window === "undefined" ||
+      typeof window.TelegramWebviewProxy?.postEvent !== "function"
+    )
+      return launch;
+
+    // A reload after in-app navigation has no launch hash. Keep only layout
+    // metadata for this WebView, never Telegram's signed user data.
+    try {
+      if (this.hasLaunchContext(launch)) {
+        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
+        return launch;
+      }
+      const navigation = performance.getEntriesByType?.("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      if (navigation?.type === "reload") {
+        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
+        if (this.hasLaunchContext(saved)) return saved;
+      }
+      sessionStorage.removeItem(LAUNCH_KEY);
+    } catch {
+      // Storage may be disabled in an embedded browser.
+    }
+    return launch;
+  }
 
   /** UI environment detection only; account authentication still uses verified proofs. */
   isInTelegramMiniApp(): boolean {
@@ -95,11 +129,28 @@ export class TelegramMiniAppService {
     this.initialized = true;
     const app = window.Telegram?.WebApp;
     const fullscreen = this.supports(8);
+    const platform =
+      app?.platform ??
+      this.readLaunchParameters().platform ??
+      this.launch.platform;
+    const setMobileFullscreen = (active: boolean) => {
+      const root = document.documentElement;
+      if (active && (platform === "ios" || platform?.startsWith("android")))
+        root.dataset.telegramFullscreen = platform;
+      else delete root.dataset.telegramFullscreen;
+    };
     if (fullscreen) {
       document.documentElement.dataset.telegramMiniApp = "";
+      // Reserve space before the first paint, even if the host sends zero
+      // insets during its fullscreen transition.
+      setMobileFullscreen(true);
       // The WebApp SDK maintains its own safe-area CSS variables. Most native
       // launches provide only a message transport, without the SDK.
-      if (!app) this.listenForInsets();
+      if (app) {
+        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
+        app.onEvent?.("fullscreenChanged", syncFullscreen);
+        app.onEvent?.("fullscreenFailed", syncFullscreen);
+      } else this.listenForInsets(setMobileFullscreen);
     }
 
     const send = (event: string, action?: () => void, data?: object) => {
@@ -108,6 +159,7 @@ export class TelegramMiniAppService {
         else this.postEvent(event, data);
       } catch {
         // A host may reject individual capabilities even on a recent client.
+        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
       }
     };
     if (fullscreen) {
@@ -143,11 +195,23 @@ export class TelegramMiniAppService {
     }
   }
 
-  private listenForInsets(): void {
+  private listenForInsets(setFullscreen: (active: boolean) => void): void {
     const receiveEvent = (type: string, data: unknown) => {
+      if (!data || typeof data !== "object") return;
+      if (
+        type === "fullscreen_changed" &&
+        "is_fullscreen" in data &&
+        typeof data.is_fullscreen === "boolean"
+      ) {
+        setFullscreen(data.is_fullscreen);
+        return;
+      }
+      if (type === "fullscreen_failed" && "error" in data) {
+        setFullscreen(data.error === "ALREADY_FULLSCREEN");
+        return;
+      }
       if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
         return;
-      if (!data || typeof data !== "object") return;
       const prefix =
         type === "safe_area_changed"
           ? "--tg-safe-area-inset-"

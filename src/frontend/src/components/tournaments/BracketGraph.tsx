@@ -455,8 +455,8 @@ export function BracketGraph({
           </div>
         ) : null}
       </form>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-base-content/45">
+      <div className="bracket-tools mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bracket-legend flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-base-content/45">
           <span className="flex items-center gap-2">
             <span
               className="w-5 border-t border-primary/60"

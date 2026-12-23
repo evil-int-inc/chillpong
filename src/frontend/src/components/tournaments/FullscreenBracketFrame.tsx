@@ -42,7 +42,7 @@ export function FullscreenBracketFrame({
   return (
     <div
       data-ocid="tournament.fullscreen_view"
-      className="flex h-full min-h-0 flex-col gap-3 bg-base-100 p-3 sm:p-5"
+      className="bracket-frame flex h-full min-h-0 flex-col gap-3 bg-base-100 p-3 sm:p-5"
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-base-300 pb-3 sm:gap-4">
         <Link

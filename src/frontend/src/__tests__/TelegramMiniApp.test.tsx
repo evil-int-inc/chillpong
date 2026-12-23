@@ -37,6 +37,8 @@ afterEach(() => {
   window.TelegramGameProxy = undefined;
   const root = document.documentElement;
   delete root.dataset.telegramMiniApp;
+  delete root.dataset.telegramFullscreen;
+  sessionStorage.removeItem("chillpong.telegram.layout");
   for (const property of Array.from(root.style)) {
     if (property.startsWith("--tg-")) root.style.removeProperty(property);
   }
@@ -68,6 +70,7 @@ describe("Telegram Mini App launch", () => {
     expect(app.disableVerticalSwipes).toHaveBeenCalledOnce();
     expect(app.enableVerticalSwipes).not.toHaveBeenCalled();
     expect(document.documentElement).toHaveAttribute("data-telegram-mini-app");
+    expect(document.documentElement.dataset.telegramFullscreen).toBe("ios");
   });
 
   it("leaves an already fullscreen Mini App in place", () => {
@@ -105,8 +108,64 @@ describe("Telegram Mini App launch", () => {
       expect(app.requestFullscreen).toHaveBeenCalledTimes(
         version === "7.10" ? 0 : 1,
       );
+      expect(
+        document.documentElement.dataset.telegramFullscreen,
+      ).toBeUndefined();
     },
   );
+
+  it("keeps mobile bracket clearance until Telegram leaves or rejects fullscreen", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/tournaments/0?view=bracket#tgWebAppVersion=9.1&tgWebAppPlatform=ios",
+    );
+    window.TelegramWebviewProxy = { postEvent: vi.fn() };
+    new TelegramMiniAppService().initialize();
+    const root = document.documentElement;
+    const bridge = window.TelegramGameProxy!;
+    expect(root.dataset.telegramFullscreen).toBe("ios");
+    bridge.receiveEvent("safe_area_changed", { top: 0 });
+    bridge.receiveEvent("content_safe_area_changed", { top: 0 });
+    bridge.receiveEvent("fullscreen_failed", { error: "ALREADY_FULLSCREEN" });
+    expect(root.dataset.telegramFullscreen).toBe("ios");
+    bridge.receiveEvent("fullscreen_changed", { is_fullscreen: false });
+    expect(root.dataset.telegramFullscreen).toBeUndefined();
+    bridge.receiveEvent("fullscreen_changed", { is_fullscreen: true });
+    expect(root.dataset.telegramFullscreen).toBe("ios");
+    bridge.receiveEvent("fullscreen_failed", { error: "UNSUPPORTED" });
+    expect(root.dataset.telegramFullscreen).toBeUndefined();
+  });
+
+  it("restores layout on a native WebView reload without leaking it to ordinary tabs", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/#tgWebAppVersion=9.1&tgWebAppPlatform=android&tgWebAppData=private",
+    );
+    const proxy = { postEvent: vi.fn() };
+    window.TelegramWebviewProxy = proxy;
+    new TelegramMiniAppService().initialize();
+    expect(
+      JSON.parse(sessionStorage.getItem("chillpong.telegram.layout")!),
+    ).toEqual({ version: "9.1", platform: "android" });
+    window.history.replaceState(null, "", "/tournaments/0?view=bracket");
+    window.Telegram = undefined;
+    window.TelegramGameProxy = undefined;
+    delete document.documentElement.dataset.telegramFullscreen;
+    vi.stubGlobal("performance", {
+      getEntriesByType: () => [{ type: "reload" }],
+    });
+    window.TelegramWebviewProxy = undefined;
+    expect(new TelegramMiniAppService().isInTelegramMiniApp()).toBe(false);
+    window.TelegramWebviewProxy = proxy;
+    new TelegramMiniAppService().initialize();
+    expect(document.documentElement.dataset.telegramFullscreen).toBe("android");
+    vi.stubGlobal("performance", {
+      getEntriesByType: () => [{ type: "navigate" }],
+    });
+    expect(new TelegramMiniAppService().isInTelegramMiniApp()).toBe(false);
+  });
 
   it("uses the native bridge after the router strips the launch hash and follows rotated safe areas", () => {
     window.history.replaceState(
@@ -323,6 +382,7 @@ describe("Telegram Mini App swipe policy", () => {
     const notify = vi.fn();
     vi.stubGlobal("external", { notify });
     new TelegramMiniAppService().initialize();
+    expect(document.documentElement.dataset.telegramFullscreen).toBeUndefined();
     expect(notify).toHaveBeenCalledWith(
       JSON.stringify({
         eventType: "web_app_setup_swipe_behavior",
