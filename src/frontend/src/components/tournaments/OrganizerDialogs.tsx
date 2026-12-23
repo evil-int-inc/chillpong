@@ -1,6 +1,7 @@
 import { createActor } from "@/backend";
 import { PlayerIdentity } from "@/components/players/PlayerIdentity";
 import { Button } from "@/components/ui/Button";
+import { useActor } from "@/hooks/useSession";
 import { translateError, translateHistory, useI18n } from "@/i18n";
 import { countLabel } from "@/i18n/plurals";
 import { PLAYERS_QUERY_KEY, playerService } from "@/services/players";
@@ -16,7 +17,6 @@ import {
   registrationLabel,
   sourceLabel,
 } from "@/types/tournament-manager";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Flag, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

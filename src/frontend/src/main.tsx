@@ -1,7 +1,8 @@
 import { InternetIdentityProvider } from "@caffeineai/core-infrastructure";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { SignInProvider } from "./components/auth/SignInProvider";
+import { telegramMiniAppService } from "./services/telegram-mini-app.service";
 import { themeService } from "./services/themeService";
 import "./index.css";
 
@@ -17,13 +18,12 @@ declare global {
 
 // Apply the underground club theme before the first paint.
 themeService.initialize();
-
-const queryClient = new QueryClient();
+telegramMiniAppService.initialize();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <QueryClientProvider client={queryClient}>
-    <InternetIdentityProvider>
+  <InternetIdentityProvider>
+    <SignInProvider>
       <App />
-    </InternetIdentityProvider>
-  </QueryClientProvider>,
+    </SignInProvider>
+  </InternetIdentityProvider>,
 );

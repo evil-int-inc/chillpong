@@ -348,7 +348,7 @@ describe("admin Telegram linking configuration", () => {
     ).toBeDisabled();
     expect(
       screen.getByText(
-        "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.",
+        "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.",
       ),
     ).toBeVisible();
     await user.type(input, "8851986381");

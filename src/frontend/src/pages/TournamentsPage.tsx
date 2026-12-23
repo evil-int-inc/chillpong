@@ -9,6 +9,7 @@ import { CopyBracketLink } from "@/components/tournaments/CopyBracketLink";
 import { DeleteTournamentDialog } from "@/components/tournaments/DeleteTournamentDialog";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import {
   type LocalizedMessage,
   getLocale,
@@ -18,7 +19,6 @@ import {
 import { formatClubDate } from "@/i18n/date";
 import { countLabel } from "@/i18n/plurals";
 import { tournamentService } from "@/services/tournaments";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,

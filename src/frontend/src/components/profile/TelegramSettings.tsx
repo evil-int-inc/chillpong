@@ -37,11 +37,11 @@ export function TelegramSettings({ actor }: { actor: Backend }) {
         className="technical-label flex items-center gap-2"
       >
         <Send className="size-4 text-primary" aria-hidden="true" />
-        {t("Telegram linking settings")}
+        {t("Telegram sign-in and linking")}
       </h2>
       <p className="text-xs leading-relaxed text-base-content/55">
         {t(
-          "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.",
+          "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.",
         )}
       </p>
       {config.isError ? (

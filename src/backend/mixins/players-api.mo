@@ -11,6 +11,7 @@ import RolesLib "../lib/roles";
 import UsersLib "../lib/users";
 
 mixin (
+  resolveMember : Principal -> Principal,
   accessControlState : AccessControl.AccessControlState,
   users : Map.Map<Common.UserId, Users.User>,
   usernames : Map.Map<Text, Common.UserId>,
@@ -22,12 +23,14 @@ mixin (
     PlayersLib.list(players).map(func player = PlayersLib.view(player, users));
   };
 
-  public shared ({ caller }) func createPlayer(input : Players.PlayerInput) : async Players.GlobalPlayerView {
+  public shared ({ caller = signer }) func createPlayer(input : Players.PlayerInput) : async Players.GlobalPlayerView {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     PlayersLib.view(PlayersLib.create(players, counters, input, Time.now()), users);
   };
 
-  public shared ({ caller }) func updatePlayer(playerId : Nat, input : Players.PlayerInput) : async Players.GlobalPlayerView {
+  public shared ({ caller = signer }) func updatePlayer(playerId : Nat, input : Players.PlayerInput) : async Players.GlobalPlayerView {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     let updated = PlayersLib.update(players, playerId, input, Time.now());
     switch (updated.userId) {
@@ -37,7 +40,8 @@ mixin (
     PlayersLib.view(updated, users);
   };
 
-  public shared ({ caller }) func deletePlayer(playerId : Nat) : async Players.DeletePlayerResult {
+  public shared ({ caller = signer }) func deletePlayer(playerId : Nat) : async Players.DeletePlayerResult {
+    let caller = resolveMember(signer);
     if (caller.isAnonymous() or accessControlState.userRoles.get(caller) != ?#admin) {
       return #err(#notAuthorized);
     };
@@ -48,7 +52,8 @@ mixin (
     #ok;
   };
 
-  public shared ({ caller }) func linkPlayerToUser(playerId : Nat, userId : Common.UserId) : async Players.GlobalPlayerView {
+  public shared ({ caller = signer }) func linkPlayerToUser(playerId : Nat, userId : Common.UserId) : async Players.GlobalPlayerView {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     if (userId.isAnonymous() or accessControlState.userRoles.get(userId) == null) {
       Runtime.trap("Member must be an authenticated account");
@@ -58,7 +63,8 @@ mixin (
     PlayersLib.view(linked, users);
   };
 
-  public shared ({ caller }) func unlinkPlayerFromUser(playerId : Nat) : async Players.GlobalPlayerView {
+  public shared ({ caller = signer }) func unlinkPlayerFromUser(playerId : Nat) : async Players.GlobalPlayerView {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     PlayersLib.view(PlayersLib.unlink(players, playerId, Time.now()), users);
   };

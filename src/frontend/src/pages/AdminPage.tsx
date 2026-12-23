@@ -8,11 +8,11 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import { type LocalizedMessage, translateError, useI18n } from "@/i18n";
 import { countLabel } from "@/i18n/plurals";
 import { PLAYERS_QUERY_KEY, playerService } from "@/services/players";
 import type { UserRoleView } from "@/types";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,

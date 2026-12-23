@@ -2,6 +2,7 @@ import { Role, type User, createActor } from "@/backend";
 import { UserAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import {
   type LocalizedMessage,
   getLocale,
@@ -11,7 +12,6 @@ import {
 import { formatClubDate } from "@/i18n/date";
 import { countLabel } from "@/i18n/plurals";
 import { userService } from "@/services/users";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { Principal } from "@icp-sdk/core/principal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -131,9 +131,7 @@ export function UsersPage() {
         return;
       }
     } catch {
-      setFormError(
-        "Enter a valid Internet Identity principal for this member.",
-      );
+      setFormError("Enter a valid member ID.");
       return;
     }
     if (displayName.trim().length > 80) {

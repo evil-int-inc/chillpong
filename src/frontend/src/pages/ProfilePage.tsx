@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import { translateError, useI18n } from "@/i18n";
 import { authService } from "@/services/auth";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -185,7 +185,7 @@ function ProfileEditor({
 export function ProfilePage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
-  const { principal, isAuthenticated } = useAuth();
+  const { principal, isAuthenticated, isTelegram } = useAuth();
   const profileQuery = useQuery({
     queryKey: ["profile", principal],
     queryFn: () => {
@@ -240,11 +240,17 @@ export function ProfilePage() {
               principal={principal}
               profile={profileQuery.data ?? null}
             />
-            <TelegramLink
-              key={`telegram-${principal}`}
-              actor={actor}
-              principal={principal}
-            />
+            {isTelegram ? (
+              <p className="technical-label border-l-2 border-primary pl-4">
+                {t("Signed in with Telegram")}
+              </p>
+            ) : (
+              <TelegramLink
+                key={`telegram-${principal}`}
+                actor={actor}
+                principal={principal}
+              />
+            )}
           </>
         )}
       </div>

@@ -9,6 +9,7 @@ module {
     expiresAt : Int;
   };
   public type LinkRequest = { clientId : Text; nonce : Text; expiresAt : Int };
+  public type SignIn = { memberId : Principal; publicKey : Blob; expiration : Nat; target : Principal };
   public type CachedKeys = { body : Text; expiresAt : Int };
   public type CacheState = { var keys : ?CachedKeys };
 };

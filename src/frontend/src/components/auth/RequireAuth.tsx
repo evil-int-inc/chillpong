@@ -6,7 +6,7 @@ import { type ReactNode, useEffect } from "react";
 /**
  * Guards a route behind authentication. While the identity is initializing it
  * shows a loading state; when the user is anonymous it triggers sign-in and
- * shows a loading state; otherwise it renders the protected content.
+ * offers a retry after dismissal; otherwise it renders the protected content.
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -36,14 +36,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (!isAuthenticated) {
     return (
       <div
-        data-ocid="loading_state"
+        data-ocid="sign_in"
         className="flex min-h-[50vh] items-center justify-center"
       >
-        <Loader2
-          className="size-6 animate-spin text-primary"
-          aria-hidden="true"
-        />
-        <span className="sr-only">{t("Signing in")}</span>
+        <button
+          type="button"
+          onClick={() => login()}
+          className="btn btn-primary"
+        >
+          {t("Sign in")}
+        </button>
       </div>
     );
   }
@@ -84,14 +86,16 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   if (!isAuthenticated) {
     return (
       <div
-        data-ocid="loading_state"
+        data-ocid="sign_in"
         className="flex min-h-[50vh] items-center justify-center"
       >
-        <Loader2
-          className="size-6 animate-spin text-primary"
-          aria-hidden="true"
-        />
-        <span className="sr-only">{t("Signing in")}</span>
+        <button
+          type="button"
+          onClick={() => login()}
+          className="btn btn-primary"
+        >
+          {t("Sign in")}
+        </button>
       </div>
     );
   }

@@ -258,6 +258,13 @@ type Tournament =
    venue: text;
  };
 type Timestamp = int;
+type SignIn = 
+ record {
+   expiration: nat;
+   memberId: principal;
+   publicKey: blob;
+   target: principal;
+ };
 type Role = variant {admin;};
 type Result__1 = 
  variant {
@@ -386,6 +393,7 @@ service : {
   assignCallerUserRole: (user: principal, role: UserRole) -> ();
   bootstrapOwner: () -> ();
   completeTelegramLink: (idToken: text) -> (User);
+  completeTelegramSignIn: (idToken: text, sessionKey: blob) -> (SignIn);
   createPlayer: (input: PlayerInput) -> (GlobalPlayerView);
   createTournament: (input: TournamentInput) -> (Tournament);
   createUser: (userId: UserId, input: UserInput) -> (User);
@@ -398,6 +406,7 @@ service : {
   getCallerUserRole: () -> (UserRole) query;
   getMyRole: () -> (opt Role) query;
   getTelegramLinkConfig: () -> (Config) query;
+  getTelegramSignInSignature: () -> (blob) query;
   getTournament: (id: nat) -> (opt Tournament) query;
   getTournamentState: (id: nat) -> (opt TournamentState) query;
   getTournaments: () -> (vec Tournament) query;
@@ -414,6 +423,7 @@ service : {
   schema: () -> (text) query;
   setTelegramLinkConfig: (clientId: opt text) -> ();
   startTelegramLink: () -> (LinkRequest);
+  startTelegramSignIn: () -> (LinkRequest);
   telegramKeysTransform: (args:
    record {
      context: blob;

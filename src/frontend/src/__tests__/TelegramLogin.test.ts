@@ -68,6 +68,7 @@ afterEach(() => {
 
 describe("Telegram browser popup", () => {
   it("opens synchronously with the actual site origin, profile redirect and original server nonce", async () => {
+    window.history.replaceState(null, "", "/tournaments/1?bracket=standard");
     const popup = popupWindow();
     const open = vi
       .spyOn(window, "open")

@@ -178,6 +178,12 @@ export type Result__1 = {
     __kind__: "err";
     err: Error_;
 };
+export interface SignIn {
+    memberId: Principal;
+    publicKey: Uint8Array;
+    target: Principal;
+    expiration: bigint;
+}
 export type Timestamp = bigint;
 export interface Tournament {
     id: bigint;
@@ -487,6 +493,7 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     bootstrapOwner(): Promise<void>;
     completeTelegramLink(idToken: string): Promise<User>;
+    completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
     createUser(userId: UserId, input: UserInput): Promise<User>;
@@ -499,6 +506,7 @@ export interface backendInterface {
     getCallerUserRole(): Promise<UserRole>;
     getMyRole(): Promise<Role | null>;
     getTelegramLinkConfig(): Promise<Config>;
+    getTelegramSignInSignature(): Promise<Uint8Array>;
     getTournament(id: bigint): Promise<Tournament | null>;
     getTournamentState(id: bigint): Promise<TournamentState | null>;
     getTournaments(): Promise<Array<Tournament>>;
@@ -515,6 +523,7 @@ export interface backendInterface {
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
     startTelegramLink(): Promise<LinkRequest>;
+    startTelegramSignIn(): Promise<LinkRequest>;
     telegramKeysTransform(args: {
         context: Uint8Array;
         response: HttpRequestResult;
@@ -710,6 +719,20 @@ export class Backend implements backendInterface {
             return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
         }
     }
+    async completeTelegramSignIn(arg0: string, arg1: Uint8Array): Promise<SignIn> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.completeTelegramSignIn(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.completeTelegramSignIn(arg0, arg1);
+            return result;
+        }
+    }
     async createPlayer(arg0: PlayerInput): Promise<GlobalPlayerView> {
         if (this.processError) {
             try {
@@ -876,6 +899,20 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getTelegramLinkConfig();
             return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getTelegramSignInSignature(): Promise<Uint8Array> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTelegramSignInSignature();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTelegramSignInSignature();
+            return result;
         }
     }
     async getTournament(arg0: bigint): Promise<Tournament | null> {
@@ -1099,6 +1136,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.startTelegramLink();
+            return result;
+        }
+    }
+    async startTelegramSignIn(): Promise<LinkRequest> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.startTelegramSignIn();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.startTelegramSignIn();
             return result;
         }
     }

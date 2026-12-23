@@ -13,6 +13,7 @@ import {
 import { PlayersPanel } from "@/components/tournaments/PlayersPanel";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import { translateError, translateHistory, useI18n } from "@/i18n";
 import { formatClubDate } from "@/i18n/date";
 import { countLabel } from "@/i18n/plurals";
@@ -27,7 +28,6 @@ import {
   playerById,
   tbilisiTime,
 } from "@/types/tournament-manager";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {

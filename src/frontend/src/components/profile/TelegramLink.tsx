@@ -182,7 +182,7 @@ export function TelegramLink({
       </header>
       <p className="text-sm leading-relaxed text-base-content/60">
         {t(
-          "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username.",
+          "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username.",
         )}
       </p>
       {link.data ? (

@@ -4,13 +4,53 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ddd8a1d3-ba9e-41a8-86c2-c846b232a63f" name="Changes" comment="bugfix/default-copy-url-to-standard-view">
-      <change beforePath="$PROJECT_DIR$/src/frontend/dist/assets/index-BESjiNdg.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/frontend/dist/assets/index-CzUfncB_.css" beforeDir="false" />
+    <list default="true" id="ddd8a1d3-ba9e-41a8-86c2-c846b232a63f" name="Changes" comment="bugfix/remove-header-of-the-match-in-standard-view">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mops.lock" beforeDir="false" afterPath="$PROJECT_DIR$/mops.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mops.toml" beforeDir="false" afterPath="$PROJECT_DIR$/mops.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/dist/backend.did" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/dist/backend.did" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/dist/backend.most" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/dist/backend.most" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/dist/backend.wasm" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/dist/backend.wasm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/lib/telegram-verifier.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/lib/telegram-verifier.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/main.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/main.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/api-doc.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/api-doc.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/players-api.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/players-api.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/roles-api.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/roles-api.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/telegram-api.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/telegram-api.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/tournaments-api.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/tournaments-api.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/mixins/users-api.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/mixins/users-api.mo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/backend/types/telegram.mo" beforeDir="false" afterPath="$PROJECT_DIR$/src/backend/types/telegram.mo" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/frontend/dist/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/dist/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/frontend/src/__tests__/BracketPlayerSearch.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/__tests__/BracketPlayerSearch.test.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/tournaments/BracketGraph.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/tournaments/BracketGraph.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/tournaments/MatchCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/tournaments/MatchCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/__tests__/AdminPage.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/__tests__/AdminPage.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/__tests__/TelegramLogin.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/__tests__/TelegramLogin.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/__tests__/TelegramMiniApp.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/__tests__/TelegramMiniApp.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/backend.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/backend.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/backend.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/backend.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/auth/RequireAuth.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/auth/RequireAuth.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/layout/MainLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/layout/MainLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/players/LinkPlayerDialog.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/players/LinkPlayerDialog.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/players/SharedPlayersDirectory.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/players/SharedPlayersDirectory.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/profile/TelegramLink.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/profile/TelegramLink.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/profile/TelegramSettings.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/profile/TelegramSettings.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/components/tournaments/OrganizerDialogs.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/components/tournaments/OrganizerDialogs.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/declarations/backend.did.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/declarations/backend.did.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/declarations/backend.did.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/declarations/backend.did.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/hooks/useAuth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/hooks/useAuth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/i18n/ka.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/i18n/ka.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/i18n/messages.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/i18n/messages.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/i18n/ru.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/i18n/ru.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/index.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/main.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/main.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/mocks/backend.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/mocks/backend.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/AdminPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/AdminPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/PlayersPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/PlayersPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/ProfilePage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/ProfilePage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/TournamentDetailPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/TournamentDetailPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/TournamentsPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/TournamentsPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/pages/UsersPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/pages/UsersPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/services/telegram-login.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/services/telegram-login.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/frontend/src/services/telegram-mini-app.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/frontend/src/services/telegram-mini-app.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/pocketic/telegram.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/test/pocketic/telegram.test.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,26 +80,26 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
-    "javascript.preferred.runtime.type.id": "node",
-    "last_opened_file_path": "/Users/ruslanthebest/code/evil/chillpong",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "pnpm",
-    "ts.external.directory.path": "/Users/ruslanthebest/code/evil/chillpong/src/frontend/node_modules/typescript/lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/ruslanthebest/code/evil/chillpong&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;pnpm&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/ruslanthebest/code/evil/chillpong/src/frontend/node_modules/typescript/lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -81,7 +121,8 @@
       <workItem from="1792096952493" duration="4048000" />
       <workItem from="1793456776500" duration="6520000" />
       <workItem from="1793543948069" duration="2104000" />
-      <workItem from="1794176817227" duration="3835000" />
+      <workItem from="1794176817227" duration="4481000" />
+      <workItem from="1797970055097" duration="900000" />
     </task>
     <task id="LOCAL-00001" summary="feature/redesign">
       <option name="closed" value="true" />
@@ -251,7 +292,15 @@
       <option name="project" value="LOCAL" />
       <updated>1794179860598</updated>
     </task>
-    <option name="localTasksCounter" value="22" />
+    <task id="LOCAL-00022" summary="bugfix/remove-header-of-the-match-in-standard-view">
+      <option name="closed" value="true" />
+      <created>1794181201343</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1794181201343</updated>
+    </task>
+    <option name="localTasksCounter" value="23" />
     <servers />
   </component>
   <component name="TerminalProjectNonSharedOptionsProvider">
@@ -300,6 +349,7 @@
     <MESSAGE value="feature/standart-view" />
     <MESSAGE value="bugfix/searh-bar-in-bracket-view" />
     <MESSAGE value="bugfix/default-copy-url-to-standard-view" />
-    <option name="LAST_COMMIT_MESSAGE" value="bugfix/default-copy-url-to-standard-view" />
+    <MESSAGE value="bugfix/remove-header-of-the-match-in-standard-view" />
+    <option name="LAST_COMMIT_MESSAGE" value="bugfix/remove-header-of-the-match-in-standard-view" />
   </component>
 </project>

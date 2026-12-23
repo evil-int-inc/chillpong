@@ -24,7 +24,7 @@ import TournamentsLib "lib/tournaments";
 import RolesLib "lib/roles";
 import ApiDocMixin "mixins/api-doc";
 
-actor {
+actor ChillPong {
   func roleToText(role : ?Users.Role) : Text {
     switch (role) { case (?#admin) { "admin" }; case null { "user" } };
   };
@@ -42,14 +42,23 @@ actor {
   let telegramOwners : Map.Map<Text, Principal>;
   let telegramChallenges : Map.Map<Principal, Telegram.Challenge>;
   let telegramCache : Telegram.CacheState;
+  let telegramSignInSeeds : Map.Map<Principal, Blob>;
+
+  let telegramAliases : Map.Map<Principal, Principal>;
+
+  // A Telegram delegation cannot sign as an Internet Identity principal.
+  // Resolve its alias on every call so permissions are never copied or cached.
+  func memberIdFor(signer : Principal) : Principal {
+    telegramAliases.get(signer) ?? signer;
+  };
 
   include MixinAuthorization(accessControlState, null);
   include MixinObjectStorage();
-  include UsersApi(accessControlState, users, usernames, owner);
-  include TournamentsApi(accessControlState, tournaments, tournamentStates, counters, players, users);
-  include PlayersApi(accessControlState, users, usernames, owner, players, counters);
-  include TelegramApi(accessControlState, users, usernames, owner, telegramConfig, telegramLinks, telegramOwners, telegramChallenges, telegramCache);
-  include RolesApi(accessControlState, users, owner);
+  include UsersApi(memberIdFor, accessControlState, users, usernames, owner);
+  include TournamentsApi(memberIdFor, accessControlState, tournaments, tournamentStates, counters, players, users);
+  include PlayersApi(memberIdFor, accessControlState, users, usernames, owner, players, counters);
+  include TelegramApi(accessControlState, users, usernames, owner, telegramConfig, telegramLinks, telegramOwners, telegramChallenges, telegramCache, telegramSignInSeeds, telegramAliases, memberIdFor, Principal.fromActor(ChillPong));
+  include RolesApi(memberIdFor, accessControlState, users, owner);
   include ApiDocMixin();
 
   include Expose({

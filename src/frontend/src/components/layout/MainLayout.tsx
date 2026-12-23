@@ -16,8 +16,8 @@ export function MainLayout() {
     <div
       className={
         fullscreen
-          ? "h-dvh overflow-hidden"
-          : "drawer min-h-svh overflow-x-clip lg:drawer-open"
+          ? "club-layout h-dvh overflow-hidden"
+          : "club-layout drawer min-h-svh overflow-x-clip lg:drawer-open"
       }
     >
       {!fullscreen ? (

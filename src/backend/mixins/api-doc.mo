@@ -59,19 +59,29 @@ An unchanged legacy handle remains valid on update even if it predates the new
 handle format. If two older handles already differ only by case, exact spelling
 selects the exact record; principal reads always identify accounts unambiguously.
 
-## Telegram profile linking
+## Telegram sign-in and profile linking
 
 - getTelegramLinkConfig() : { clientId : ?Text } — public Login client ID.
 - setTelegramLinkConfig(?Text) : () — admin-only public client ID configuration.
+- startTelegramSignIn() : { clientId, nonce, expiresAt } — signed by a fresh device key.
+- completeTelegramSignIn(idToken : Text, sessionKey : Blob) : SignIn — identifies the canonical member and the delegated key.
+- getTelegramSignInSignature() : Blob — collect the signature with the same device key within two minutes.
 - getCallerTelegramLink() : ?TelegramLink — authenticated caller's link.
 - startTelegramLink() : { clientId, nonce, expiresAt } — authenticated caller.
 - completeTelegramLink(idToken : Text) : User — authenticated caller.
 - unlinkTelegram() : User — authenticated caller.
 
-Linking retains the Internet Identity principal, member account and roles.
+Telegram sign-in creates or reuses a member by verified Telegram subject.
+The delegation lasts 24 hours and is scoped to this backend. A missing or
+reserved username leaves a new profile's handle blank. Telegram-only members
+cannot unlink or replace their sign-in method. Existing links open the same Internet Identity
+account. Unlinking or changing the link through Internet Identity revokes
+all Telegram access to that member immediately.
+
+Profile linking retains the Internet Identity principal, member account and roles.
 The backend verifies Telegram's signed ID token against Telegram's public keys,
 including issuer, audience, expiration and the caller's short-lived nonce. A
-Telegram account may belong to only one member. An absent Telegram username or
+Telegram account may belong to only one member. When linking, an absent Telegram username or
 a username reserved by another member rejects atomically. A successful link
 replaces the member's username, including an existing manually entered value,
 and preserves all other profile metadata. Verified Telegram handles may contain

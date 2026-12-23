@@ -272,8 +272,7 @@ export const ka = {
   "Elimination format": "გამოთიშვის ფორმატი",
   "Enter a non-negative whole-number score for both players.":
     "ორივე მოთამაშის ანგარიში შეიყვანეთ არაუარყოფითი მთელი რიცხვით.",
-  "Enter a valid Internet Identity principal for this member.":
-    "შეიყვანეთ წევრის სწორი Internet Identity principal.",
+  "Enter a valid member ID.": "შეიყვანეთ წევრის სწორი ID.",
   "Everyone is playing, advanced or finished.":
     "ყველა თამაშობს, შემდეგ ეტაპზე გავიდა ან დაასრულა.",
   "Expected players": "მოსალოდნელი მოთამაშეები",
@@ -874,8 +873,8 @@ export const ka = {
     "მოთამაშე უკვე რეგისტრირებულია ამ ტურნირში",
   Telegram: "Telegram",
   "Link Telegram": "Telegram-ის დაკავშირება",
-  "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username.":
-    "დააკავშირეთ Telegram თქვენს არსებულ ანგარიშთან. თქვენი მომხმარებლის სახელი ჩაანაცვლდება Telegram-ის მომხმარებლის სახელით.",
+  "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username.":
+    "დაკავშირების შემდეგ ამ ანგარიშზე Telegram-ითაც შეხვალთ და შეინარჩუნებთ ყველა უფლებას, მათ შორის ადმინისტრატორის უფლებებს. თქვენს მომხმარებლის სახელს Telegram-ის მომხმარებლის სახელი შეცვლის.",
   "Linked Telegram account": "დაკავშირებული Telegram-ის ანგარიში",
   "Sync Telegram profile": "Telegram-იდან პროფილის განახლება",
   "Telegram linking is not configured yet. Ask an admin to set the public Login Client ID.":
@@ -897,9 +896,19 @@ export const ka = {
     "Telegram-ის დაკავშირება გაუქმდა ან ვერ დასრულდა. სცადეთ ხელახლა.",
   "This bot is using legacy Telegram login. Enable the new Login Widget in BotFather and register this site's URLs.":
     "ეს ბოტი Telegram-ის შესვლის მოძველებულ მეთოდს იყენებს. ჩართეთ ახალი Login Widget BotFather-ში და დაამატეთ ამ საიტის ნებადართული URL-ები.",
-  "Telegram linking settings": "Telegram-ის დაკავშირების პარამეტრები",
-  "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.":
-    "მიუთითეთ საჯარო შესვლის კლიენტის ID BotFather-იდან. დაკავშირების გასათიშად დატოვეთ ცარიელი. ბოტის ტოკენები და კლიენტის საიდუმლო გასაღებები აქ საჭირო არ არის.",
+  "Continue with Internet Identity": "შესვლა Internet Identity-ით",
+  "Continue with Telegram": "შესვლა Telegram-ით",
+  "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.":
+    "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
+  "Signed in with Telegram": "შესული ხართ Telegram-ით",
+  "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Telegram sign-in failed or was cancelled. Please try again.":
+    "Telegram-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
+  "Internet Identity sign-in failed or was cancelled. Please try again.":
+    "Internet Identity-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
+  "Telegram sign-in and linking": "Telegram-ით შესვლა და დაკავშირება",
+  "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.":
+    "მიუთითეთ საჯარო შესვლის კლიენტის ID BotFather-იდან. Telegram-ით შესვლისა და დაკავშირების გასათიშად დატოვეთ ცარიელი. ბოტის ტოკენები და კლიენტის საიდუმლო გასაღებები აქ საჭირო არ არის.",
   "Couldn't load Telegram settings.":
     "Telegram-ის პარამეტრების ჩატვირთვა ვერ მოხერხდა.",
   "Enter a valid numeric Telegram Login Client ID.":

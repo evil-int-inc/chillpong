@@ -1,31 +1,30 @@
 import { createActor } from "@/backend";
+import { SessionContext, useActor } from "@/hooks/useSession";
 import { authService } from "@/services/auth";
-import { useActor, useInternetIdentity } from "@caffeineai/core-infrastructure";
+import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 
 /**
  * Authentication + caller profile/role hook.
  *
- * Wraps Internet Identity state and exposes the authenticated caller's
- * principal, member profile, and admin role. After sign-in it calls
- * `bootstrapOwner()` once so the owner account receives the admin role on its
- * first sign-in; the call is idempotent and safe for non-owners.
+ * Exposes the canonical member ID, profile and role for both methods.
+ * Only Internet Identity runs the idempotent owner bootstrap.
  */
 export function useAuth() {
-  const {
-    identity,
-    login,
-    clear,
-    isAuthenticated,
-    isInitializing,
-    isLoggingIn,
-  } = useInternetIdentity();
+  const ii = useInternetIdentity();
+  const state = useContext(SessionContext);
+  const session = state?.session;
+  const identity = session?.identity ?? ii.identity;
+  const isAuthenticated = !!session || ii.isAuthenticated;
 
   const { actor, isFetching } = useActor(createActor);
   const queryClient = useQueryClient();
 
-  const principal = identity?.getPrincipal().toString() ?? null;
+  const principal =
+    session?.profile.id.toString() ??
+    identity?.getPrincipal().toString() ??
+    null;
 
   const profileQuery = useQuery({
     queryKey: ["profile", principal],
@@ -47,8 +46,15 @@ export function useAuth() {
 
   const bootstrappedRef = useRef(false);
 
+  // Telegram sign-in always creates a profile. If a subsequent successful
+  // read loses that profile, the link was revoked on another device.
+  const logout = state?.logout ?? ii.clear;
   useEffect(() => {
-    if (!actor || isFetching || !isAuthenticated) {
+    if (session && profileQuery.data === null) logout();
+  }, [session, profileQuery.data, logout]);
+
+  useEffect(() => {
+    if (session || !actor || isFetching || !isAuthenticated) {
       bootstrappedRef.current = false;
       return;
     }
@@ -69,16 +75,17 @@ export function useAuth() {
     return () => {
       cancelled = true;
     };
-  }, [actor, isFetching, isAuthenticated, queryClient]);
+  }, [actor, isFetching, isAuthenticated, queryClient, session]);
 
   return {
     identity,
     principal,
-    login,
-    logout: clear,
+    login: state?.login ?? ii.login,
+    logout,
+    isTelegram: !!session,
     isAuthenticated,
-    isInitializing,
-    isLoggingIn,
+    isInitializing: ii.isInitializing || !!state?.restoring,
+    isLoggingIn: ii.isLoggingIn,
     profile: isAuthenticated ? (profileQuery.data ?? null) : null,
     profileLoading: profileQuery.isLoading,
     role: isAuthenticated ? (roleQuery.data ?? null) : null,

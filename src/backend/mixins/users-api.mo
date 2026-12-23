@@ -9,6 +9,7 @@ import UsersLib "../lib/users";
 import RolesLib "../lib/roles";
 
 mixin (
+  resolveMember : Principal -> Principal,
   accessControlState : AccessControl.AccessControlState,
   users : Map.Map<Common.UserId, Users.User>,
   usernames : Map.Map<Text, Common.UserId>,
@@ -34,14 +35,16 @@ mixin (
     optionalUserView(UsersLib.getByUsername(usernames, users, username));
   };
 
-  public query ({ caller }) func getCallerProfile() : async ?Users.User {
+  public query ({ caller = signer }) func getCallerProfile() : async ?Users.User {
+    let caller = resolveMember(signer);
     if (caller.isAnonymous()) { return null };
     optionalUserView(UsersLib.getUser(users, caller));
   };
 
   // The caller supplies no target principal or role: members can edit only
   // their own optional name/username, preserving all other profile fields.
-  public shared ({ caller }) func saveCallerProfile(input : Users.ProfileInput) : async Users.User {
+  public shared ({ caller = signer }) func saveCallerProfile(input : Users.ProfileInput) : async Users.User {
+    let caller = resolveMember(signer);
     if (caller.isAnonymous() or accessControlState.userRoles.get(caller) == null) {
       Runtime.trap("Unauthorized: Sign in to edit your profile");
     };
@@ -59,13 +62,15 @@ mixin (
     toUserView(UsersLib.setRole(users, caller, role) ?? saved);
   };
 
-  public shared ({ caller }) func createUser(userId : Common.UserId, input : Users.UserInput) : async Users.User {
+  public shared ({ caller = signer }) func createUser(userId : Common.UserId, input : Users.UserInput) : async Users.User {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     let role = RolesLib.effectiveRole(accessControlState, users, owner, userId);
     toUserView(UsersLib.createUser(users, usernames, userId, input, role));
   };
 
-  public shared ({ caller }) func updateUser(userId : Common.UserId, input : Users.UserInput) : async Users.User {
+  public shared ({ caller = signer }) func updateUser(userId : Common.UserId, input : Users.UserInput) : async Users.User {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     let updated = UsersLib.updateUser(users, usernames, userId, input);
     let role = RolesLib.effectiveRole(accessControlState, users, owner, userId);

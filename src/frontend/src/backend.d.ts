@@ -134,6 +134,12 @@ export type Result__1 = {
     __kind__: "err";
     err: Error_;
 };
+export interface SignIn {
+    memberId: Principal;
+    publicKey: Uint8Array;
+    target: Principal;
+    expiration: bigint;
+}
 export type Timestamp = bigint;
 export interface Tournament {
     id: bigint;
@@ -423,6 +429,7 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     bootstrapOwner(): Promise<void>;
     completeTelegramLink(idToken: string): Promise<User>;
+    completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
     createUser(userId: UserId, input: UserInput): Promise<User>;
@@ -435,6 +442,7 @@ export interface backendInterface {
     getCallerUserRole(): Promise<UserRole>;
     getMyRole(): Promise<Role | null>;
     getTelegramLinkConfig(): Promise<Config>;
+    getTelegramSignInSignature(): Promise<Uint8Array>;
     getTournament(id: bigint): Promise<Tournament | null>;
     getTournamentState(id: bigint): Promise<TournamentState | null>;
     getTournaments(): Promise<Array<Tournament>>;
@@ -451,6 +459,7 @@ export interface backendInterface {
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
     startTelegramLink(): Promise<LinkRequest>;
+    startTelegramSignIn(): Promise<LinkRequest>;
     telegramKeysTransform(args: {
         context: Uint8Array;
         response: HttpRequestResult;

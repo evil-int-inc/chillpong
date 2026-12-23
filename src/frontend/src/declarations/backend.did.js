@@ -209,6 +209,12 @@ export const User = IDL.Record({
   'avatarUrl' : IDL.Opt(IDL.Text),
   'avatar' : IDL.Opt(ExternalBlob),
 });
+export const SignIn = IDL.Record({
+  'memberId' : IDL.Principal,
+  'publicKey' : IDL.Vec(IDL.Nat8),
+  'target' : IDL.Principal,
+  'expiration' : IDL.Nat,
+});
 export const PlayerInput = IDL.Record({
   'name' : IDL.Text,
   'skillLevel' : IDL.Nat,
@@ -353,6 +359,11 @@ export const idlService = IDL.Service({
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'bootstrapOwner' : IDL.Func([], [], []),
   'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
+  'completeTelegramSignIn' : IDL.Func(
+      [IDL.Text, IDL.Vec(IDL.Nat8)],
+      [SignIn],
+      [],
+    ),
   'createPlayer' : IDL.Func([PlayerInput], [GlobalPlayerView], []),
   'createTournament' : IDL.Func([TournamentInput], [Tournament], []),
   'createUser' : IDL.Func([UserId, UserInput], [User], []),
@@ -365,6 +376,7 @@ export const idlService = IDL.Service({
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getMyRole' : IDL.Func([], [IDL.Opt(Role)], ['query']),
   'getTelegramLinkConfig' : IDL.Func([], [Config], ['query']),
+  'getTelegramSignInSignature' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
   'getTournament' : IDL.Func([IDL.Nat], [IDL.Opt(Tournament)], ['query']),
   'getTournamentState' : IDL.Func(
       [IDL.Nat],
@@ -385,6 +397,7 @@ export const idlService = IDL.Service({
   'schema' : IDL.Func([], [IDL.Text], ['query']),
   'setTelegramLinkConfig' : IDL.Func([IDL.Opt(IDL.Text)], [], []),
   'startTelegramLink' : IDL.Func([], [LinkRequest], []),
+  'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
   'telegramKeysTransform' : IDL.Func(
       [
         IDL.Record({
@@ -609,6 +622,12 @@ export const idlFactory = ({ IDL }) => {
     'avatarUrl' : IDL.Opt(IDL.Text),
     'avatar' : IDL.Opt(ExternalBlob),
   });
+  const SignIn = IDL.Record({
+    'memberId' : IDL.Principal,
+    'publicKey' : IDL.Vec(IDL.Nat8),
+    'target' : IDL.Principal,
+    'expiration' : IDL.Nat,
+  });
   const PlayerInput = IDL.Record({ 'name' : IDL.Text, 'skillLevel' : IDL.Nat });
   const GlobalPlayerView = IDL.Record({
     'id' : IDL.Nat,
@@ -750,6 +769,11 @@ export const idlFactory = ({ IDL }) => {
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'bootstrapOwner' : IDL.Func([], [], []),
     'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
+    'completeTelegramSignIn' : IDL.Func(
+        [IDL.Text, IDL.Vec(IDL.Nat8)],
+        [SignIn],
+        [],
+      ),
     'createPlayer' : IDL.Func([PlayerInput], [GlobalPlayerView], []),
     'createTournament' : IDL.Func([TournamentInput], [Tournament], []),
     'createUser' : IDL.Func([UserId, UserInput], [User], []),
@@ -762,6 +786,7 @@ export const idlFactory = ({ IDL }) => {
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getMyRole' : IDL.Func([], [IDL.Opt(Role)], ['query']),
     'getTelegramLinkConfig' : IDL.Func([], [Config], ['query']),
+    'getTelegramSignInSignature' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
     'getTournament' : IDL.Func([IDL.Nat], [IDL.Opt(Tournament)], ['query']),
     'getTournamentState' : IDL.Func(
         [IDL.Nat],
@@ -782,6 +807,7 @@ export const idlFactory = ({ IDL }) => {
     'schema' : IDL.Func([], [IDL.Text], ['query']),
     'setTelegramLinkConfig' : IDL.Func([IDL.Opt(IDL.Text)], [], []),
     'startTelegramLink' : IDL.Func([], [LinkRequest], []),
+    'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
     'telegramKeysTransform' : IDL.Func(
         [
           IDL.Record({

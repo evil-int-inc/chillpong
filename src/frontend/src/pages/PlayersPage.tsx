@@ -8,13 +8,13 @@ import {
 import { PlayersPanel } from "@/components/tournaments/PlayersPanel";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useActor } from "@/hooks/useSession";
 import { translateError, useI18n } from "@/i18n";
 import {
   type OrganizerAction,
   tournamentManagerService,
 } from "@/services/tournament-manager";
 import { tournamentService } from "@/services/tournaments";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,

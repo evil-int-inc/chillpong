@@ -1,10 +1,11 @@
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { createRequire } from "node:module";
-import { type Actor, PocketIc, createIdentity } from "@dfinity/pic";
+import { type Actor, PocketIc, SubnetStateType, createIdentity } from "@dfinity/pic";
 import type { PocketIcClient } from "@dfinity/pic/dist/pocket-ic-client";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type {
 	LinkRequest,
+	SignIn,
 	User,
 	_SERVICE,
 } from "../../src/frontend/src/declarations/backend.did";
@@ -110,19 +111,30 @@ async function completeWithKeys(
 	statusCode = 200,
 	beforeResponse?: () => Promise<void>,
 ) {
+	return completeWithOutcall<User>("completeTelegramLink", owner, [idToken], body, statusCode, beforeResponse);
+}
+
+async function completeWithOutcall<T>(
+	name: "completeTelegramLink" | "completeTelegramSignIn",
+	sender: typeof owner,
+	args: [string] | [string, Uint8Array],
+	body = keys,
+	statusCode = 200,
+	beforeResponse?: () => Promise<void>,
+) {
 	// PocketIC 0.23's DeferredActor only resolves its async promise executor,
 	// losing rejected calls. Use the same submit/await client directly so the
 	// outcall can be mocked before ingress polling, with rejects propagated.
 	const client = (pic as unknown as { client: PocketIcClient }).client;
 	const service = idlFactory({ IDL });
 	const method = service._fields.find(
-		([name]) => name === "completeTelegramLink",
+		([methodName]) => methodName === name,
 	)![1];
 	const submitted = await client.submitCall({
 		canisterId,
-		sender: owner,
-		method: "completeTelegramLink",
-		payload: new Uint8Array(IDL.encode(method.argTypes, [idToken])),
+		sender,
+		method: name,
+		payload: new Uint8Array(IDL.encode(method.argTypes, args)),
 	});
 	let pending = await pic.getPendingHttpsOutcalls();
 	for (let round = 0; pending.length === 0 && round < 8; round++) {
@@ -145,7 +157,7 @@ async function completeWithKeys(
 		},
 	});
 	const response = await client.awaitCall(submitted);
-	return IDL.decode(method.retTypes, response.body)[0] as User;
+	return IDL.decode(method.retTypes, response.body)[0] as T;
 }
 
 async function nextRequest(principal = owner) {
@@ -156,7 +168,10 @@ async function nextRequest(principal = owner) {
 }
 
 beforeAll(async () => {
-	pic = await PocketIc.create(process.env.POCKET_IC_URL ?? "");
+	pic = await PocketIc.create(process.env.POCKET_IC_URL ?? "", {
+		nns: { state: { type: SubnetStateType.New } },
+		application: [{ state: { type: SubnetStateType.New } }],
+	});
 	const fixture = await pic.setupCanister<_SERVICE>({
 		idlFactory,
 		wasm: process.env.BACKEND_WASM ?? "",
@@ -169,7 +184,7 @@ beforeEach(async () => {
 	// Reinstall the real production canister between cases; allow its IC
 	// installation instruction allowance to refill first.
 	await pic.advanceTime(600_000);
-	await pic.tick();
+	await pic.tick(10);
 	await pic.reinstallCode({
 		canisterId,
 		wasm: process.env.BACKEND_WASM ?? "",
@@ -663,5 +678,179 @@ describe("verified Telegram profile linking", () => {
 		expect(JSON.parse(new TextDecoder().decode(transformed.body))).toEqual({
 			keys: [{ alg: "RS256", kty: "RSA", kid: keyId, n: jwk.n, e: "AQAB" }],
 		});
+	});
+});
+
+const appRequire = createRequire(require.resolve("../../src/frontend/package.json"));
+const { Delegation, DelegationChain, DelegationIdentity, ECDSAKeyIdentity } =
+	appRequire("@icp-sdk/core/identity");
+const { HttpAgent, Actor: HttpActor } = appRequire("@icp-sdk/core/agent");
+
+async function signIn(overrides: Record<string, unknown> = {}) {
+	const key = await ECDSAKeyIdentity.generate();
+	actor.setPrincipal(key.getPrincipal());
+	const request = await actor.startTelegramSignIn();
+	const proof = token(request, overrides);
+	const pubkey = key.getPublicKey().toDer();
+	const grant = await actor.completeTelegramSignIn(proof, pubkey);
+	expect(grant.target.toText()).toBe(canisterId.toText());
+	const signature = await actor.getTelegramSignInSignature();
+	const delegation = new Delegation(pubkey, grant.expiration, [grant.target]);
+	const chain = DelegationChain.fromDelegations([{ delegation, signature }], grant.publicKey);
+	const identity = DelegationIdentity.fromDelegation(
+		await ECDSAKeyIdentity.fromKeyPair(structuredClone(key.getKeyPair())),
+		DelegationChain.fromJSON(JSON.stringify(chain.toJSON())),
+	);
+	return { identity, grant };
+}
+
+describe("Telegram sign-in", () => {
+	it("signs in before any profile linking and preserves the new member across upgrades", async () => {
+		const key = await ECDSAKeyIdentity.generate();
+		actor.setPrincipal(key.getPrincipal());
+		const request = await actor.startTelegramSignIn();
+		const grant = await completeWithOutcall<SignIn>("completeTelegramSignIn", key.getPrincipal(), [
+			token(request), key.getPublicKey().toDer(),
+		]);
+		expect((await actor.getTelegramSignInSignature()).length).toBeGreaterThan(0);
+		await pic.advanceTime(600_000);
+		await pic.tick(10);
+		await pic.upgradeCanister({
+			canisterId, wasm: process.env.BACKEND_WASM!,
+			upgradeModeOptions: { skip_pre_upgrade: [], wasm_memory_persistence: [{ keep: null }] },
+		});
+		const next = await signIn();
+		expect(next.grant.memberId.toText()).toBe(grant.memberId.toText());
+		actor.setPrincipal(owner);
+		expect(await actor.listUsersWithRoles()).toHaveLength(3);
+	});
+
+	it("registers one member when two devices finish first sign-in together", async () => {
+		await completeWithKeys(token(await actor.startTelegramLink()));
+		const devices = await Promise.all([0, 1].map(async () => {
+			const device = pic.createActor<_SERVICE>(idlFactory, canisterId);
+			const key = await ECDSAKeyIdentity.generate();
+			device.setPrincipal(key.getPrincipal());
+			const request = await device.startTelegramSignIn();
+			return { device, request, key };
+		}));
+		const grants = await Promise.all(devices.map(({ device, request, key }) =>
+			device.completeTelegramSignIn(
+				token(request, { sub: "7654321", preferred_username: undefined }),
+				key.getPublicKey().toDer(),
+			),
+		));
+		expect(grants[0]!.memberId.toText()).toBe(grants[1]!.memberId.toText());
+		expect(await actor.listUsersWithRoles()).toHaveLength(3);
+		expect((await actor.getUser(grants[0]!.memberId))[0]?.username).toBe("");
+	});
+
+	it("revokes the old signer when replacing a link, even after linking it again", async () => {
+		await completeWithKeys(token(await actor.startTelegramLink()));
+		const first = await signIn();
+		actor.setPrincipal(first.identity.getPrincipal());
+		await expect(actor.unlinkTelegram()).rejects.toThrow();
+		await actor.createPlayer({ name: "First player", skillLevel: 2n });
+		const cup = await actor.createTournament({
+			title: "Linked admin cup", venue: "Club", description: "",
+			startsAt: 1_800_000_000_000_000_000n, capacity: 10n,
+			format: { singles: null }, status: { upcoming: null },
+		});
+		await actor.completeTelegramLink(token(await nextRequest(), {
+			sub: "555777", preferred_username: "Second_Handle",
+		}));
+		actor.setPrincipal(first.identity.getPrincipal());
+		expect(await actor.getMyRole()).toEqual([]);
+		expect(await actor.deleteTournament(cup.id)).toEqual({ err: { notAuthorized: null } });
+		await expect(actor.saveCallerProfile({ displayName: "No access", username: "" })).rejects.toThrow(/Unauthorized/);
+		await actor.completeTelegramLink(token(await nextRequest()));
+		const fresh = await signIn();
+		expect(fresh.grant.memberId.toText()).toBe(owner.toText());
+		expect(fresh.identity.getPrincipal().toText()).not.toBe(first.identity.getPrincipal().toText());
+		actor.setPrincipal(first.identity.getPrincipal());
+		expect(await actor.getCallerProfile()).toEqual([]);
+		actor.setPrincipal(fresh.identity.getPrincipal());
+		expect(await actor.getMyRole()).toEqual([{ admin: null }]);
+		expect(await actor.listUsersWithRoles()).toHaveLength(2);
+	});
+
+	it("authorizes real signed profile and admin requests as the linked member, until unlink", async () => {
+		await pic.resetCertifiedTime();
+		await completeWithKeys(token(await actor.startTelegramLink()));
+		const { identity, grant } = await signIn({ preferred_username: "changed_name" });
+		expect(grant.memberId.toText()).toBe(owner.toText());
+		expect(identity.getPrincipal().toText()).not.toBe(owner.toText());
+		const port = await pic.makeLive();
+		try {
+			const agent = await HttpAgent.create({
+				host: "http://127.0.0.1:" + port, identity, shouldFetchRootKey: true,
+			});
+			const signed = HttpActor.createActor(idlFactory, { agent, canisterId });
+			expect((await signed.getCallerProfile())[0].id.toText()).toBe(owner.toText());
+			expect(await signed.getMyRole()).toEqual([{ admin: null }]);
+			expect(await signed.listUsersWithRoles()).toHaveLength(2);
+			expect((await signed.getCallerTelegramLink())[0].subject).toBe("123456789");
+			await signed.saveCallerProfile({ username: "same_member", displayName: "Shared" });
+			await signed.grantAdminRole(member);
+			actor.setPrincipal(owner);
+			expect((await actor.getCallerProfile())[0]?.username).toBe("same_member");
+			expect((await actor.listUsersWithRoles()).every(user => user.role.length)).toBe(true);
+			await actor.unlinkTelegram();
+			expect(await signed.getCallerProfile()).toEqual([]);
+			expect(await signed.getMyRole()).toEqual([]);
+			await expect(signed.listUsersWithRoles()).rejects.toThrow(/Only admins/);
+		} finally {
+			await pic.stopLive();
+		}
+	}, 30000);
+
+	it("creates one regular member across devices, preserves profile edits and never matches by username", async () => {
+		await completeWithKeys(token(await actor.startTelegramLink()));
+		const first = await signIn({ sub: "456789", preferred_username: "other_member" });
+		const id = first.identity.getPrincipal();
+		expect(id.toText()).toEqual(first.grant.memberId.toText());
+		expect(id.toText()).not.toEqual(member.toText());
+		actor.setPrincipal(id);
+		expect(await actor.getMyRole()).toEqual([]);
+		expect((await actor.getCallerProfile())[0]).toMatchObject({ username: "", avatarUrl: [avatarUrl] });
+		await actor.saveCallerProfile({ displayName: "My name", username: "my_handle" });
+		await expect(actor.unlinkTelegram()).rejects.toThrow(/cannot be unlinked/);
+		await expect(actor.startTelegramLink()).rejects.toThrow(/cannot be unlinked/);
+		await expect(actor.listUsersWithRoles()).rejects.toThrow(/Only admins/);
+		actor.setPrincipal(owner);
+		expect(await actor.listUsersWithRoles()).toHaveLength(3);
+		await actor.grantAdminRole(id);
+		const second = await signIn({ sub: "456789", preferred_username: undefined });
+		expect(second.identity.getPrincipal().toText()).toBe(id.toText());
+		actor.setPrincipal(id);
+		expect(await actor.getMyRole()).toEqual([{ admin: null }]);
+		expect(await actor.listUsersWithRoles()).toHaveLength(3);
+		expect((await actor.getCallerProfile())[0]).toMatchObject({ displayName: "My name", username: "my_handle" });
+		actor.setPrincipal(member);
+		await expect(actor.completeTelegramLink(token(await actor.startTelegramLink(), { sub: "456789" }))).rejects.toThrow(/already linked/);
+	});
+
+	it("rejects invalid proofs, wrong keys, cross-purpose tokens and replay", async () => {
+		const linked = token(await actor.startTelegramLink());
+		await completeWithKeys(linked);
+		const key = await ECDSAKeyIdentity.generate();
+		const pubkey = key.getPublicKey().toDer();
+		actor.setPrincipal(anonymous);
+		await expect(actor.startTelegramSignIn()).rejects.toThrow(/key is required/);
+		actor.setPrincipal(key.getPrincipal());
+		const req = await actor.startTelegramSignIn();
+		const proof = token(req, { sub: "998877", preferred_username: "Fresh_Handle" });
+		await expect(actor.completeTelegramSignIn(proof, new Uint8Array([1]))).rejects.toThrow(/does not match/);
+		await expect(actor.completeTelegramSignIn(linked, pubkey)).rejects.toThrow(/did not match/);
+		await expect(actor.completeTelegramSignIn(token(req, { aud: "555" }), pubkey)).rejects.toThrow();
+		const grant = await actor.completeTelegramSignIn(proof, pubkey);
+		await expect(actor.completeTelegramSignIn(proof, pubkey)).rejects.toThrow(/Start Telegram sign-in/);
+		actor.setPrincipal(owner);
+		expect((await actor.getUser(grant.memberId))[0]?.username).toBe("fresh_handle");
+		await expect(actor.getTelegramSignInSignature()).rejects.toThrow(/No pending/);
+		await pic.advanceTime(121000);
+		await pic.tick();
+		actor.setPrincipal(key.getPrincipal());
+		await expect(actor.getTelegramSignInSignature()).rejects.toThrow(/expired/);
 	});
 });

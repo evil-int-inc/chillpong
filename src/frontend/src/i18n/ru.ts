@@ -269,8 +269,7 @@ export const ru = {
   "Elimination format": "Формат выбывания",
   "Enter a non-negative whole-number score for both players.":
     "Введите целый неотрицательный счёт для обоих игроков.",
-  "Enter a valid Internet Identity principal for this member.":
-    "Введите корректный principal Internet Identity участника.",
+  "Enter a valid member ID.": "Введите корректный ID участника.",
   "Everyone is playing, advanced or finished.":
     "Все уже играют, прошли дальше или закончили.",
   "Expected players": "Ожидаемые игроки",
@@ -872,8 +871,8 @@ export const ru = {
     "Игрок уже зарегистрирован в этом турнире",
   Telegram: "Telegram",
   "Link Telegram": "Связать Telegram",
-  "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username.":
-    "Свяжите Telegram со своим аккаунтом. Ваш текущий никнейм будет заменён никнеймом из Telegram.",
+  "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username.":
+    "После привязки вы сможете входить в этот аккаунт через Telegram с сохранением всех прав, включая права администратора. Имя пользователя из Telegram заменит текущее.",
   "Linked Telegram account": "Связанный аккаунт Telegram",
   "Sync Telegram profile": "Обновить профиль из Telegram",
   "Telegram linking is not configured yet. Ask an admin to set the public Login Client ID.":
@@ -895,9 +894,19 @@ export const ru = {
     "Связь с Telegram отменена или не завершена. Попробуйте снова.",
   "This bot is using legacy Telegram login. Enable the new Login Widget in BotFather and register this site's URLs.":
     "Этот бот использует устаревший вход через Telegram. Включите новый Login Widget в BotFather и добавьте разрешённые URL этого сайта.",
-  "Telegram linking settings": "Настройки связи с Telegram",
-  "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.":
-    "Укажите публичный Login Client ID из BotFather. Оставьте поле пустым, чтобы отключить связь. Токены бота и секреты клиента здесь не нужны.",
+  "Continue with Internet Identity": "Войти через Internet Identity",
+  "Continue with Telegram": "Войти через Telegram",
+  "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.":
+    "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
+  "Signed in with Telegram": "Вход через Telegram",
+  "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Telegram sign-in failed or was cancelled. Please try again.":
+    "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
+  "Internet Identity sign-in failed or was cancelled. Please try again.":
+    "Не удалось войти через Internet Identity или вход отменён. Попробуйте снова.",
+  "Telegram sign-in and linking": "Вход и привязка Telegram",
+  "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.":
+    "Укажите публичный Login Client ID из BotFather. Оставьте поле пустым, чтобы отключить вход через Telegram и привязку аккаунта. Токены бота и секреты клиента здесь не нужны.",
   "Couldn't load Telegram settings.":
     "Не удалось загрузить настройки Telegram.",
   "Enter a valid numeric Telegram Login Client ID.":

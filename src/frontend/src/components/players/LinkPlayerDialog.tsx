@@ -4,9 +4,9 @@ import {
   createActor,
 } from "@/backend";
 import { Button } from "@/components/ui/Button";
+import { useActor } from "@/hooks/useSession";
 import { translateError, useI18n } from "@/i18n";
 import { PLAYERS_QUERY_KEY, playerService } from "@/services/players";
-import { useActor } from "@caffeineai/core-infrastructure";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

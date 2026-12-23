@@ -15,6 +15,7 @@ import Bracket "../lib/tournament-bracket";
 import Organizer "../lib/tournament-organizer";
 
 mixin (
+  resolveMember : Principal -> Principal,
   accessControlState : AccessControl.AccessControlState,
   tournaments : Map.Map<Nat, Tournaments.Tournament>,
   tournamentStates : Map.Map<Nat, Tournaments.TournamentStateData>,
@@ -47,20 +48,23 @@ mixin (
     TournamentsLib.getTournament(tournaments, id);
   };
 
-  public shared ({ caller }) func createTournament(input : Tournaments.TournamentInput) : async Tournaments.Tournament {
+  public shared ({ caller = signer }) func createTournament(input : Tournaments.TournamentInput) : async Tournaments.Tournament {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     let created = TournamentsLib.createTournament(tournaments, counters, input);
     tournamentStates.add(created.id, Bracket.initial(created.createdAt));
     created;
   };
 
-  public shared ({ caller }) func updateTournament(id : Nat, input : Tournaments.TournamentInput) : async Tournaments.Tournament {
+  public shared ({ caller = signer }) func updateTournament(id : Nat, input : Tournaments.TournamentInput) : async Tournaments.Tournament {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     // The editor explicitly sets the event status, independently of the draw.
     TournamentsLib.updateTournament(tournaments, id, input);
   };
 
-  public shared ({ caller }) func deleteTournament(id : Nat) : async Tournaments.DeleteTournamentResult {
+  public shared ({ caller = signer }) func deleteTournament(id : Nat) : async Tournaments.DeleteTournamentResult {
+    let caller = resolveMember(signer);
     if (caller.isAnonymous() or accessControlState.userRoles.get(caller) != ?#admin) {
       return #err(#notAuthorized);
     };
@@ -79,7 +83,8 @@ mixin (
     };
   };
 
-  public shared ({ caller }) func applyTournamentCommand(id : Nat, command : Tournaments.TournamentCommand) : async Tournaments.TournamentState {
+  public shared ({ caller = signer }) func applyTournamentCommand(id : Nat, command : Tournaments.TournamentCommand) : async Tournaments.TournamentState {
+    let caller = resolveMember(signer);
     RolesLib.requireAdmin(accessControlState, caller);
     let tournament = tournaments.get(id) ?? Runtime.trap("Tournament not found");
     let now = Time.now();

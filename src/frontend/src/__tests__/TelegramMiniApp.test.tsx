@@ -35,9 +35,164 @@ afterEach(() => {
   cleanup();
   window.Telegram = undefined;
   window.TelegramWebviewProxy = undefined;
+  window.TelegramGameProxy = undefined;
+  const root = document.documentElement;
+  delete root.dataset.telegramMiniApp;
+  for (const property of Array.from(root.style)) {
+    if (property.startsWith("--tg-")) root.style.removeProperty(property);
+  }
   window.history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("Telegram Mini App launch", () => {
+  it("requests fullscreen once, leaving the native controls and swipe policy alone", () => {
+    const app = {
+      ...miniApp(),
+      ready: vi.fn(),
+      expand: vi.fn(),
+      requestFullscreen: vi.fn(),
+      setHeaderColor: vi.fn(),
+      setBackgroundColor: vi.fn(),
+    };
+    window.Telegram = { WebApp: app };
+    const service = new TelegramMiniAppService();
+    service.initialize();
+    window.history.replaceState(null, "", "/profile");
+    service.initialize();
+    expect(app.ready).toHaveBeenCalledOnce();
+    expect(app.expand).toHaveBeenCalledOnce();
+    expect(app.requestFullscreen).toHaveBeenCalledOnce();
+    expect(app.setHeaderColor).toHaveBeenCalledWith("#101010");
+    expect(app.setBackgroundColor).toHaveBeenCalledWith("#101010");
+    expect(app.disableVerticalSwipes).not.toHaveBeenCalled();
+    expect(document.documentElement).toHaveAttribute("data-telegram-mini-app");
+  });
+
+  it("leaves an already fullscreen Mini App in place", () => {
+    const app = {
+      ...miniApp(),
+      isFullscreen: true,
+      ready: vi.fn(),
+      expand: vi.fn(),
+      requestFullscreen: vi.fn(),
+    };
+    window.Telegram = { WebApp: app };
+    new TelegramMiniAppService().initialize();
+    expect(app.ready).toHaveBeenCalledOnce();
+    expect(app.expand).not.toHaveBeenCalled();
+    expect(app.requestFullscreen).not.toHaveBeenCalled();
+  });
+
+  it.each(["7.10", "8.0"])(
+    "keeps the expanded view when fullscreen is unsupported on %s",
+    (version) => {
+      const app = {
+        ...miniApp(true, version),
+        ready: vi.fn(),
+        expand: vi.fn(),
+        requestFullscreen: vi.fn(() => {
+          throw new Error("UNSUPPORTED");
+        }),
+      };
+      window.Telegram = { WebApp: app };
+      expect(() => new TelegramMiniAppService().initialize()).not.toThrow();
+      expect(app.ready).toHaveBeenCalledOnce();
+      expect(app.expand).toHaveBeenCalledOnce();
+      expect(app.requestFullscreen).toHaveBeenCalledTimes(
+        version === "7.10" ? 0 : 1,
+      );
+    },
+  );
+
+  it("uses the native bridge after the router strips the launch hash and follows rotated safe areas", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/#tgWebAppVersion=9.1&tgWebAppPlatform=ios",
+    );
+    const postEvent = vi.fn();
+    window.TelegramWebviewProxy = { postEvent };
+    const service = new TelegramMiniAppService();
+    window.history.replaceState(null, "", "/tournaments");
+    service.initialize();
+    expect(postEvent.mock.calls.map(([type]) => type)).toEqual([
+      "web_app_set_header_color",
+      "web_app_set_background_color",
+      "web_app_ready",
+      "web_app_expand",
+      "web_app_request_fullscreen",
+      "web_app_request_safe_area",
+      "web_app_request_content_safe_area",
+    ]);
+    const bridge = window.Telegram?.WebView;
+    const style = document.documentElement.style;
+    bridge?.receiveEvent("safe_area_changed", { top: 47, bottom: 34 });
+    bridge?.receiveEvent("content_safe_area_changed", { top: 44 });
+    expect(style.getPropertyValue("--tg-safe-area-inset-top")).toBe("47px");
+    expect(style.getPropertyValue("--tg-content-safe-area-inset-top")).toBe(
+      "44px",
+    );
+    expect(style.getPropertyValue("--tg-safe-area-inset-bottom")).toBe("34px");
+    bridge?.receiveEvent("safe_area_changed", { top: 0, left: 47, right: 47 });
+    expect(style.getPropertyValue("--tg-safe-area-inset-top")).toBe("0px");
+    expect(style.getPropertyValue("--tg-safe-area-inset-left")).toBe("47px");
+    expect(style.getPropertyValue("--tg-safe-area-inset-right")).toBe("47px");
+    bridge?.receiveEvent("content_safe_area_changed", {
+      top: -1,
+      left: "invalid",
+    });
+    expect(style.getPropertyValue("--tg-content-safe-area-inset-top")).toBe(
+      "44px",
+    );
+    expect(style.getPropertyValue("--tg-content-safe-area-inset-left")).toBe(
+      "",
+    );
+  });
+
+  it("continues receiving insets when opening Profile loads the native Login SDK", async () => {
+    const { TelegramLoginService } = await import(
+      "@/services/telegram-login.service"
+    );
+    window.history.replaceState(
+      null,
+      "",
+      "/profile#tgWebAppVersion=8.0&tgWebAppPlatform=android",
+    );
+    window.TelegramWebviewProxy = { postEvent: vi.fn() };
+    new TelegramMiniAppService().initialize();
+    const loading = new TelegramLoginService().load();
+    const script = document.querySelector('script[src*="telegram-login.js"]')!;
+    const login = { auth: vi.fn(), close: vi.fn() };
+    const receiveLogin = vi.fn();
+    window.Telegram = { Login: login, WebView: { receiveEvent: receiveLogin } };
+    script.dispatchEvent(new Event("load"));
+    script.remove();
+    expect(await loading).toBe(login);
+    window.Telegram.WebView?.receiveEvent("oauth_supported", {});
+    window.Telegram.WebView?.receiveEvent("content_safe_area_changed", {
+      top: 42,
+    });
+    expect(receiveLogin).toHaveBeenCalledExactlyOnceWith("oauth_supported", {});
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--tg-content-safe-area-inset-top",
+      ),
+    ).toBe("42px");
+  });
+
+  it("does nothing for an ordinary Telegram browser tab with the login bridge", () => {
+    const postEvent = vi.fn();
+    window.TelegramWebviewProxy = { postEvent };
+    window.Telegram = { Login: { auth: vi.fn(), close: vi.fn() } };
+    new TelegramMiniAppService().initialize();
+    expect(postEvent).not.toHaveBeenCalled();
+    expect(window.Telegram.WebView).toBeUndefined();
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-telegram-mini-app",
+    );
+  });
 });
 
 describe("Telegram bracket swipe policy", () => {

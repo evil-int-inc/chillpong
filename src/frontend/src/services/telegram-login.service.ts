@@ -1,4 +1,7 @@
-import type { TelegramMiniAppApi } from "@/services/telegram-mini-app.service";
+import type {
+  TelegramEventReceiver,
+  TelegramMiniAppApi,
+} from "@/services/telegram-mini-app.service";
 
 export interface TelegramLoginResult {
   id_token?: string;
@@ -22,7 +25,11 @@ export interface TelegramLoginSdk {
 
 declare global {
   interface Window {
-    Telegram?: { Login?: TelegramLoginSdk; WebApp?: TelegramMiniAppApi };
+    Telegram?: {
+      Login?: TelegramLoginSdk;
+      WebApp?: TelegramMiniAppApi;
+      WebView?: TelegramEventReceiver;
+    };
     TelegramWebviewProxy?: {
       postEvent(eventType: string, eventData: string): void;
     };
@@ -54,7 +61,8 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
       response_type: "post_message",
       client_id: String(options.client_id),
       origin: window.location.origin,
-      redirect_uri: window.location.origin + window.location.pathname,
+      // The registered callback is shared by linking and login from any route.
+      redirect_uri: new URL("/profile", window.location.origin).href,
       scope: ["openid", ...options.scope].join(" "),
       nonce: options.nonce,
       lang: options.lang,
@@ -151,6 +159,7 @@ export class TelegramLoginService {
     if (window.Telegram?.Login) return Promise.resolve(window.Telegram.Login);
     if (this.loading) return this.loading;
     this.loading = new Promise<TelegramLoginSdk>((resolve, reject) => {
+      const miniAppBridge = window.Telegram?.WebView;
       const script = document.createElement("script");
       script.src = SDK_URL;
       script.async = true;
@@ -168,6 +177,16 @@ export class TelegramLoginService {
       script.onerror = fail;
       script.onload = () => {
         window.clearTimeout(timeout);
+        // Telegram Login installs its own WebView. Keep Mini App layout events
+        // flowing after visiting Profile, and leave OAuth events with Login.
+        const loginBridge = window.Telegram?.WebView;
+        if (miniAppBridge && loginBridge && loginBridge !== miniAppBridge) {
+          const receiveLogin = loginBridge.receiveEvent.bind(loginBridge);
+          loginBridge.receiveEvent = (type, data) => {
+            if (type.startsWith("oauth_")) receiveLogin(type, data);
+            else miniAppBridge.receiveEvent(type, data);
+          };
+        }
         if (window.Telegram?.Login) resolve(window.Telegram.Login);
         else fail();
       };

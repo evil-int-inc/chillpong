@@ -71,6 +71,12 @@ export interface Result { 'hasMore' : boolean, 'rows' : Array<Array<Cell>> }
 export type Result__1 = { 'ok' : null } |
   { 'err' : Error };
 export type Role = { 'admin' : null };
+export interface SignIn {
+  'memberId' : Principal,
+  'publicKey' : Uint8Array,
+  'target' : Principal,
+  'expiration' : bigint,
+}
 export type Timestamp = bigint;
 export interface Tournament {
   'id' : bigint,
@@ -315,6 +321,7 @@ export interface _SERVICE {
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'bootstrapOwner' : ActorMethod<[], undefined>,
   'completeTelegramLink' : ActorMethod<[string], User>,
+  'completeTelegramSignIn' : ActorMethod<[string, Uint8Array], SignIn>,
   'createPlayer' : ActorMethod<[PlayerInput], GlobalPlayerView>,
   'createTournament' : ActorMethod<[TournamentInput], Tournament>,
   'createUser' : ActorMethod<[UserId, UserInput], User>,
@@ -327,6 +334,7 @@ export interface _SERVICE {
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getMyRole' : ActorMethod<[], [] | [Role]>,
   'getTelegramLinkConfig' : ActorMethod<[], Config>,
+  'getTelegramSignInSignature' : ActorMethod<[], Uint8Array>,
   'getTournament' : ActorMethod<[bigint], [] | [Tournament]>,
   'getTournamentState' : ActorMethod<[bigint], [] | [TournamentState]>,
   'getTournaments' : ActorMethod<[], Array<Tournament>>,
@@ -343,6 +351,7 @@ export interface _SERVICE {
   'schema' : ActorMethod<[], string>,
   'setTelegramLinkConfig' : ActorMethod<[[] | [string]], undefined>,
   'startTelegramLink' : ActorMethod<[], LinkRequest>,
+  'startTelegramSignIn' : ActorMethod<[], LinkRequest>,
   'telegramKeysTransform' : ActorMethod<
     [{ 'context' : Uint8Array, 'response' : HttpRequestResult }],
     HttpRequestResult

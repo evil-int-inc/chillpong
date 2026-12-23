@@ -145,7 +145,7 @@ module {
     ?value;
   };
 
-  public func parseToken(idToken : Text, challenge : Telegram.Challenge, now : Int) : Outcome<Token> {
+  public func parseToken(idToken : Text, challenge : Telegram.Challenge, now : Int, purpose : { #link; #login }) : Outcome<Token> {
     if (idToken.size() > maxTokenBytes or idToken.encodeUtf8().size() > maxTokenBytes) { return #err("Telegram token is too large") };
     if (now >= challenge.expiresAt) { return #err("Telegram link expired. Try linking again.") };
     let parts = idToken.split(#char '.').toArray();
@@ -178,8 +178,19 @@ module {
       case (?#number(#int notBefore)) { if (notBefore > nowSeconds + clockSkewSeconds) { return #err("Telegram token is not valid yet") } };
       case _ { return #err("Invalid Telegram token timestamp") };
     };
-    let ?username = textField(payload, "preferred_username") else return #err("Set a Telegram username before linking.");
-    if (not validUsername(username)) { return #err("Set a valid Telegram username before linking.") };
+    // A handle is required to replace a profile username when linking. Login
+    // identifies the member by the verified subject even without a handle.
+    let username = switch (textField(payload, "preferred_username")) {
+      case (?value) {
+        if (validUsername(value)) { value }
+        else if (purpose == #login) { "" }
+        else { return #err("Set a valid Telegram username before linking.") };
+      };
+      case null {
+        if (purpose == #link) { return #err("Set a Telegram username before linking.") };
+        "";
+      };
+    };
     #ok({ kid; message = Text.encodeUtf8(parts[0] # "." # parts[1]); signature; claims = { subject; username = username.toLower(); avatarUrl = picture(payload) } });
   };
 

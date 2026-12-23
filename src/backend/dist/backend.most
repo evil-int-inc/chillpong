@@ -148,6 +148,11 @@ type NewActor__37944555 =
     users : Map__230067015<UserId__717334016, NewUser__736721639>;
     videos : Map__230067015<Nat, Video__47199758>
   };
+type NewActor__655142335 =
+  {
+    telegramAliases : Map__230067015<Principal, Principal>;
+    telegramSignInSeeds : Map__230067015<Principal, Blob>
+  };
 type NewActor__756050636 =
   {
     accessControlState : AccessControlState__201339279;
@@ -415,6 +420,7 @@ type OldActor__764662210 =
     videos : Map__230067015<Nat, OldVideo__102392380>
   };
 type OldActor__792294613 = {};
+type OldActor__87411199 = {};
 type OldActor__916917201 =
   {
     accessControlState : AccessControlState__201339279;
@@ -1099,7 +1105,8 @@ type Video__47199758 =
     (old : OldActor__916917201) -> NewActor__37944555;
   "20261004_095123" : (old : OldActor__970163513) -> NewActor__1040413914;
   "20261012_000000" : (old : OldActor__281766694) -> NewActor__756050636;
-  "20261016_090000" : (old : OldActor__724703710) -> NewActor__147081743
+  "20261016_090000" : (old : OldActor__724703710) -> NewActor__147081743;
+  "20261222_211406" : (_old : OldActor__87411199) -> NewActor__655142335
 }
 actor  {
   stable accessControlState :
@@ -1112,6 +1119,11 @@ actor  {
   stable players :
     {
       var root : Node__204828119<Nat, GlobalPlayer__433234045>;
+      var size : Nat__227979830
+    };
+  stable telegramAliases :
+    {
+      var root : Node__204828119<Principal, Principal>;
       var size : Nat__227979830
     };
   stable telegramCache : {var keys : ?CachedKeys__408913751};
@@ -1128,6 +1140,8 @@ actor  {
     };
   stable telegramOwners :
     {var root : Node__204828119<Text, Principal>; var size : Nat__227979830};
+  stable telegramSignInSeeds :
+    {var root : Node__204828119<Principal, Blob>; var size : Nat__227979830};
   stable tournamentStates :
     {
       var root : Node__204828119<Nat, TournamentStateData__294373932>;
