@@ -46180,7 +46180,7 @@ function MainLayout() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: fullscreen ? "club-layout h-dvh overflow-hidden" : "club-layout drawer min-h-svh overflow-x-clip lg:drawer-open",
+      className: fullscreen ? "club-layout club-bracket-layout h-dvh overflow-hidden" : "club-layout drawer min-h-svh overflow-x-clip lg:drawer-open",
       children: [
         !fullscreen ? /* @__PURE__ */ jsxRuntimeExports.jsx(
           "input",
@@ -51447,8 +51447,8 @@ function BracketGraph({
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-4 flex flex-wrap items-center justify-between gap-4", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-base-content/45", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bracket-tools mb-4 flex flex-wrap items-center justify-between gap-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bracket-legend flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-base-content/45", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-2", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "span",
@@ -51796,7 +51796,7 @@ function FullscreenBracketFrame({
     "div",
     {
       "data-ocid": "tournament.fullscreen_view",
-      className: "flex h-full min-h-0 flex-col gap-3 bg-base-100 p-3 sm:p-5",
+      className: "bracket-frame flex h-full min-h-0 flex-col gap-3 bg-base-100 p-3 sm:p-5",
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "flex shrink-0 items-center gap-3 border-b border-base-300 pb-3 sm:gap-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -55337,11 +55337,32 @@ function SignInProvider({ children }) {
 }
 const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
 const CLUB_BACKGROUND = "#101010";
+const LAUNCH_KEY = "chillpong.telegram.layout";
 class TelegramMiniAppService {
   constructor() {
     __publicField(this, "initialized", false);
     // The router can remove launch parameters when opening a shared bracket URL.
-    __publicField(this, "launch", this.readLaunchParameters());
+    __publicField(this, "launch", this.initialLaunch());
+  }
+  initialLaunch() {
+    var _a2, _b2;
+    const launch = this.readLaunchParameters();
+    if (typeof window === "undefined" || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function")
+      return launch;
+    try {
+      if (this.hasLaunchContext(launch)) {
+        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
+        return launch;
+      }
+      const navigation = (_b2 = performance.getEntriesByType) == null ? void 0 : _b2.call(performance, "navigation")[0];
+      if ((navigation == null ? void 0 : navigation.type) === "reload") {
+        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
+        if (this.hasLaunchContext(saved)) return saved;
+      }
+      sessionStorage.removeItem(LAUNCH_KEY);
+    } catch {
+    }
+    return launch;
   }
   /** UI environment detection only; account authentication still uses verified proofs. */
   isInTelegramMiniApp() {
@@ -55377,32 +55398,45 @@ class TelegramMiniAppService {
   }
   /** Run once per document so navigation never undoes a user's choice to collapse. */
   initialize() {
-    var _a2, _b2, _c2;
+    var _a2, _b2, _c2, _d2, _e2;
     if (this.initialized || !this.isInTelegramMiniApp()) return;
     this.initialized = true;
     const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
     const fullscreen = this.supports(8);
+    const platform = (app == null ? void 0 : app.platform) ?? this.readLaunchParameters().platform ?? this.launch.platform;
+    const setMobileFullscreen = (active) => {
+      const root2 = document.documentElement;
+      if (active && (platform === "ios" || (platform == null ? void 0 : platform.startsWith("android"))))
+        root2.dataset.telegramFullscreen = platform;
+      else delete root2.dataset.telegramFullscreen;
+    };
     if (fullscreen) {
       document.documentElement.dataset.telegramMiniApp = "";
-      if (!app) this.listenForInsets();
+      setMobileFullscreen(true);
+      if (app) {
+        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
+        (_b2 = app.onEvent) == null ? void 0 : _b2.call(app, "fullscreenChanged", syncFullscreen);
+        (_c2 = app.onEvent) == null ? void 0 : _c2.call(app, "fullscreenFailed", syncFullscreen);
+      } else this.listenForInsets(setMobileFullscreen);
     }
     const send = (event, action, data) => {
       try {
         if (action) action.call(app);
         else this.postEvent(event, data);
       } catch {
+        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
       }
     };
     if (fullscreen) {
       const color = { color: CLUB_BACKGROUND };
       send(
         "web_app_set_header_color",
-        (_b2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _b2.bind(app, CLUB_BACKGROUND),
+        (_d2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _d2.bind(app, CLUB_BACKGROUND),
         color
       );
       send(
         "web_app_set_background_color",
-        (_c2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _c2.bind(app, CLUB_BACKGROUND),
+        (_e2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _e2.bind(app, CLUB_BACKGROUND),
         color
       );
     }
@@ -55422,11 +55456,19 @@ class TelegramMiniAppService {
       send("web_app_request_content_safe_area");
     }
   }
-  listenForInsets() {
+  listenForInsets(setFullscreen) {
     const receiveEvent = (type, data) => {
+      if (!data || typeof data !== "object") return;
+      if (type === "fullscreen_changed" && "is_fullscreen" in data && typeof data.is_fullscreen === "boolean") {
+        setFullscreen(data.is_fullscreen);
+        return;
+      }
+      if (type === "fullscreen_failed" && "error" in data) {
+        setFullscreen(data.error === "ALREADY_FULLSCREEN");
+        return;
+      }
       if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
         return;
-      if (!data || typeof data !== "object") return;
       const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
       for (const edge of ["top", "right", "bottom", "left"]) {
         const value = data[edge];
