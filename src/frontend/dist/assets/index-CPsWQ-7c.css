@@ -4169,6 +4169,16 @@
         background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
       }
     }
+
+    .btn-link {
+      --btn-bg: #0000;
+      color: var(--btn-color, var(--color-primary));
+      --btn-border: #0000;
+      --btn-inset: 0 0 0 0 oklch(0% 0 0 / 0);
+      --btn-shadow: 0 0 0 0 oklch(0% 0 0 / 0);
+      background-image: none;
+      text-decoration-line: underline;
+    }
   }
 
   .pointer-events-none {
@@ -4639,6 +4649,10 @@
     min-height: calc(var(--spacing) * 11);
   }
 
+  .min-h-12 {
+    min-height: calc(var(--spacing) * 12);
+  }
+
   .min-h-16 {
     min-height: calc(var(--spacing) * 16);
   }
@@ -4993,6 +5007,10 @@
 
   .self-end {
     align-self: flex-end;
+  }
+
+  .self-start {
+    align-self: flex-start;
   }
 
   .truncate {
@@ -5401,6 +5419,10 @@
 
   .p-12 {
     padding: calc(var(--spacing) * 12);
+  }
+
+  .px-0 {
+    padding-inline: 0;
   }
 
   .px-1 {
@@ -6677,6 +6699,46 @@
 
 .club-sidebar {
   overflow-y: auto;
+}
+
+:root[data-telegram-mini-app] {
+  --club-top: calc(var(--tg-safe-area-inset-top, 0px) +
+    var(--tg-content-safe-area-inset-top, 0px));
+  --club-right: calc(var(--tg-safe-area-inset-right, 0px) +
+    var(--tg-content-safe-area-inset-right, 0px));
+  --club-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) +
+    var(--tg-content-safe-area-inset-bottom, 0px));
+  --club-left: calc(var(--tg-safe-area-inset-left, 0px) +
+    var(--tg-content-safe-area-inset-left, 0px));
+  --club-height: calc(100dvh - var(--club-top) - var(--club-bottom));
+  scroll-padding-block: var(--club-top) var(--club-bottom);
+}
+
+[data-telegram-mini-app] .club-layout, [data-telegram-mini-app] .club-modal {
+  padding: var(--club-top) var(--club-right) var(--club-bottom) var(--club-left);
+}
+
+[data-telegram-mini-app] .club-content {
+  min-height: calc(var(--club-height) - 145px);
+}
+
+[data-telegram-mini-app] .drawer-side {
+  top: var(--club-top);
+  height: var(--club-height);
+}
+
+@media not all and (min-width: 64rem) {
+  [data-telegram-mini-app] .drawer-side {
+    padding-inline-start: var(--club-left);
+  }
+}
+
+[data-telegram-mini-app] .club-sidebar {
+  height: 100%;
+}
+
+[data-telegram-mini-app] .club-modal .modal-box {
+  max-height: calc(var(--club-height) - 2rem);
 }
 
 .club-filter {

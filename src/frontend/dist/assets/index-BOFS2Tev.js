@@ -19073,7 +19073,7 @@ const React__default = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
 var QueryClientContext = reactExports.createContext(
   void 0
 );
-var useQueryClient = (queryClient2) => {
+var useQueryClient = (queryClient) => {
   const client2 = reactExports.useContext(QueryClientContext);
   if (!client2) {
     throw new Error("No QueryClient set, use QueryClientProvider to set one");
@@ -19152,7 +19152,7 @@ var shouldSuspend = (defaultedOptions, result) => (defaultedOptions == null ? vo
 var fetchOptimistic = (defaultedOptions, observer, errorResetBoundary) => observer.fetchOptimistic(defaultedOptions).catch(() => {
   errorResetBoundary.clearReset();
 });
-function useBaseQuery(options, Observer, queryClient2) {
+function useBaseQuery(options, Observer, queryClient) {
   var _a2, _b2, _c2, _d2;
   const isRestoring = useIsRestoring();
   const errorResetBoundary = useQueryErrorResetBoundary();
@@ -19222,10 +19222,10 @@ function useBaseQuery(options, Observer, queryClient2) {
   }
   return !defaultedOptions.notifyOnChangeProps ? observer.trackResult(result) : result;
 }
-function useQuery(options, queryClient2) {
+function useQuery(options, queryClient) {
   return useBaseQuery(options, QueryObserver);
 }
-function useMutation(options, queryClient2) {
+function useMutation(options, queryClient) {
   const client2 = useQueryClient();
   const [observer] = reactExports.useState(
     () => new MutationObserver$1(
@@ -19808,6 +19808,14 @@ function isDelegationValid(chain2, checks) {
     }
   }
   const scopes = [];
+  const maybeScope = checks == null ? void 0 : checks.scope;
+  if (maybeScope) {
+    if (Array.isArray(maybeScope)) {
+      scopes.push(...maybeScope.map((s) => typeof s === "string" ? Principal$1.fromText(s) : s));
+    } else {
+      scopes.push(typeof maybeScope === "string" ? Principal$1.fromText(maybeScope) : maybeScope);
+    }
+  }
   for (const s of scopes) {
     const scope = s.toText();
     for (const { delegation } of chain2.delegations) {
@@ -21621,9 +21629,9 @@ function InternetIdentityProvider({ children, createOptions, withAttributes = {}
   });
 }
 const ACTOR_QUERY_KEY = "actor";
-function useActor(createActor2, options) {
+function useActor$1(createActor2, options) {
   const { identity, isAuthenticated } = useInternetIdentity();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const mockModules = options == null ? void 0 : options.mockModules;
   const actorQuery = useQuery({
     queryKey: [ACTOR_QUERY_KEY, identity == null ? void 0 : identity.getPrincipal().toString()],
@@ -21644,18 +21652,18 @@ function useActor(createActor2, options) {
   });
   reactExports.useEffect(() => {
     if (actorQuery.data) {
-      queryClient2.invalidateQueries({
+      queryClient.invalidateQueries({
         predicate: (query) => {
           return !query.queryKey.includes(ACTOR_QUERY_KEY);
         }
       });
-      queryClient2.refetchQueries({
+      queryClient.refetchQueries({
         predicate: (query) => {
           return !query.queryKey.includes(ACTOR_QUERY_KEY);
         }
       });
     }
-  }, [actorQuery.data, queryClient2]);
+  }, [actorQuery.data, queryClient]);
   return {
     actor: actorQuery.data || null,
     isFetching: actorQuery.isFetching
@@ -33495,7 +33503,7 @@ const ka = {
   Eliminated: "გამოთიშულია",
   "Elimination format": "გამოთიშვის ფორმატი",
   "Enter a non-negative whole-number score for both players.": "ორივე მოთამაშის ანგარიში შეიყვანეთ არაუარყოფითი მთელი რიცხვით.",
-  "Enter a valid Internet Identity principal for this member.": "შეიყვანეთ წევრის სწორი Internet Identity principal.",
+  "Enter a valid member ID.": "შეიყვანეთ წევრის სწორი ID.",
   "Everyone is playing, advanced or finished.": "ყველა თამაშობს, შემდეგ ეტაპზე გავიდა ან დაასრულა.",
   "Expected players": "მოსალოდნელი მოთამაშეები",
   "Expected players must be a whole number of at least 2.": "მოთამაშეთა მოსალოდნელი რაოდენობა უნდა იყოს მთელი რიცხვი, სულ მცირე 2.",
@@ -33970,7 +33978,7 @@ const ka = {
   "Player is already registered in this tournament": "მოთამაშე უკვე რეგისტრირებულია ამ ტურნირში",
   Telegram: "Telegram",
   "Link Telegram": "Telegram-ის დაკავშირება",
-  "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username.": "დააკავშირეთ Telegram თქვენს არსებულ ანგარიშთან. თქვენი მომხმარებლის სახელი ჩაანაცვლდება Telegram-ის მომხმარებლის სახელით.",
+  "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username.": "დაკავშირების შემდეგ ამ ანგარიშზე Telegram-ითაც შეხვალთ და შეინარჩუნებთ ყველა უფლებას, მათ შორის ადმინისტრატორის უფლებებს. თქვენს მომხმარებლის სახელს Telegram-ის მომხმარებლის სახელი შეცვლის.",
   "Linked Telegram account": "დაკავშირებული Telegram-ის ანგარიში",
   "Sync Telegram profile": "Telegram-იდან პროფილის განახლება",
   "Telegram linking is not configured yet. Ask an admin to set the public Login Client ID.": "Telegram-ის დაკავშირება ჯერ არ არის გამართული. სთხოვეთ ადმინისტრატორს მიუთითოს საჯარო შესვლის კლიენტის ID.",
@@ -33983,8 +33991,15 @@ const ka = {
   "Telegram didn't finish linking. Allow popups or retry in your browser.": "Telegram-ის დაკავშირება ვერ დასრულდა. დაუშვით ამომხტარი ფანჯრები ან სცადეთ ხელახლა ბრაუზერში.",
   "Telegram linking was cancelled or could not be completed. Try again.": "Telegram-ის დაკავშირება გაუქმდა ან ვერ დასრულდა. სცადეთ ხელახლა.",
   "This bot is using legacy Telegram login. Enable the new Login Widget in BotFather and register this site's URLs.": "ეს ბოტი Telegram-ის შესვლის მოძველებულ მეთოდს იყენებს. ჩართეთ ახალი Login Widget BotFather-ში და დაამატეთ ამ საიტის ნებადართული URL-ები.",
-  "Telegram linking settings": "Telegram-ის დაკავშირების პარამეტრები",
-  "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.": "მიუთითეთ საჯარო შესვლის კლიენტის ID BotFather-იდან. დაკავშირების გასათიშად დატოვეთ ცარიელი. ბოტის ტოკენები და კლიენტის საიდუმლო გასაღებები აქ საჭირო არ არის.",
+  "Continue with Internet Identity": "შესვლა Internet Identity-ით",
+  "Continue with Telegram": "შესვლა Telegram-ით",
+  "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
+  "Signed in with Telegram": "შესული ხართ Telegram-ით",
+  "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Telegram sign-in failed or was cancelled. Please try again.": "Telegram-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
+  "Internet Identity sign-in failed or was cancelled. Please try again.": "Internet Identity-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
+  "Telegram sign-in and linking": "Telegram-ით შესვლა და დაკავშირება",
+  "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.": "მიუთითეთ საჯარო შესვლის კლიენტის ID BotFather-იდან. Telegram-ით შესვლისა და დაკავშირების გასათიშად დატოვეთ ცარიელი. ბოტის ტოკენები და კლიენტის საიდუმლო გასაღებები აქ საჭირო არ არის.",
   "Couldn't load Telegram settings.": "Telegram-ის პარამეტრების ჩატვირთვა ვერ მოხერხდა.",
   "Enter a valid numeric Telegram Login Client ID.": "მიუთითეთ Telegram-ის შესვლის კლიენტის სწორი რიცხვითი ID.",
   "Telegram Login Client ID": "Telegram-ის შესვლის კლიენტის ID",
@@ -34268,7 +34283,7 @@ const ru = {
   Eliminated: "Выбыл",
   "Elimination format": "Формат выбывания",
   "Enter a non-negative whole-number score for both players.": "Введите целый неотрицательный счёт для обоих игроков.",
-  "Enter a valid Internet Identity principal for this member.": "Введите корректный principal Internet Identity участника.",
+  "Enter a valid member ID.": "Введите корректный ID участника.",
   "Everyone is playing, advanced or finished.": "Все уже играют, прошли дальше или закончили.",
   "Expected players": "Ожидаемые игроки",
   "Expected players must be a whole number of at least 2.": "Число ожидаемых игроков должно быть целым и не меньше 2.",
@@ -34743,7 +34758,7 @@ const ru = {
   "Player is already registered in this tournament": "Игрок уже зарегистрирован в этом турнире",
   Telegram: "Telegram",
   "Link Telegram": "Связать Telegram",
-  "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username.": "Свяжите Telegram со своим аккаунтом. Ваш текущий никнейм будет заменён никнеймом из Telegram.",
+  "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username.": "После привязки вы сможете входить в этот аккаунт через Telegram с сохранением всех прав, включая права администратора. Имя пользователя из Telegram заменит текущее.",
   "Linked Telegram account": "Связанный аккаунт Telegram",
   "Sync Telegram profile": "Обновить профиль из Telegram",
   "Telegram linking is not configured yet. Ask an admin to set the public Login Client ID.": "Связь с Telegram ещё не настроена. Попросите администратора указать публичный Login Client ID.",
@@ -34756,8 +34771,15 @@ const ru = {
   "Telegram didn't finish linking. Allow popups or retry in your browser.": "Связь с Telegram не завершена. Разрешите всплывающие окна или повторите попытку в браузере.",
   "Telegram linking was cancelled or could not be completed. Try again.": "Связь с Telegram отменена или не завершена. Попробуйте снова.",
   "This bot is using legacy Telegram login. Enable the new Login Widget in BotFather and register this site's URLs.": "Этот бот использует устаревший вход через Telegram. Включите новый Login Widget в BotFather и добавьте разрешённые URL этого сайта.",
-  "Telegram linking settings": "Настройки связи с Telegram",
-  "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here.": "Укажите публичный Login Client ID из BotFather. Оставьте поле пустым, чтобы отключить связь. Токены бота и секреты клиента здесь не нужны.",
+  "Continue with Internet Identity": "Войти через Internet Identity",
+  "Continue with Telegram": "Войти через Telegram",
+  "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
+  "Signed in with Telegram": "Вход через Telegram",
+  "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Telegram sign-in failed or was cancelled. Please try again.": "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
+  "Internet Identity sign-in failed or was cancelled. Please try again.": "Не удалось войти через Internet Identity или вход отменён. Попробуйте снова.",
+  "Telegram sign-in and linking": "Вход и привязка Telegram",
+  "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here.": "Укажите публичный Login Client ID из BotFather. Оставьте поле пустым, чтобы отключить вход через Telegram и привязку аккаунта. Токены бота и секреты клиента здесь не нужны.",
   "Couldn't load Telegram settings.": "Не удалось загрузить настройки Telegram.",
   "Enter a valid numeric Telegram Login Client ID.": "Введите корректный числовой Login Client ID для Telegram.",
   "Telegram Login Client ID": "Login Client ID для Telegram",
@@ -35118,6 +35140,12 @@ const User$1 = Record({
   "avatarUrl": Opt(Text),
   "avatar": Opt(ExternalBlob2)
 });
+const SignIn = Record({
+  "memberId": Principal2,
+  "publicKey": Vec(Nat8),
+  "target": Principal2,
+  "expiration": Nat
+});
 const PlayerInput = Record({
   "name": Text,
   "skillLevel": Nat
@@ -35261,6 +35289,11 @@ Service({
   "assignCallerUserRole": Func([Principal2, UserRole], [], []),
   "bootstrapOwner": Func([], [], []),
   "completeTelegramLink": Func([Text], [User$1], []),
+  "completeTelegramSignIn": Func(
+    [Text, Vec(Nat8)],
+    [SignIn],
+    []
+  ),
   "createPlayer": Func([PlayerInput], [GlobalPlayerView], []),
   "createTournament": Func([TournamentInput], [Tournament], []),
   "createUser": Func([UserId, UserInput], [User$1], []),
@@ -35273,6 +35306,7 @@ Service({
   "getCallerUserRole": Func([], [UserRole], ["query"]),
   "getMyRole": Func([], [Opt(Role$1)], ["query"]),
   "getTelegramLinkConfig": Func([], [Config], ["query"]),
+  "getTelegramSignInSignature": Func([], [Vec(Nat8)], ["query"]),
   "getTournament": Func([Nat], [Opt(Tournament)], ["query"]),
   "getTournamentState": Func(
     [Nat],
@@ -35293,6 +35327,7 @@ Service({
   "schema": Func([], [Text], ["query"]),
   "setTelegramLinkConfig": Func([Opt(Text)], [], []),
   "startTelegramLink": Func([], [LinkRequest], []),
+  "startTelegramSignIn": Func([], [LinkRequest], []),
   "telegramKeysTransform": Func(
     [
       Record({
@@ -35514,6 +35549,12 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "avatarUrl": IDL2.Opt(IDL2.Text),
     "avatar": IDL2.Opt(ExternalBlob3)
   });
+  const SignIn2 = IDL2.Record({
+    "memberId": IDL2.Principal,
+    "publicKey": IDL2.Vec(IDL2.Nat8),
+    "target": IDL2.Principal,
+    "expiration": IDL2.Nat
+  });
   const PlayerInput2 = IDL2.Record({ "name": IDL2.Text, "skillLevel": IDL2.Nat });
   const GlobalPlayerView2 = IDL2.Record({
     "id": IDL2.Nat,
@@ -35654,6 +35695,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "assignCallerUserRole": IDL2.Func([IDL2.Principal, UserRole2], [], []),
     "bootstrapOwner": IDL2.Func([], [], []),
     "completeTelegramLink": IDL2.Func([IDL2.Text], [User2], []),
+    "completeTelegramSignIn": IDL2.Func(
+      [IDL2.Text, IDL2.Vec(IDL2.Nat8)],
+      [SignIn2],
+      []
+    ),
     "createPlayer": IDL2.Func([PlayerInput2], [GlobalPlayerView2], []),
     "createTournament": IDL2.Func([TournamentInput2], [Tournament2], []),
     "createUser": IDL2.Func([UserId2, UserInput2], [User2], []),
@@ -35666,6 +35712,7 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "getCallerUserRole": IDL2.Func([], [UserRole2], ["query"]),
     "getMyRole": IDL2.Func([], [IDL2.Opt(Role2)], ["query"]),
     "getTelegramLinkConfig": IDL2.Func([], [Config2], ["query"]),
+    "getTelegramSignInSignature": IDL2.Func([], [IDL2.Vec(IDL2.Nat8)], ["query"]),
     "getTournament": IDL2.Func([IDL2.Nat], [IDL2.Opt(Tournament2)], ["query"]),
     "getTournamentState": IDL2.Func(
       [IDL2.Nat],
@@ -35686,6 +35733,7 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "schema": IDL2.Func([], [IDL2.Text], ["query"]),
     "setTelegramLinkConfig": IDL2.Func([IDL2.Opt(IDL2.Text)], [], []),
     "startTelegramLink": IDL2.Func([], [LinkRequest2], []),
+    "startTelegramSignIn": IDL2.Func([], [LinkRequest2], []),
     "telegramKeysTransform": IDL2.Func(
       [
         IDL2.Record({
@@ -35938,6 +35986,20 @@ class Backend {
       return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
     }
   }
+  async completeTelegramSignIn(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.completeTelegramSignIn(arg0, arg1);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.completeTelegramSignIn(arg0, arg1);
+      return result;
+    }
+  }
   async createPlayer(arg0) {
     if (this.processError) {
       try {
@@ -36104,6 +36166,20 @@ class Backend {
     } else {
       const result = await this.actor.getTelegramLinkConfig();
       return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getTelegramSignInSignature() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getTelegramSignInSignature();
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getTelegramSignInSignature();
+      return result;
     }
   }
   async getTournament(arg0) {
@@ -36327,6 +36403,20 @@ class Backend {
       }
     } else {
       const result = await this.actor.startTelegramLink();
+      return result;
+    }
+  }
+  async startTelegramSignIn() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.startTelegramSignIn();
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.startTelegramSignIn();
       return result;
     }
   }
@@ -37006,6 +37096,12 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
   });
   return new Backend(actor, _uploadFile, _downloadFile, options.processError);
 }
+const SessionContext = reactExports.createContext(null);
+function useActor(factory) {
+  const fallback = useActor$1(factory);
+  const state = reactExports.useContext(SessionContext);
+  return (state == null ? void 0 : state.session) ? { actor: state.session.actor, isFetching: false } : fallback;
+}
 class AuthService {
   /**
    * Fetches the authenticated caller's member profile.
@@ -37034,17 +37130,14 @@ class AuthService {
 }
 const authService = new AuthService();
 function useAuth() {
-  const {
-    identity,
-    login,
-    clear,
-    isAuthenticated,
-    isInitializing,
-    isLoggingIn
-  } = useInternetIdentity();
+  const ii = useInternetIdentity();
+  const state = reactExports.useContext(SessionContext);
+  const session = state == null ? void 0 : state.session;
+  const identity = (session == null ? void 0 : session.identity) ?? ii.identity;
+  const isAuthenticated = !!session || ii.isAuthenticated;
   const { actor, isFetching } = useActor(createActor);
-  const queryClient2 = useQueryClient();
-  const principal = (identity == null ? void 0 : identity.getPrincipal().toString()) ?? null;
+  const queryClient = useQueryClient();
+  const principal = (session == null ? void 0 : session.profile.id.toString()) ?? (identity == null ? void 0 : identity.getPrincipal().toString()) ?? null;
   const profileQuery = useQuery({
     queryKey: ["profile", principal],
     queryFn: async () => {
@@ -37062,8 +37155,12 @@ function useAuth() {
     enabled: !!actor && !isFetching && isAuthenticated
   });
   const bootstrappedRef = reactExports.useRef(false);
+  const logout = (state == null ? void 0 : state.logout) ?? ii.clear;
   reactExports.useEffect(() => {
-    if (!actor || isFetching || !isAuthenticated) {
+    if (session && profileQuery.data === null) logout();
+  }, [session, profileQuery.data, logout]);
+  reactExports.useEffect(() => {
+    if (session || !actor || isFetching || !isAuthenticated) {
       bootstrappedRef.current = false;
       return;
     }
@@ -37072,21 +37169,22 @@ function useAuth() {
     let cancelled = false;
     void authService.bootstrapOwner(actor).then(() => {
       if (cancelled) return;
-      void queryClient2.invalidateQueries({ queryKey: ["myRole"] });
+      void queryClient.invalidateQueries({ queryKey: ["myRole"] });
     }).catch(() => {
     });
     return () => {
       cancelled = true;
     };
-  }, [actor, isFetching, isAuthenticated, queryClient2]);
+  }, [actor, isFetching, isAuthenticated, queryClient, session]);
   return {
     identity,
     principal,
-    login,
-    logout: clear,
+    login: (state == null ? void 0 : state.login) ?? ii.login,
+    logout,
+    isTelegram: !!session,
     isAuthenticated,
-    isInitializing,
-    isLoggingIn,
+    isInitializing: ii.isInitializing || !!(state == null ? void 0 : state.restoring),
+    isLoggingIn: ii.isLoggingIn,
     profile: isAuthenticated ? profileQuery.data ?? null : null,
     profileLoading: profileQuery.isLoading,
     role: isAuthenticated ? roleQuery.data ?? null : null,
@@ -37199,11 +37297,22 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$J = [
+const __iconNode$K = [
   ["path", { d: "M12 5v14", key: "s699le" }],
   ["path", { d: "m19 12-7 7-7-7", key: "1idqje" }]
 ];
-const ArrowDown = createLucideIcon("arrow-down", __iconNode$J);
+const ArrowDown = createLucideIcon("arrow-down", __iconNode$K);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$J = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$J);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37211,10 +37320,10 @@ const ArrowDown = createLucideIcon("arrow-down", __iconNode$J);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$I = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
+  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
 ];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$I);
+const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$I);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37222,10 +37331,10 @@ const ArrowLeft = createLucideIcon("arrow-left", __iconNode$I);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$H = [
-  ["path", { d: "M7 7h10v10", key: "1tivn9" }],
-  ["path", { d: "M7 17 17 7", key: "1vkiza" }]
+  ["path", { d: "m5 12 7-7 7 7", key: "hav0vg" }],
+  ["path", { d: "M12 19V5", key: "x0mq9r" }]
 ];
-const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$H);
+const ArrowUp = createLucideIcon("arrow-up", __iconNode$H);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37233,17 +37342,6 @@ const ArrowUpRight = createLucideIcon("arrow-up-right", __iconNode$H);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$G = [
-  ["path", { d: "m5 12 7-7 7 7", key: "hav0vg" }],
-  ["path", { d: "M12 19V5", key: "x0mq9r" }]
-];
-const ArrowUp = createLucideIcon("arrow-up", __iconNode$G);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$F = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
@@ -37255,39 +37353,51 @@ const __iconNode$F = [
   ["path", { d: "M12 18h.01", key: "mhygvu" }],
   ["path", { d: "M16 18h.01", key: "kzsmim" }]
 ];
-const CalendarDays = createLucideIcon("calendar-days", __iconNode$F);
+const CalendarDays = createLucideIcon("calendar-days", __iconNode$G);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$E = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$E);
+const __iconNode$F = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$F);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$D = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$D);
+const __iconNode$E = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$E);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$C = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-const ChevronLeft = createLucideIcon("chevron-left", __iconNode$C);
+const __iconNode$D = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("chevron-left", __iconNode$D);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$B = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$B);
+const __iconNode$C = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$C);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$B = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$B);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37296,10 +37406,9 @@ const ChevronRight = createLucideIcon("chevron-right", __iconNode$B);
  */
 const __iconNode$A = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$A);
+const CircleCheck = createLucideIcon("circle-check", __iconNode$A);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37308,9 +37417,9 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$A);
  */
 const __iconNode$z = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["polyline", { points: "12 6 12 12 16.5 12", key: "1aq6pp" }]
 ];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$z);
+const Clock3 = createLucideIcon("clock-3", __iconNode$z);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37318,10 +37427,10 @@ const CircleCheck = createLucideIcon("circle-check", __iconNode$z);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$y = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16.5 12", key: "1aq6pp" }]
+  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
+  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
 ];
-const Clock3 = createLucideIcon("clock-3", __iconNode$y);
+const Copy = createLucideIcon("copy", __iconNode$y);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37329,17 +37438,6 @@ const Clock3 = createLucideIcon("clock-3", __iconNode$y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$x = [
-  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
-  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
-];
-const Copy = createLucideIcon("copy", __iconNode$x);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$w = [
   ["path", { d: "M21.54 15H17a2 2 0 0 0-2 2v4.54", key: "1djwo0" }],
   [
     "path",
@@ -37351,7 +37449,18 @@ const __iconNode$w = [
   ["path", { d: "M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05", key: "14pb5j" }],
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
 ];
-const Earth = createLucideIcon("earth", __iconNode$w);
+const Earth = createLucideIcon("earth", __iconNode$x);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$w = [
+  ["path", { d: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", key: "i9b6wo" }],
+  ["line", { x1: "4", x2: "4", y1: "22", y2: "15", key: "1cm3nv" }]
+];
+const Flag = createLucideIcon("flag", __iconNode$w);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37359,10 +37468,12 @@ const Earth = createLucideIcon("earth", __iconNode$w);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$v = [
-  ["path", { d: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", key: "i9b6wo" }],
-  ["line", { x1: "4", x2: "4", y1: "22", y2: "15", key: "1cm3nv" }]
+  ["line", { x1: "6", x2: "6", y1: "3", y2: "15", key: "17qcm7" }],
+  ["circle", { cx: "18", cy: "6", r: "3", key: "1h7g24" }],
+  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
+  ["path", { d: "M18 9a9 9 0 0 1-9 9", key: "n2h4wq" }]
 ];
-const Flag = createLucideIcon("flag", __iconNode$v);
+const GitBranch = createLucideIcon("git-branch", __iconNode$v);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37370,19 +37481,6 @@ const Flag = createLucideIcon("flag", __iconNode$v);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$u = [
-  ["line", { x1: "6", x2: "6", y1: "3", y2: "15", key: "17qcm7" }],
-  ["circle", { cx: "18", cy: "6", r: "3", key: "1h7g24" }],
-  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
-  ["path", { d: "M18 9a9 9 0 0 1-9 9", key: "n2h4wq" }]
-];
-const GitBranch = createLucideIcon("git-branch", __iconNode$u);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$t = [
   ["polyline", { points: "22 12 16 12 14 15 10 15 8 12 2 12", key: "o97t9d" }],
   [
     "path",
@@ -37392,7 +37490,24 @@ const __iconNode$t = [
     }
   ]
 ];
-const Inbox = createLucideIcon("inbox", __iconNode$t);
+const Inbox = createLucideIcon("inbox", __iconNode$u);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$t = [
+  [
+    "path",
+    {
+      d: "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z",
+      key: "1s6t7t"
+    }
+  ],
+  ["circle", { cx: "16.5", cy: "7.5", r: ".5", fill: "currentColor", key: "w0ekpg" }]
+];
+const KeyRound = createLucideIcon("key-round", __iconNode$t);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -37830,21 +37945,20 @@ function RequireAuth({ children }) {
     );
   }
   if (!isAuthenticated) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        "data-ocid": "loading_state",
+        "data-ocid": "sign_in",
         className: "flex min-h-[50vh] items-center justify-center",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            LoaderCircle,
-            {
-              className: "size-6 animate-spin text-primary",
-              "aria-hidden": "true"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: t("Signing in") })
-        ]
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => login(),
+            className: "btn btn-primary",
+            children: t("Sign in")
+          }
+        )
       }
     );
   }
@@ -37878,21 +37992,20 @@ function RequireAdmin({ children }) {
     );
   }
   if (!isAuthenticated) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        "data-ocid": "loading_state",
+        "data-ocid": "sign_in",
         className: "flex min-h-[50vh] items-center justify-center",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            LoaderCircle,
-            {
-              className: "size-6 animate-spin text-primary",
-              "aria-hidden": "true"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sr-only", children: t("Signing in") })
-        ]
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => login(),
+            className: "btn btn-primary",
+            children: t("Sign in")
+          }
+        )
       }
     );
   }
@@ -46067,7 +46180,7 @@ function MainLayout() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: fullscreen ? "h-dvh overflow-hidden" : "drawer min-h-svh overflow-x-clip lg:drawer-open",
+      className: fullscreen ? "club-layout h-dvh overflow-hidden" : "club-layout drawer min-h-svh overflow-x-clip lg:drawer-open",
       children: [
         !fullscreen ? /* @__PURE__ */ jsxRuntimeExports.jsx(
           "input",
@@ -46221,7 +46334,7 @@ function LinkPlayerDialog({
   var _a2, _b2;
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const dialog = reactExports.useRef(null);
   const [search, setSearch] = reactExports.useState("");
   const [selectedId, setSelectedId] = reactExports.useState("");
@@ -46254,17 +46367,17 @@ function LinkPlayerDialog({
       return unlink ? playerService.unlink(actor, playerId) : playerService.link(actor, playerId, user.id);
     },
     onSuccess: (player, variables) => {
-      queryClient2.setQueryData(
+      queryClient.setQueryData(
         PLAYERS_QUERY_KEY,
         (previous) => (previous ?? []).map(
           (entry) => entry.id === player.id ? player : entry
         )
       );
-      void queryClient2.invalidateQueries({ queryKey: PLAYERS_QUERY_KEY });
-      void queryClient2.invalidateQueries({ queryKey: ["adminUsers"] });
-      void queryClient2.invalidateQueries({ queryKey: ["users"] });
-      void queryClient2.invalidateQueries({ queryKey: ["profile"] });
-      void queryClient2.invalidateQueries({ queryKey: ["tournamentState"] });
+      void queryClient.invalidateQueries({ queryKey: PLAYERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["tournamentState"] });
       onLinked(player, variables.unlink);
       onClose();
     }
@@ -46504,12 +46617,12 @@ function TelegramSettings({ actor }) {
             className: "technical-label flex items-center gap-2",
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "size-4 text-primary", "aria-hidden": "true" }),
-              t("Telegram linking settings")
+              t("Telegram sign-in and linking")
             ]
           }
         ),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs leading-relaxed text-base-content/55", children: t(
-          "Use the public Login Client ID from BotFather. Leave blank to disable linking. Bot tokens and client secrets are not needed here."
+          "Use the public Login Client ID from BotFather. Leave blank to disable Telegram sign-in and linking. Bot tokens and client secrets are not needed here."
         ) }),
         config.isError ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2 text-sm text-error", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t("Couldn't load Telegram settings.") }),
@@ -46723,7 +46836,7 @@ function AdminPage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
   const { principal, isAdmin } = useAuth();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [pendingId, setPendingId] = reactExports.useState(null);
   const [notice, setNotice] = reactExports.useState(null);
   const [copiedId, setCopiedId] = reactExports.useState(null);
@@ -46761,9 +46874,9 @@ function AdminPage() {
         message: variables.grant ? "{name} is now an admin." : "{name} is no longer an admin.",
         params: { name: updated.displayName || updated.id.toString() }
       });
-      void queryClient2.invalidateQueries({ queryKey: USERS_QUERY_KEY$1 });
-      void queryClient2.invalidateQueries({ queryKey: ["users"] });
-      void queryClient2.invalidateQueries({ queryKey: ["myRole"] });
+      void queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEY$1 });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["myRole"] });
     }
   });
   const users = usersQuery.data ?? [];
@@ -47397,7 +47510,7 @@ function SharedPlayersDirectory({ isAdmin }) {
   var _a2, _b2, _c2;
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [search, setSearch] = reactExports.useState("");
   const [skill, setSkill] = reactExports.useState("all");
   const [sort, setSort] = reactExports.useState("registration");
@@ -47422,17 +47535,17 @@ function SharedPlayersDirectory({ isAdmin }) {
       return editing === "new" ? playerService.create(actor, name, skill2) : playerService.update(actor, editing.id, name, skill2);
     },
     onSuccess: (saved) => {
-      queryClient2.setQueryData(
+      queryClient.setQueryData(
         PLAYERS_QUERY_KEY,
         (previous) => [
           ...(previous ?? []).filter((player) => player.id !== saved.id),
           saved
         ]
       );
-      void queryClient2.invalidateQueries({ queryKey: PLAYERS_QUERY_KEY });
-      void queryClient2.invalidateQueries({ queryKey: ["adminUsers"] });
-      void queryClient2.invalidateQueries({ queryKey: ["users"] });
-      void queryClient2.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: PLAYERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
       setEditing(null);
       setNotice("Shared player saved. Available for every tournament.");
     }
@@ -49647,7 +49760,7 @@ function PlayersPage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
   const { isAdmin } = useAuth();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [selected, setSelected] = reactExports.useState("");
   const [modal, setModal] = reactExports.useState(null);
   const [notice, setNotice] = reactExports.useState(null);
@@ -49696,7 +49809,7 @@ function PlayersPage() {
   const view = stateQuery.data;
   const mutation = useMutation({
     onMutate: async () => {
-      await queryClient2.cancelQueries({ queryKey });
+      await queryClient.cancelQueries({ queryKey });
     },
     mutationFn: async ({
       action
@@ -49712,10 +49825,10 @@ function PlayersPage() {
     },
     onSuccess: (updated, variables) => {
       var _a2, _b2, _c2;
-      queryClient2.setQueryData(queryKey, updated);
-      void queryClient2.invalidateQueries({ queryKey });
-      void queryClient2.invalidateQueries({ queryKey: ["tournaments"] });
-      void queryClient2.invalidateQueries({ queryKey: ["players"] });
+      queryClient.setQueryData(queryKey, updated);
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["tournaments"] });
+      void queryClient.invalidateQueries({ queryKey: ["players"] });
       setNotice(
         (variables.action.kind === "addPlayer" || variables.action.kind === "addExistingPlayer") && !((_a2 = variables.options) == null ? void 0 : _a2.placeNewPlayer) && updated.generated ? "Registered in the waiting queue. Use Place in bracket to add them to the draw." : "Player changes saved to the tournament."
       );
@@ -49878,7 +49991,8 @@ class BrowserTelegramLogin {
       response_type: "post_message",
       client_id: String(options.client_id),
       origin: window.location.origin,
-      redirect_uri: window.location.origin + window.location.pathname,
+      // The registered callback is shared by linking and login from any route.
+      redirect_uri: new URL("/profile", window.location.origin).href,
       scope: ["openid", ...options.scope].join(" "),
       nonce: options.nonce,
       lang: options.lang
@@ -49960,6 +50074,8 @@ class TelegramLoginService {
     if ((_b2 = window.Telegram) == null ? void 0 : _b2.Login) return Promise.resolve(window.Telegram.Login);
     if (this.loading) return this.loading;
     this.loading = new Promise((resolve, reject) => {
+      var _a3;
+      const miniAppBridge = (_a3 = window.Telegram) == null ? void 0 : _a3.WebView;
       const script = document.createElement("script");
       script.src = SDK_URL;
       script.async = true;
@@ -49976,9 +50092,17 @@ class TelegramLoginService {
       };
       script.onerror = fail;
       script.onload = () => {
-        var _a3;
+        var _a4, _b3;
         window.clearTimeout(timeout2);
-        if ((_a3 = window.Telegram) == null ? void 0 : _a3.Login) resolve(window.Telegram.Login);
+        const loginBridge = (_a4 = window.Telegram) == null ? void 0 : _a4.WebView;
+        if (miniAppBridge && loginBridge && loginBridge !== miniAppBridge) {
+          const receiveLogin = loginBridge.receiveEvent.bind(loginBridge);
+          loginBridge.receiveEvent = (type, data) => {
+            if (type.startsWith("oauth_")) receiveLogin(type, data);
+            else miniAppBridge.receiveEvent(type, data);
+          };
+        }
+        if ((_b3 = window.Telegram) == null ? void 0 : _b3.Login) resolve(window.Telegram.Login);
         else fail();
       };
       document.head.appendChild(script);
@@ -50146,7 +50270,7 @@ function TelegramLink({
           )
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm leading-relaxed text-base-content/60", children: t(
-          "Link Telegram to your existing member account. Linking replaces your current username with your Telegram username."
+          "Linking lets you sign in to this account with Telegram, including any admin access. Your Telegram username will replace your current username."
         ) }),
         link.data ? /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-sm text-primary", children: [
           t("Linked Telegram account"),
@@ -50238,7 +50362,7 @@ function ProfileEditor({
   profile
 }) {
   const { t } = useI18n();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [name, setName] = reactExports.useState((profile == null ? void 0 : profile.displayName) ?? "");
   const [username, setUsername] = reactExports.useState((profile == null ? void 0 : profile.username) ?? "");
   const [formError, setFormError] = reactExports.useState(null);
@@ -50250,9 +50374,9 @@ function ProfileEditor({
   const saveMutation = useMutation({
     mutationFn: (input) => authService.saveCallerProfile(actor, input),
     onSuccess: (saved) => {
-      queryClient2.setQueryData(["profile", principal], saved);
-      void queryClient2.invalidateQueries({ queryKey: ["users"] });
-      void queryClient2.invalidateQueries({ queryKey: ["adminUsers"] });
+      queryClient.setQueryData(["profile", principal], saved);
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
       setName(saved.displayName);
       setUsername(saved.username);
     }
@@ -50388,7 +50512,7 @@ function ProfileEditor({
 function ProfilePage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
-  const { principal, isAuthenticated } = useAuth();
+  const { principal, isAuthenticated, isTelegram } = useAuth();
   const profileQuery = useQuery({
     queryKey: ["profile", principal],
     queryFn: () => {
@@ -50436,7 +50560,7 @@ function ProfilePage() {
         },
         principal
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
+      isTelegram ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "technical-label border-l-2 border-primary pl-4", children: t("Signed in with Telegram") }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
         TelegramLink,
         {
           actor,
@@ -50461,8 +50585,10 @@ function useIsMobile(breakpoint = 768) {
 }
 const SWIPE_EVENT = "web_app_setup_swipe_behavior";
 const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
+const CLUB_BACKGROUND = "#101010";
 class TelegramMiniAppService {
   constructor() {
+    __publicField(this, "initialized", false);
     __publicField(this, "locks", 0);
     __publicField(this, "restore");
     // The router can remove launch parameters when opening a shared bracket URL.
@@ -50493,6 +50619,109 @@ class TelegramMiniAppService {
     var _a2;
     return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
   }
+  supports(major, minor = 0) {
+    var _a2, _b2;
+    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
+    if (!version) return false;
+    const [currentMajor, currentMinor] = version.split(".").map(Number);
+    return currentMajor > major || currentMajor === major && currentMinor >= minor;
+  }
+  /** Run once per document so navigation never undoes a user's choice to collapse. */
+  initialize() {
+    var _a2, _b2, _c2;
+    if (this.initialized || !this.isInTelegramMiniApp()) return;
+    this.initialized = true;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    const fullscreen = this.supports(8);
+    if (fullscreen) {
+      document.documentElement.dataset.telegramMiniApp = "";
+      if (!app) this.listenForInsets();
+    }
+    const send = (event, action, data) => {
+      try {
+        if (action) action.call(app);
+        else this.postEvent(event, data);
+      } catch {
+      }
+    };
+    if (fullscreen) {
+      const color = { color: CLUB_BACKGROUND };
+      send(
+        "web_app_set_header_color",
+        (_b2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _b2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+      send(
+        "web_app_set_background_color",
+        (_c2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _c2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+    }
+    send("web_app_ready", app == null ? void 0 : app.ready);
+    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
+      send("web_app_expand", app == null ? void 0 : app.expand);
+    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
+      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
+    }
+    if (fullscreen && !app) {
+      send("web_app_request_safe_area");
+      send("web_app_request_content_safe_area");
+    }
+  }
+  listenForInsets() {
+    const receiveEvent = (type, data) => {
+      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
+        return;
+      if (!data || typeof data !== "object") return;
+      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
+      for (const edge of ["top", "right", "bottom", "left"]) {
+        const value = data[edge];
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          document.documentElement.style.setProperty(
+            prefix2 + edge,
+            `${value}px`
+          );
+        }
+      }
+    };
+    if (window.parent !== window) {
+      window.addEventListener("message", (event) => {
+        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
+          return;
+        try {
+          const message = JSON.parse(event.data);
+          receiveEvent(message.eventType, message.eventData);
+        } catch {
+        }
+      });
+      return;
+    }
+    const listen = (bridge) => {
+      const previous = bridge.receiveEvent;
+      bridge.receiveEvent = (type, data) => {
+        receiveEvent(type, data);
+        previous.call(bridge, type, data);
+      };
+    };
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    if (telegram.WebView) listen(telegram.WebView);
+    else telegram.WebView = { receiveEvent };
+    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
+    else window.TelegramGameProxy = { receiveEvent };
+  }
+  postEvent(eventType, eventData = "") {
+    const proxy = window.TelegramWebviewProxy;
+    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
+      proxy.postEvent(eventType, JSON.stringify(eventData));
+      return;
+    }
+    const payload = JSON.stringify({ eventType, eventData });
+    const external = window.external;
+    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
+    else if (window.parent !== window)
+      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
+  }
   protectBracketGestures() {
     if (!this.isInTelegramMiniApp()) return () => {
     };
@@ -50519,16 +50748,8 @@ class TelegramMiniAppService {
   }
   disableVerticalSwipes() {
     var _a2;
-    if (typeof window === "undefined") return;
+    if (!this.supports(7, 7)) return;
     const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    const version = (app == null ? void 0 : app.version) ?? new URLSearchParams(window.location.hash.slice(1)).get(
-      "tgWebAppVersion"
-    ) ?? this.launch.version;
-    if (version) {
-      const [major, minor = 0] = version.split(".").map(Number);
-      if (!Number.isFinite(major) || !Number.isFinite(minor) || major < 7 || major === 7 && minor < 7)
-        return;
-    }
     try {
       if (app && app.platform !== "unknown" && typeof app.disableVerticalSwipes === "function" && typeof app.enableVerticalSwipes === "function") {
         if (!app.isVerticalSwipesEnabled) return () => {
@@ -50536,42 +50757,9 @@ class TelegramMiniAppService {
         app.disableVerticalSwipes();
         return () => app.enableVerticalSwipes();
       }
-      const proxy = window.TelegramWebviewProxy;
-      if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
-        const toggle = (enabled) => proxy.postEvent(
-          SWIPE_EVENT,
-          JSON.stringify({ allow_vertical_swipe: enabled })
-        );
-        toggle(false);
-        return () => toggle(true);
-      }
-      const external = window.external;
-      if (typeof (external == null ? void 0 : external.notify) === "function") {
-        const toggle = (enabled) => {
-          var _a3;
-          return (_a3 = external.notify) == null ? void 0 : _a3.call(
-            external,
-            JSON.stringify({
-              eventType: SWIPE_EVENT,
-              eventData: { allow_vertical_swipe: enabled }
-            })
-          );
-        };
-        toggle(false);
-        return () => toggle(true);
-      }
-      if (window.parent !== window && version) {
-        const parent = window.parent;
-        const toggle = (enabled) => parent.postMessage(
-          JSON.stringify({
-            eventType: SWIPE_EVENT,
-            eventData: { allow_vertical_swipe: enabled }
-          }),
-          TELEGRAM_WEB_ORIGIN
-        );
-        toggle(false);
-        return () => toggle(true);
-      }
+      const toggle = (enabled) => this.postEvent(SWIPE_EVENT, { allow_vertical_swipe: enabled });
+      toggle(false);
+      return () => toggle(true);
     } catch {
     }
   }
@@ -52779,7 +52967,7 @@ function TournamentDetailPage({
   const navigate = useNavigate();
   const { actor, isFetching } = useActor(createActor);
   const { isAdmin } = useAuth();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const queryKey = ["tournamentState", tournamentId.toString()];
   const [display, setDisplay] = reactExports.useState(
     "standard"
@@ -52825,7 +53013,7 @@ function TournamentDetailPage({
   const view = stateQuery.data;
   const actionMutation = useMutation({
     onMutate: async () => {
-      await queryClient2.cancelQueries({ queryKey });
+      await queryClient.cancelQueries({ queryKey });
     },
     mutationFn: async ({
       action
@@ -52841,10 +53029,10 @@ function TournamentDetailPage({
     },
     onSuccess: (updated, variables) => {
       var _a2, _b2, _c2, _d2;
-      queryClient2.setQueryData(queryKey, updated);
-      void queryClient2.invalidateQueries({ queryKey });
-      void queryClient2.invalidateQueries({ queryKey: ["tournaments"] });
-      void queryClient2.invalidateQueries({ queryKey: ["players"] });
+      queryClient.setQueryData(queryKey, updated);
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["tournaments"] });
+      void queryClient.invalidateQueries({ queryKey: ["players"] });
       const action = variables.action;
       setNotice(
         (action.kind === "addPlayer" || action.kind === "addExistingPlayer") && !((_a2 = variables.options) == null ? void 0 : _a2.placeNewPlayer) && updated.generated ? "Registered in the waiting queue. Use Place in bracket to add them to the draw." : "Saved to the tournament. The floor, draw and queue are up to date."
@@ -53549,7 +53737,7 @@ function TournamentsPage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
   const { isAdmin } = useAuth();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [search, setSearch] = reactExports.useState("");
   const [filter, setFilter] = reactExports.useState("all");
   const [editor, setEditor] = reactExports.useState(null);
@@ -53581,7 +53769,7 @@ function TournamentsPage() {
       return editor === "new" ? tournamentService.create(actor, input) : tournamentService.update(actor, editor.id, input);
     },
     onSuccess: (tournament) => {
-      queryClient2.setQueryData(
+      queryClient.setQueryData(
         TOURNAMENTS_QUERY_KEY,
         (previous) => [
           ...(previous ?? []).filter((entry) => entry.id !== tournament.id),
@@ -53593,8 +53781,8 @@ function TournamentsPage() {
         params: { title: tournament.title }
       });
       setEditor(null);
-      void queryClient2.invalidateQueries({ queryKey: TOURNAMENTS_QUERY_KEY });
-      void queryClient2.invalidateQueries({
+      void queryClient.invalidateQueries({ queryKey: TOURNAMENTS_QUERY_KEY });
+      void queryClient.invalidateQueries({
         queryKey: ["tournamentState", tournament.id.toString()]
       });
     }
@@ -54435,7 +54623,7 @@ function UsersPage() {
   const { t } = useI18n();
   const { actor, isFetching } = useActor(createActor);
   const { isAdmin } = useAuth();
-  const queryClient2 = useQueryClient();
+  const queryClient = useQueryClient();
   const [search, setSearch] = reactExports.useState("");
   const [roleFilter, setRoleFilter] = reactExports.useState("all");
   const [editor, setEditor] = reactExports.useState(null);
@@ -54473,9 +54661,9 @@ function UsersPage() {
         params: { name: user.displayName || user.username || t("This member") }
       });
       setEditor(null);
-      void queryClient2.invalidateQueries({ queryKey: USERS_QUERY_KEY });
-      void queryClient2.invalidateQueries({ queryKey: ["adminUsers"] });
-      void queryClient2.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
     }
   });
   reactExports.useEffect(() => {
@@ -54513,9 +54701,7 @@ function UsersPage() {
         return;
       }
     } catch {
-      setFormError(
-        "Enter a valid Internet Identity principal for this member."
-      );
+      setFormError("Enter a valid member ID.");
       return;
     }
     if (displayName.trim().length > 80) {
@@ -55000,6 +55186,343 @@ const router = createRouter({
 function App() {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(RouterProvider, { router });
 }
+class TelegramSessionService {
+  constructor() {
+    __publicField(this, "storage", new IdbStorage({ dbName: "chillpong-telegram" }));
+  }
+  async prepare() {
+    const key = await ECDSAKeyIdentity.generate();
+    const actor = await createActorWithConfig(createActor, {
+      agentOptions: { identity: key }
+    });
+    return { key, actor, request: await actor.startTelegramSignIn() };
+  }
+  async complete({ key, actor }, token) {
+    const publicKey = key.getPublicKey().toDer();
+    const grant = await actor.completeTelegramSignIn(token, publicKey);
+    const signature = await actor.getTelegramSignInSignature().catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1e3));
+      return actor.getTelegramSignInSignature();
+    });
+    const chain2 = DelegationChain.fromDelegations(
+      [
+        {
+          delegation: new Delegation(publicKey, grant.expiration, [
+            grant.target
+          ]),
+          signature
+        }
+      ],
+      grant.publicKey
+    );
+    const memberId = grant.memberId.toText();
+    const session = await this.connect(key, chain2, memberId);
+    const saved = {
+      key: key.getKeyPair(),
+      chain: JSON.stringify(chain2.toJSON()),
+      memberId
+    };
+    await this.storage.set("session", saved).catch(() => void 0);
+    return session;
+  }
+  async restore() {
+    try {
+      const saved = await this.storage.get("session");
+      if (!saved) return null;
+      const chain2 = DelegationChain.fromJSON(saved.chain);
+      if (!isDelegationValid(chain2)) {
+        await this.clear();
+        return null;
+      }
+      return await this.connect(
+        await ECDSAKeyIdentity.fromKeyPair(saved.key),
+        chain2,
+        saved.memberId
+      );
+    } catch {
+      return null;
+    }
+  }
+  async connect(key, chain2, memberId) {
+    const { backend_canister_id: scope } = await loadConfig();
+    if (!isDelegationValid(chain2, { scope }))
+      throw new Error("Invalid Telegram session");
+    const identity = DelegationIdentity.fromDelegation(key, chain2);
+    const actor = await createActorWithConfig(createActor, {
+      agentOptions: { identity }
+    });
+    const profile = await actor.getCallerProfile();
+    if (!profile || profile.id.toText() !== memberId) {
+      await this.clear();
+      throw new Error("Invalid Telegram session");
+    }
+    const expiresAt = Number(
+      chain2.delegations[0].delegation.expiration / 1000000n
+    );
+    return { identity, actor, profile, expiresAt };
+  }
+  clear() {
+    return this.storage.remove("session").catch(() => void 0);
+  }
+}
+const telegramSessionService = new TelegramSessionService();
+function SignInDialog({
+  onClose,
+  onSignedIn
+}) {
+  var _a2;
+  const ii = useInternetIdentity();
+  const { t, language: language2 } = useI18n();
+  const dialog = reactExports.useRef(null);
+  const [phase, setPhase] = reactExports.useState("idle");
+  const [error, setError] = reactExports.useState("");
+  const [usedII, setUsedII] = reactExports.useState(false);
+  const busy = ii.isLoggingIn || phase !== "idle";
+  const attempt = reactExports.useRef(0);
+  const timeout2 = reactExports.useRef(void 0);
+  const challenge = useQuery({
+    queryKey: ["telegramSignIn"],
+    queryFn: () => Promise.all([
+      telegramSessionService.prepare(),
+      telegramLoginService.load()
+    ]),
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: busy ? false : 24e4
+  });
+  reactExports.useEffect(() => {
+    const element = dialog.current;
+    element == null ? void 0 : element.showModal();
+    return () => {
+      attempt.current++;
+      window.clearTimeout(timeout2.current);
+      element == null ? void 0 : element.close();
+    };
+  }, []);
+  const sdk = (_a2 = challenge.data) == null ? void 0 : _a2[1];
+  reactExports.useEffect(() => () => sdk == null ? void 0 : sdk.close(), [sdk]);
+  function close() {
+    if (phase !== "verifying") onClose();
+  }
+  function startTelegram() {
+    if (busy || !challenge.data || challenge.isFetching) return;
+    setUsedII(false);
+    setError("");
+    const [prepared, login] = challenge.data;
+    const { request: request2 } = prepared;
+    const current = ++attempt.current;
+    let submitted = false;
+    function fail() {
+      if (attempt.current !== current) return;
+      attempt.current++;
+      window.clearTimeout(timeout2.current);
+      login.close();
+      setPhase("idle");
+      setError("Telegram sign-in failed or was cancelled. Please try again.");
+      void challenge.refetch();
+    }
+    if (Number(request2.expiresAt / 1000000n) <= Date.now()) return fail();
+    setPhase("waiting");
+    timeout2.current = window.setTimeout(fail, 12e4);
+    try {
+      login.auth(
+        {
+          client_id: Number(request2.clientId),
+          nonce: request2.nonce,
+          scope: ["profile"],
+          lang: language2
+        },
+        (result) => {
+          if (attempt.current !== current || submitted) return;
+          window.clearTimeout(timeout2.current);
+          if (result.error || !result.id_token) return fail();
+          submitted = true;
+          setPhase("verifying");
+          void telegramSessionService.complete(prepared, result.id_token).then(onSignedIn, fail);
+        }
+      );
+    } catch {
+      fail();
+    }
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "dialog",
+    {
+      ref: dialog,
+      className: "modal club-modal",
+      "aria-labelledby": "sign-in-title",
+      onCancel: (event) => {
+        event.preventDefault();
+        close();
+      },
+      onKeyDown: (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      },
+      onClick: (event) => {
+        if (event.target === event.currentTarget) close();
+      },
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-box max-w-md rounded-none border border-base-300 bg-base-200 p-6 sm:p-8", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "flex items-center justify-between gap-4 border-b border-base-300 pb-5", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "section-kicker mb-2", children: "CHILL PONG" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "h2",
+              {
+                id: "sign-in-title",
+                className: "font-display text-3xl font-bold uppercase",
+                children: t("Sign in")
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              "aria-label": t("Close"),
+              className: "btn btn-ghost btn-square self-start",
+              disabled: phase === "verifying",
+              onClick: close,
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { "aria-hidden": "true" })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-6 grid gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "btn btn-primary h-auto min-h-12 py-3",
+              disabled: busy,
+              onClick: () => {
+                setUsedII(true);
+                setError("");
+                ii.login();
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(KeyRound, { className: "size-5 shrink-0", "aria-hidden": "true" }),
+                t("Continue with Internet Identity")
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "btn btn-outline h-auto min-h-12 py-3",
+              disabled: busy || !challenge.data || challenge.isFetching || challenge.isError,
+              onClick: startTelegram,
+              children: [
+                challenge.isFetching || phase !== "idle" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  LoaderCircle,
+                  {
+                    className: "size-5 shrink-0 animate-spin",
+                    "aria-hidden": "true"
+                  }
+                ) : /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "size-5 shrink-0", "aria-hidden": "true" }),
+                t("Continue with Telegram")
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-5 text-sm leading-relaxed text-muted-foreground", children: t(
+          "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in."
+        ) }),
+        challenge.isError && !busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-4 text-sm", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "text-error", children: t("Telegram sign-in is unavailable.") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "btn btn-link px-0",
+              onClick: () => void challenge.refetch(),
+              children: t("Try again")
+            }
+          )
+        ] }) : error ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(error) }) : null,
+        usedII && ii.isLoginError && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(
+          "Internet Identity sign-in failed or was cancelled. Please try again."
+        ) }),
+        busy && /* @__PURE__ */ jsxRuntimeExports.jsx("output", { className: "mt-4 block text-sm", children: t("Signing in") })
+      ] })
+    }
+  );
+}
+function SessionQueries({
+  session,
+  children
+}) {
+  const [client2] = reactExports.useState(() => {
+    const cache = new QueryClient();
+    if (session) {
+      cache.setQueryData(
+        ["profile", session.profile.id.toText()],
+        session.profile
+      );
+    }
+    return cache;
+  });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: client2, children });
+}
+function SignInProvider({ children }) {
+  var _a2;
+  const ii = useInternetIdentity();
+  const [open, setOpen] = reactExports.useState(false);
+  const [session, setSession] = reactExports.useState(null);
+  const [restoring, setRestoring] = reactExports.useState(true);
+  const login = reactExports.useCallback(() => setOpen(true), []);
+  const logout = reactExports.useCallback(() => {
+    if (session) {
+      setSession(null);
+      void telegramSessionService.clear();
+    } else {
+      ii.clear();
+    }
+  }, [session, ii.clear]);
+  reactExports.useEffect(() => {
+    if (ii.isInitializing) return;
+    if (ii.isAuthenticated) {
+      setOpen(false);
+      setSession(null);
+      setRestoring(false);
+      void telegramSessionService.clear();
+      return;
+    }
+    if (!restoring) return;
+    let active = true;
+    void telegramSessionService.restore().then((saved) => {
+      if (!active) return;
+      setSession(saved);
+      setRestoring(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [ii.isInitializing, ii.isAuthenticated, restoring]);
+  reactExports.useEffect(() => {
+    if (!session) return;
+    const timer = window.setTimeout(logout, session.expiresAt - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [session, logout]);
+  const signer = (_a2 = (session == null ? void 0 : session.identity) ?? ii.identity) == null ? void 0 : _a2.getPrincipal().toText();
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(SessionContext.Provider, { value: { login, logout, session, restoring }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(SessionQueries, { session, children: [
+    children,
+    open && !ii.isAuthenticated && !session && !restoring && /* @__PURE__ */ jsxRuntimeExports.jsx(
+      SignInDialog,
+      {
+        onClose: () => setOpen(false),
+        onSignedIn: (active) => {
+          setSession(active);
+          setOpen(false);
+        }
+      }
+    )
+  ] }, signer ?? "anonymous") });
+}
 const themeService = {
   initialize() {
     document.documentElement.setAttribute("data-theme", "black");
@@ -55010,7 +55533,7 @@ BigInt.prototype.toJSON = function() {
   return this.toString();
 };
 themeService.initialize();
-const queryClient = new QueryClient();
+telegramMiniAppService.initialize();
 ReactDOM.createRoot(document.getElementById("root")).render(
-  /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })
+  /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(SignInProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })
 );
