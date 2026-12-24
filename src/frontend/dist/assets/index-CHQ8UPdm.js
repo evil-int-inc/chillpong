@@ -33996,6 +33996,10 @@ const ka = {
   "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
   "Signed in with Telegram": "შესული ხართ Telegram-ით",
   "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Telegram sign-in timed out. Please try again.": "Telegram-ით შესვლის დრო ამოიწურა. სცადეთ ხელახლა.",
+  "This version of Telegram cannot approve sign-in here.": "Telegram-ის ამ ვერსიაში შესვლას მინიაპში ვერ დაადასტურებთ.",
+  "Sign in with Telegram on the website once, then reopen the Mini App.": "ერთხელ შედით ვებსაიტზე Telegram-ით და შემდეგ ხელახლა გახსენით მინიაპი.",
+  "Open ChillPong in browser": "გახსენით ChillPong ბრაუზერში",
   "Telegram sign-in failed or was cancelled. Please try again.": "Telegram-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
   "Internet Identity sign-in failed or was cancelled. Please try again.": "Internet Identity-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
   "Telegram sign-in and linking": "Telegram-ით შესვლა და დაკავშირება",
@@ -34776,6 +34780,10 @@ const ru = {
   "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
   "Signed in with Telegram": "Вход через Telegram",
   "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Telegram sign-in timed out. Please try again.": "Время ожидания входа через Telegram истекло. Попробуйте ещё раз.",
+  "This version of Telegram cannot approve sign-in here.": "В этой версии Telegram нельзя подтвердить вход прямо в мини-приложении.",
+  "Sign in with Telegram on the website once, then reopen the Mini App.": "Войдите через Telegram один раз на сайте, затем заново откройте мини-приложение.",
+  "Open ChillPong in browser": "Открыть ChillPong в браузере",
   "Telegram sign-in failed or was cancelled. Please try again.": "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
   "Internet Identity sign-in failed or was cancelled. Please try again.": "Не удалось войти через Internet Identity или вход отменён. Попробуйте снова.",
   "Telegram sign-in and linking": "Вход и привязка Telegram",
@@ -35289,6 +35297,11 @@ Service({
   "assignCallerUserRole": Func([Principal2, UserRole], [], []),
   "bootstrapOwner": Func([], [], []),
   "completeTelegramLink": Func([Text], [User$1], []),
+  "completeTelegramMiniAppSignIn": Func(
+    [Vec(Tuple(Text, Text)), Vec(Nat8)],
+    [Opt(SignIn)],
+    []
+  ),
   "completeTelegramSignIn": Func(
     [Text, Vec(Nat8)],
     [SignIn],
@@ -35695,6 +35708,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "assignCallerUserRole": IDL2.Func([IDL2.Principal, UserRole2], [], []),
     "bootstrapOwner": IDL2.Func([], [], []),
     "completeTelegramLink": IDL2.Func([IDL2.Text], [User2], []),
+    "completeTelegramMiniAppSignIn": IDL2.Func(
+      [IDL2.Vec(IDL2.Tuple(IDL2.Text, IDL2.Text)), IDL2.Vec(IDL2.Nat8)],
+      [IDL2.Opt(SignIn2)],
+      []
+    ),
     "completeTelegramSignIn": IDL2.Func(
       [IDL2.Text, IDL2.Vec(IDL2.Nat8)],
       [SignIn2],
@@ -35986,6 +36004,20 @@ class Backend {
       return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
     }
   }
+  async completeTelegramMiniAppSignIn(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.completeTelegramMiniAppSignIn(arg0, arg1);
+        return from_candid_opt_n58(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.completeTelegramMiniAppSignIn(arg0, arg1);
+      return from_candid_opt_n58(this._uploadFile, this._downloadFile, result);
+    }
+  }
   async completeTelegramSignIn(arg0, arg1) {
     if (this.processError) {
       try {
@@ -36004,41 +36036,41 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.createPlayer(arg0);
-        return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+        return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.createPlayer(arg0);
-      return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+      return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
     }
   }
   async createTournament(arg0) {
     if (this.processError) {
       try {
-        const result = await this.actor.createTournament(to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg0));
-        return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+        const result = await this.actor.createTournament(to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg0));
+        return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.createTournament(to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg0));
-      return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+      const result = await this.actor.createTournament(to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg0));
+      return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
     }
   }
   async createUser(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.createUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+        const result = await this.actor.createUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
         return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.createUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+      const result = await this.actor.createUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
       return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
     }
   }
@@ -36046,42 +36078,42 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.deletePlayer(arg0);
-        return from_candid_DeletePlayerResult_n74(this._uploadFile, this._downloadFile, result);
+        return from_candid_DeletePlayerResult_n75(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.deletePlayer(arg0);
-      return from_candid_DeletePlayerResult_n74(this._uploadFile, this._downloadFile, result);
+      return from_candid_DeletePlayerResult_n75(this._uploadFile, this._downloadFile, result);
     }
   }
   async deleteTournament(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.deleteTournament(arg0);
-        return from_candid_DeleteTournamentResult_n78(this._uploadFile, this._downloadFile, result);
+        return from_candid_DeleteTournamentResult_n79(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.deleteTournament(arg0);
-      return from_candid_DeleteTournamentResult_n78(this._uploadFile, this._downloadFile, result);
+      return from_candid_DeleteTournamentResult_n79(this._uploadFile, this._downloadFile, result);
     }
   }
   async execute(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.execute(arg0);
-        return from_candid_Result_n81(this._uploadFile, this._downloadFile, result);
+        return from_candid_Result_n82(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.execute(arg0);
-      return from_candid_Result_n81(this._uploadFile, this._downloadFile, result);
+      return from_candid_Result_n82(this._uploadFile, this._downloadFile, result);
     }
   }
   async getApiDoc() {
@@ -36102,42 +36134,42 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.getCallerProfile();
-        return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
-      } catch (e) {
-        this.processError(e);
-        throw new Error("unreachable");
-      }
-    } else {
-      const result = await this.actor.getCallerProfile();
-      return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
-    }
-  }
-  async getCallerTelegramLink() {
-    if (this.processError) {
-      try {
-        const result = await this.actor.getCallerTelegramLink();
         return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.getCallerTelegramLink();
+      const result = await this.actor.getCallerProfile();
       return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getCallerTelegramLink() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getCallerTelegramLink();
+        return from_candid_opt_n91(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getCallerTelegramLink();
+      return from_candid_opt_n91(this._uploadFile, this._downloadFile, result);
     }
   }
   async getCallerUserRole() {
     if (this.processError) {
       try {
         const result = await this.actor.getCallerUserRole();
-        return from_candid_UserRole_n91(this._uploadFile, this._downloadFile, result);
+        return from_candid_UserRole_n92(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getCallerUserRole();
-      return from_candid_UserRole_n91(this._uploadFile, this._downloadFile, result);
+      return from_candid_UserRole_n92(this._uploadFile, this._downloadFile, result);
     }
   }
   async getMyRole() {
@@ -36158,14 +36190,14 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.getTelegramLinkConfig();
-        return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+        return from_candid_Config_n94(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getTelegramLinkConfig();
-      return from_candid_Config_n93(this._uploadFile, this._downloadFile, result);
+      return from_candid_Config_n94(this._uploadFile, this._downloadFile, result);
     }
   }
   async getTelegramSignInSignature() {
@@ -36186,84 +36218,84 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.getTournament(arg0);
-        return from_candid_opt_n95(this._uploadFile, this._downloadFile, result);
-      } catch (e) {
-        this.processError(e);
-        throw new Error("unreachable");
-      }
-    } else {
-      const result = await this.actor.getTournament(arg0);
-      return from_candid_opt_n95(this._uploadFile, this._downloadFile, result);
-    }
-  }
-  async getTournamentState(arg0) {
-    if (this.processError) {
-      try {
-        const result = await this.actor.getTournamentState(arg0);
         return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.getTournamentState(arg0);
+      const result = await this.actor.getTournament(arg0);
       return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getTournamentState(arg0) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getTournamentState(arg0);
+        return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getTournamentState(arg0);
+      return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
     }
   }
   async getTournaments() {
     if (this.processError) {
       try {
         const result = await this.actor.getTournaments();
-        return from_candid_vec_n97(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getTournaments();
-      return from_candid_vec_n97(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
     }
   }
   async getUser(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.getUser(arg0);
-        return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+        return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getUser(arg0);
-      return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+      return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
     }
   }
   async getUserByUsername(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.getUserByUsername(arg0);
-        return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+        return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getUserByUsername(arg0);
-      return from_candid_opt_n89(this._uploadFile, this._downloadFile, result);
+      return from_candid_opt_n90(this._uploadFile, this._downloadFile, result);
     }
   }
   async grantAdminRole(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.grantAdminRole(arg0);
-        return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+        return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.grantAdminRole(arg0);
-      return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+      return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
     }
   }
   async isCallerAdmin() {
@@ -36284,70 +36316,70 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.linkPlayerToUser(arg0, arg1);
-        return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+        return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.linkPlayerToUser(arg0, arg1);
-      return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+      return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
     }
   }
   async listPlayers() {
     if (this.processError) {
       try {
         const result = await this.actor.listPlayers();
-        return from_candid_vec_n100(this._uploadFile, this._downloadFile, result);
-      } catch (e) {
-        this.processError(e);
-        throw new Error("unreachable");
-      }
-    } else {
-      const result = await this.actor.listPlayers();
-      return from_candid_vec_n100(this._uploadFile, this._downloadFile, result);
-    }
-  }
-  async listUsers() {
-    if (this.processError) {
-      try {
-        const result = await this.actor.listUsers();
         return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.listUsers();
+      const result = await this.actor.listPlayers();
       return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
     }
   }
-  async listUsersWithRoles() {
+  async listUsers() {
     if (this.processError) {
       try {
-        const result = await this.actor.listUsersWithRoles();
+        const result = await this.actor.listUsers();
         return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.listUsersWithRoles();
+      const result = await this.actor.listUsers();
       return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async listUsersWithRoles() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.listUsersWithRoles();
+        return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.listUsersWithRoles();
+      return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
     }
   }
   async revokeAdminRole(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.revokeAdminRole(arg0);
-        return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+        return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.revokeAdminRole(arg0);
-      return from_candid_UserRoleView_n98(this._uploadFile, this._downloadFile, result);
+      return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
     }
   }
   async saveCallerProfile(arg0) {
@@ -36381,14 +36413,14 @@ class Backend {
   async setTelegramLinkConfig(arg0) {
     if (this.processError) {
       try {
-        const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n103(this._uploadFile, this._downloadFile, arg0));
+        const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
         return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n103(this._uploadFile, this._downloadFile, arg0));
+      const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
       return result;
     }
   }
@@ -36438,14 +36470,14 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.unlinkPlayerFromUser(arg0);
-        return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+        return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.unlinkPlayerFromUser(arg0);
-      return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+      return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
     }
   }
   async unlinkTelegram() {
@@ -36466,62 +36498,62 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.updatePlayer(arg0, arg1);
-        return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+        return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.updatePlayer(arg0, arg1);
-      return from_candid_GlobalPlayerView_n58(this._uploadFile, this._downloadFile, result);
+      return from_candid_GlobalPlayerView_n59(this._uploadFile, this._downloadFile, result);
     }
   }
   async updateTournament(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg1));
-        return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+        const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg1));
+        return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n60(this._uploadFile, this._downloadFile, arg1));
-      return from_candid_Tournament_n66(this._uploadFile, this._downloadFile, result);
+      const result = await this.actor.updateTournament(arg0, to_candid_TournamentInput_n61(this._uploadFile, this._downloadFile, arg1));
+      return from_candid_Tournament_n67(this._uploadFile, this._downloadFile, result);
     }
   }
   async updateUser(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.updateUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+        const result = await this.actor.updateUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
         return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.updateUser(arg0, to_candid_UserInput_n72(this._uploadFile, this._downloadFile, arg1));
+      const result = await this.actor.updateUser(arg0, to_candid_UserInput_n73(this._uploadFile, this._downloadFile, arg1));
       return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
     }
   }
 }
-function from_candid_Cell_n85(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n86(_uploadFile, _downloadFile, value);
+function from_candid_Cell_n86(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n87(_uploadFile, _downloadFile, value);
 }
-function from_candid_Config_n93(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n94(_uploadFile, _downloadFile, value);
+function from_candid_Config_n94(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n95(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeletePlayerError_n76(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n77(_uploadFile, _downloadFile, value);
+function from_candid_DeletePlayerError_n77(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n78(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeletePlayerResult_n74(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n75(_uploadFile, _downloadFile, value);
+function from_candid_DeletePlayerResult_n75(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n76(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeleteTournamentError_n80(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n77(_uploadFile, _downloadFile, value);
+function from_candid_DeleteTournamentError_n81(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n78(_uploadFile, _downloadFile, value);
 }
-function from_candid_DeleteTournamentResult_n78(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n79(_uploadFile, _downloadFile, value);
+function from_candid_DeleteTournamentResult_n79(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n80(_uploadFile, _downloadFile, value);
 }
 function from_candid_Error_n10(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n11(_uploadFile, _downloadFile, value);
@@ -36529,8 +36561,8 @@ function from_candid_Error_n10(_uploadFile, _downloadFile, value) {
 async function from_candid_ExternalBlob_n57(_uploadFile, _downloadFile, value) {
   return await _downloadFile(value);
 }
-function from_candid_GlobalPlayerView_n58(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n59(_uploadFile, _downloadFile, value);
+function from_candid_GlobalPlayerView_n59(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n60(_uploadFile, _downloadFile, value);
 }
 function from_candid_MatchSource_n40(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n41(_uploadFile, _downloadFile, value);
@@ -36538,8 +36570,8 @@ function from_candid_MatchSource_n40(_uploadFile, _downloadFile, value) {
 function from_candid_Result__1_n8(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n9(_uploadFile, _downloadFile, value);
 }
-function from_candid_Result_n81(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n82(_uploadFile, _downloadFile, value);
+function from_candid_Result_n82(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n83(_uploadFile, _downloadFile, value);
 }
 function from_candid_Role_n54(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n55(_uploadFile, _downloadFile, value);
@@ -36550,8 +36582,8 @@ function from_candid_TournamentBracket_n38(_uploadFile, _downloadFile, value) {
 function from_candid_TournamentElimination_n26(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n27(_uploadFile, _downloadFile, value);
 }
-function from_candid_TournamentFormat_n70(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n71(_uploadFile, _downloadFile, value);
+function from_candid_TournamentFormat_n71(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n72(_uploadFile, _downloadFile, value);
 }
 function from_candid_TournamentMatchStatus_n36(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n37(_uploadFile, _downloadFile, value);
@@ -36568,8 +36600,8 @@ function from_candid_TournamentPlayer_n43(_uploadFile, _downloadFile, value) {
 function from_candid_TournamentState_n24(_uploadFile, _downloadFile, value) {
   return from_candid_record_n25(_uploadFile, _downloadFile, value);
 }
-function from_candid_TournamentStatus_n68(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n69(_uploadFile, _downloadFile, value);
+function from_candid_TournamentStatus_n69(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n70(_uploadFile, _downloadFile, value);
 }
 function from_candid_TournamentTableStatus_n31(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n32(_uploadFile, _downloadFile, value);
@@ -36577,20 +36609,20 @@ function from_candid_TournamentTableStatus_n31(_uploadFile, _downloadFile, value
 function from_candid_TournamentTable_n29(_uploadFile, _downloadFile, value) {
   return from_candid_record_n30(_uploadFile, _downloadFile, value);
 }
-function from_candid_Tournament_n66(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n67(_uploadFile, _downloadFile, value);
+function from_candid_Tournament_n67(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n68(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRoleView_n98(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n99(_uploadFile, _downloadFile, value);
+function from_candid_UserRoleView_n99(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n100(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRole_n91(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n92(_uploadFile, _downloadFile, value);
+function from_candid_UserRole_n92(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n93(_uploadFile, _downloadFile, value);
 }
 async function from_candid_User_n51(_uploadFile, _downloadFile, value) {
   return await from_candid_record_n52(_uploadFile, _downloadFile, value);
 }
-function from_candid_Value_n87(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n88(_uploadFile, _downloadFile, value);
+function from_candid_Value_n88(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n89(_uploadFile, _downloadFile, value);
 }
 function from_candid__ImmutableObjectStorageRefillResult_n4(_uploadFile, _downloadFile, value) {
   return from_candid_record_n5(_uploadFile, _downloadFile, value);
@@ -36607,23 +36639,35 @@ function from_candid_opt_n53(_uploadFile, _downloadFile, value) {
 async function from_candid_opt_n56(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : await from_candid_ExternalBlob_n57(_uploadFile, _downloadFile, value[0]);
 }
+function from_candid_opt_n58(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : value[0];
+}
 function from_candid_opt_n6(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n7(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : value[0];
 }
-async function from_candid_opt_n89(_uploadFile, _downloadFile, value) {
+async function from_candid_opt_n90(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : await from_candid_User_n51(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n90(_uploadFile, _downloadFile, value) {
+function from_candid_opt_n91(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n95(_uploadFile, _downloadFile, value) {
-  return value.length === 0 ? null : from_candid_Tournament_n66(_uploadFile, _downloadFile, value[0]);
-}
 function from_candid_opt_n96(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : from_candid_Tournament_n67(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n97(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : from_candid_TournamentState_n24(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_record_n100(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    username: value.username,
+    displayName: value.displayName,
+    role: record_opt_to_undefined(from_candid_opt_n53(_uploadFile, _downloadFile, value.role)),
+    avatarUrl: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.avatarUrl))
+  };
 }
 function from_candid_record_n25(_uploadFile, _downloadFile, value) {
   return {
@@ -36704,7 +36748,7 @@ async function from_candid_record_n52(_uploadFile, _downloadFile, value) {
     avatar: record_opt_to_undefined(await from_candid_opt_n56(_uploadFile, _downloadFile, value.avatar))
   };
 }
-function from_candid_record_n59(_uploadFile, _downloadFile, value) {
+function from_candid_record_n60(_uploadFile, _downloadFile, value) {
   return {
     id: value.id,
     userId: record_opt_to_undefined(from_candid_opt_n47(_uploadFile, _downloadFile, value.userId)),
@@ -36715,10 +36759,10 @@ function from_candid_record_n59(_uploadFile, _downloadFile, value) {
     skillLevel: value.skillLevel
   };
 }
-function from_candid_record_n67(_uploadFile, _downloadFile, value) {
+function from_candid_record_n68(_uploadFile, _downloadFile, value) {
   return {
     id: value.id,
-    status: from_candid_TournamentStatus_n68(_uploadFile, _downloadFile, value.status),
+    status: from_candid_TournamentStatus_n69(_uploadFile, _downloadFile, value.status),
     title: value.title,
     venue: value.venue,
     startsAt: value.startsAt,
@@ -36726,33 +36770,24 @@ function from_candid_record_n67(_uploadFile, _downloadFile, value) {
     description: value.description,
     updatedAt: value.updatedAt,
     capacity: value.capacity,
-    format: from_candid_TournamentFormat_n70(_uploadFile, _downloadFile, value.format)
+    format: from_candid_TournamentFormat_n71(_uploadFile, _downloadFile, value.format)
   };
 }
-function from_candid_record_n82(_uploadFile, _downloadFile, value) {
+function from_candid_record_n83(_uploadFile, _downloadFile, value) {
   return {
     hasMore: value.hasMore,
-    rows: from_candid_vec_n83(_uploadFile, _downloadFile, value.rows)
+    rows: from_candid_vec_n84(_uploadFile, _downloadFile, value.rows)
   };
 }
-function from_candid_record_n86(_uploadFile, _downloadFile, value) {
+function from_candid_record_n87(_uploadFile, _downloadFile, value) {
   return {
-    value: from_candid_Value_n87(_uploadFile, _downloadFile, value.value),
+    value: from_candid_Value_n88(_uploadFile, _downloadFile, value.value),
     name: value.name
   };
 }
-function from_candid_record_n94(_uploadFile, _downloadFile, value) {
+function from_candid_record_n95(_uploadFile, _downloadFile, value) {
   return {
     clientId: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.clientId))
-  };
-}
-function from_candid_record_n99(_uploadFile, _downloadFile, value) {
-  return {
-    id: value.id,
-    username: value.username,
-    displayName: value.displayName,
-    role: record_opt_to_undefined(from_candid_opt_n53(_uploadFile, _downloadFile, value.role)),
-    avatarUrl: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.avatarUrl))
   };
 }
 function from_candid_variant_n11(_uploadFile, _downloadFile, value) {
@@ -36821,34 +36856,34 @@ function from_candid_variant_n46(_uploadFile, _downloadFile, value) {
 function from_candid_variant_n55(_uploadFile, _downloadFile, value) {
   return "admin" in value ? "admin" : value;
 }
-function from_candid_variant_n69(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n70(_uploadFile, _downloadFile, value) {
   return "upcoming" in value ? "upcoming" : "live" in value ? "live" : "completed" in value ? "completed" : value;
 }
-function from_candid_variant_n71(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n72(_uploadFile, _downloadFile, value) {
   return "doubles" in value ? "doubles" : "singles" in value ? "singles" : value;
 }
-function from_candid_variant_n75(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n76(_uploadFile, _downloadFile, value) {
   return "ok" in value ? {
     __kind__: "ok",
     ok: value.ok
   } : "err" in value ? {
     __kind__: "err",
-    err: from_candid_DeletePlayerError_n76(_uploadFile, _downloadFile, value.err)
+    err: from_candid_DeletePlayerError_n77(_uploadFile, _downloadFile, value.err)
   } : value;
 }
-function from_candid_variant_n77(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n78(_uploadFile, _downloadFile, value) {
   return "notAuthorized" in value ? "notAuthorized" : "notFound" in value ? "notFound" : value;
 }
-function from_candid_variant_n79(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n80(_uploadFile, _downloadFile, value) {
   return "ok" in value ? {
     __kind__: "ok",
     ok: value.ok
   } : "err" in value ? {
     __kind__: "err",
-    err: from_candid_DeleteTournamentError_n80(_uploadFile, _downloadFile, value.err)
+    err: from_candid_DeleteTournamentError_n81(_uploadFile, _downloadFile, value.err)
   } : value;
 }
-function from_candid_variant_n88(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n89(_uploadFile, _downloadFile, value) {
   return "int" in value ? {
     __kind__: "int",
     int: value.int
@@ -36878,17 +36913,17 @@ function from_candid_variant_n9(_uploadFile, _downloadFile, value) {
     err: from_candid_Error_n10(_uploadFile, _downloadFile, value.err)
   } : value;
 }
-function from_candid_variant_n92(_uploadFile, _downloadFile, value) {
+function from_candid_variant_n93(_uploadFile, _downloadFile, value) {
   return "admin" in value ? "admin" : "user" in value ? "user" : "guest" in value ? "guest" : value;
 }
-function from_candid_vec_n100(_uploadFile, _downloadFile, value) {
-  return value.map((x2) => from_candid_GlobalPlayerView_n58(_uploadFile, _downloadFile, x2));
+function from_candid_vec_n101(_uploadFile, _downloadFile, value) {
+  return value.map((x2) => from_candid_GlobalPlayerView_n59(_uploadFile, _downloadFile, x2));
 }
-async function from_candid_vec_n101(_uploadFile, _downloadFile, value) {
+async function from_candid_vec_n102(_uploadFile, _downloadFile, value) {
   return await Promise.all(value.map(async (x2) => await from_candid_User_n51(_uploadFile, _downloadFile, x2)));
 }
-function from_candid_vec_n102(_uploadFile, _downloadFile, value) {
-  return value.map((x2) => from_candid_UserRoleView_n98(_uploadFile, _downloadFile, x2));
+function from_candid_vec_n103(_uploadFile, _downloadFile, value) {
+  return value.map((x2) => from_candid_UserRoleView_n99(_uploadFile, _downloadFile, x2));
 }
 function from_candid_vec_n28(_uploadFile, _downloadFile, value) {
   return value.map((x2) => from_candid_TournamentTable_n29(_uploadFile, _downloadFile, x2));
@@ -36899,14 +36934,14 @@ function from_candid_vec_n33(_uploadFile, _downloadFile, value) {
 function from_candid_vec_n42(_uploadFile, _downloadFile, value) {
   return value.map((x2) => from_candid_TournamentPlayer_n43(_uploadFile, _downloadFile, x2));
 }
-function from_candid_vec_n83(_uploadFile, _downloadFile, value) {
-  return value.map((x2) => from_candid_vec_n84(_uploadFile, _downloadFile, x2));
-}
 function from_candid_vec_n84(_uploadFile, _downloadFile, value) {
-  return value.map((x2) => from_candid_Cell_n85(_uploadFile, _downloadFile, x2));
+  return value.map((x2) => from_candid_vec_n85(_uploadFile, _downloadFile, x2));
 }
-function from_candid_vec_n97(_uploadFile, _downloadFile, value) {
-  return value.map((x2) => from_candid_Tournament_n66(_uploadFile, _downloadFile, x2));
+function from_candid_vec_n85(_uploadFile, _downloadFile, value) {
+  return value.map((x2) => from_candid_Cell_n86(_uploadFile, _downloadFile, x2));
+}
+function from_candid_vec_n98(_uploadFile, _downloadFile, value) {
+  return value.map((x2) => from_candid_Tournament_n67(_uploadFile, _downloadFile, x2));
 }
 function to_candid_TournamentCommand_n12(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n13(_uploadFile, _downloadFile, value);
@@ -36914,20 +36949,20 @@ function to_candid_TournamentCommand_n12(_uploadFile, _downloadFile, value) {
 function to_candid_TournamentElimination_n19(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n20(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentFormat_n64(_uploadFile, _downloadFile, value) {
-  return to_candid_variant_n65(_uploadFile, _downloadFile, value);
+function to_candid_TournamentFormat_n65(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n66(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentInput_n60(_uploadFile, _downloadFile, value) {
-  return to_candid_record_n61(_uploadFile, _downloadFile, value);
+function to_candid_TournamentInput_n61(_uploadFile, _downloadFile, value) {
+  return to_candid_record_n62(_uploadFile, _downloadFile, value);
 }
 function to_candid_TournamentSlot_n15(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n16(_uploadFile, _downloadFile, value);
 }
-function to_candid_TournamentStatus_n62(_uploadFile, _downloadFile, value) {
-  return to_candid_variant_n63(_uploadFile, _downloadFile, value);
+function to_candid_TournamentStatus_n63(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n64(_uploadFile, _downloadFile, value);
 }
-function to_candid_UserInput_n72(_uploadFile, _downloadFile, value) {
-  return to_candid_record_n73(_uploadFile, _downloadFile, value);
+function to_candid_UserInput_n73(_uploadFile, _downloadFile, value) {
+  return to_candid_record_n74(_uploadFile, _downloadFile, value);
 }
 function to_candid_UserRole_n49(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n50(_uploadFile, _downloadFile, value);
@@ -36938,7 +36973,7 @@ function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _dow
 function to_candid_opt_n1(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n103(_uploadFile, _downloadFile, value) {
+function to_candid_opt_n104(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(value);
 }
 function to_candid_record_n14(_uploadFile, _downloadFile, value) {
@@ -36986,18 +37021,18 @@ function to_candid_record_n3(_uploadFile, _downloadFile, value) {
     proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
   };
 }
-function to_candid_record_n61(_uploadFile, _downloadFile, value) {
+function to_candid_record_n62(_uploadFile, _downloadFile, value) {
   return {
-    status: to_candid_TournamentStatus_n62(_uploadFile, _downloadFile, value.status),
+    status: to_candid_TournamentStatus_n63(_uploadFile, _downloadFile, value.status),
     title: value.title,
     venue: value.venue,
     startsAt: value.startsAt,
     description: value.description,
     capacity: value.capacity,
-    format: to_candid_TournamentFormat_n64(_uploadFile, _downloadFile, value.format)
+    format: to_candid_TournamentFormat_n65(_uploadFile, _downloadFile, value.format)
   };
 }
-function to_candid_record_n73(_uploadFile, _downloadFile, value) {
+function to_candid_record_n74(_uploadFile, _downloadFile, value) {
   return {
     bio: value.bio ? candid_some(value.bio) : candid_none(),
     username: value.username,
@@ -37066,7 +37101,7 @@ function to_candid_variant_n50(_uploadFile, _downloadFile, value) {
     guest: null
   } : value;
 }
-function to_candid_variant_n63(_uploadFile, _downloadFile, value) {
+function to_candid_variant_n64(_uploadFile, _downloadFile, value) {
   return value == "upcoming" ? {
     upcoming: null
   } : value == "live" ? {
@@ -37075,7 +37110,7 @@ function to_candid_variant_n63(_uploadFile, _downloadFile, value) {
     completed: null
   } : value;
 }
-function to_candid_variant_n65(_uploadFile, _downloadFile, value) {
+function to_candid_variant_n66(_uploadFile, _downloadFile, value) {
   return value == "doubles" ? {
     doubles: null
   } : value == "singles" ? {
@@ -49972,9 +50007,344 @@ function PlayersPage() {
     ] })
   ] });
 }
+const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
+const CLUB_BACKGROUND = "#101010";
+const LAUNCH_KEY = "chillpong.telegram.layout";
+class TelegramMiniAppService {
+  constructor() {
+    __publicField(this, "initialized", false);
+    // The router can remove launch parameters when opening a shared bracket URL.
+    __publicField(this, "launch", this.initialLaunch());
+    // Capture before the router removes the launch hash. Never cache proof in storage.
+    __publicField(this, "launchData", typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"));
+  }
+  signInFields() {
+    var _a2, _b2;
+    if (!this.isInTelegramMiniApp()) return null;
+    const raw = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.initData) || this.launchData;
+    if (!raw || raw.length > 32768) return null;
+    const fields = new URLSearchParams(raw);
+    if (!fields.has("signature") || !fields.has("user") || !fields.has("auth_date"))
+      return null;
+    fields.delete("hash");
+    return Array.from(fields.entries());
+  }
+  initialLaunch() {
+    var _a2, _b2;
+    const launch = this.readLaunchParameters();
+    if (typeof window === "undefined" || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function")
+      return launch;
+    try {
+      if (this.hasLaunchContext(launch)) {
+        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
+        return launch;
+      }
+      const navigation = (_b2 = performance.getEntriesByType) == null ? void 0 : _b2.call(performance, "navigation")[0];
+      if ((navigation == null ? void 0 : navigation.type) === "reload") {
+        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
+        if (this.hasLaunchContext(saved)) return saved;
+      }
+      sessionStorage.removeItem(LAUNCH_KEY);
+    } catch {
+    }
+    return launch;
+  }
+  /** UI environment detection only; account authentication still uses verified proofs. */
+  isInTelegramMiniApp() {
+    var _a2, _b2, _c2;
+    if (typeof window === "undefined") return false;
+    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
+    const current = this.readLaunchParameters();
+    if (!this.hasLaunchContext({
+      version: current.version ?? this.launch.version,
+      platform: current.platform ?? this.launch.platform
+    }))
+      return false;
+    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
+  }
+  readLaunchParameters() {
+    if (typeof window === "undefined") return {};
+    const parameters = new URLSearchParams(window.location.hash.slice(1));
+    return {
+      version: parameters.get("tgWebAppVersion") ?? void 0,
+      platform: parameters.get("tgWebAppPlatform") ?? void 0
+    };
+  }
+  hasLaunchContext(context) {
+    var _a2;
+    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
+  }
+  supports(major, minor = 0) {
+    var _a2, _b2;
+    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
+    if (!version) return false;
+    const [currentMajor, currentMinor] = version.split(".").map(Number);
+    return currentMajor > major || currentMajor === major && currentMinor >= minor;
+  }
+  /** Run once per document so navigation never undoes a user's choice to collapse. */
+  initialize() {
+    var _a2, _b2, _c2, _d2, _e2;
+    if (this.initialized || !this.isInTelegramMiniApp()) return;
+    this.initialized = true;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    const fullscreen = this.supports(8);
+    const platform = (app == null ? void 0 : app.platform) ?? this.readLaunchParameters().platform ?? this.launch.platform;
+    const setMobileFullscreen = (active) => {
+      const root2 = document.documentElement;
+      if (active && (platform === "ios" || (platform == null ? void 0 : platform.startsWith("android"))))
+        root2.dataset.telegramFullscreen = platform;
+      else delete root2.dataset.telegramFullscreen;
+    };
+    if (fullscreen) {
+      document.documentElement.dataset.telegramMiniApp = "";
+      setMobileFullscreen(true);
+      if (app) {
+        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
+        (_b2 = app.onEvent) == null ? void 0 : _b2.call(app, "fullscreenChanged", syncFullscreen);
+        (_c2 = app.onEvent) == null ? void 0 : _c2.call(app, "fullscreenFailed", syncFullscreen);
+      } else this.listenForInsets(setMobileFullscreen);
+    }
+    const send = (event, action, data) => {
+      try {
+        if (action) action.call(app);
+        else this.postEvent(event, data);
+      } catch {
+        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
+      }
+    };
+    if (fullscreen) {
+      const color = { color: CLUB_BACKGROUND };
+      send(
+        "web_app_set_header_color",
+        (_d2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _d2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+      send(
+        "web_app_set_background_color",
+        (_e2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _e2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+    }
+    if (this.supports(7, 7) && (app == null ? void 0 : app.isVerticalSwipesEnabled) !== false) {
+      send("web_app_setup_swipe_behavior", app == null ? void 0 : app.disableVerticalSwipes, {
+        allow_vertical_swipe: false
+      });
+    }
+    send("web_app_ready", app == null ? void 0 : app.ready);
+    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
+      send("web_app_expand", app == null ? void 0 : app.expand);
+    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
+      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
+    }
+    if (fullscreen && !app) {
+      send("web_app_request_safe_area");
+      send("web_app_request_content_safe_area");
+    }
+  }
+  listenForInsets(setFullscreen) {
+    const receiveEvent = (type, data) => {
+      if (!data || typeof data !== "object") return;
+      if (type === "fullscreen_changed" && "is_fullscreen" in data && typeof data.is_fullscreen === "boolean") {
+        setFullscreen(data.is_fullscreen);
+        return;
+      }
+      if (type === "fullscreen_failed" && "error" in data) {
+        setFullscreen(data.error === "ALREADY_FULLSCREEN");
+        return;
+      }
+      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
+        return;
+      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
+      for (const edge of ["top", "right", "bottom", "left"]) {
+        const value = data[edge];
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          document.documentElement.style.setProperty(
+            prefix2 + edge,
+            `${value}px`
+          );
+        }
+      }
+    };
+    if (window.parent !== window) {
+      window.addEventListener("message", (event) => {
+        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
+          return;
+        try {
+          const message = JSON.parse(event.data);
+          receiveEvent(message.eventType, message.eventData);
+        } catch {
+        }
+      });
+      return;
+    }
+    const listen = (bridge) => {
+      const previous = bridge.receiveEvent;
+      bridge.receiveEvent = (type, data) => {
+        receiveEvent(type, data);
+        previous.call(bridge, type, data);
+      };
+    };
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    if (telegram.WebView) listen(telegram.WebView);
+    else telegram.WebView = { receiveEvent };
+    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
+    else window.TelegramGameProxy = { receiveEvent };
+  }
+  requestOAuth(url) {
+    this.postEvent("oauth_request", url ? { url } : {});
+  }
+  openProfileInBrowser() {
+    var _a2;
+    if (!this.isInTelegramMiniApp()) return false;
+    const url = new URL("/profile", window.location.origin).href;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    try {
+      if (app == null ? void 0 : app.openLink) app.openLink(url);
+      else if (this.supports(6, 1))
+        this.postEvent("web_app_open_link", { url });
+      else return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  // iOS can deliver replies through TelegramGameProxy, Android through
+  // Telegram.WebView. Subscribe only for this approval and preserve the
+  // existing SDK and layout handlers on both transports.
+  onOAuthEvent(receive) {
+    if (window.parent !== window) {
+      const listen = (event) => {
+        var _a2;
+        if (event.source !== window.parent || event.origin !== TELEGRAM_WEB_ORIGIN)
+          return;
+        try {
+          const message = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+          if ((_a2 = message == null ? void 0 : message.eventType) == null ? void 0 : _a2.startsWith("oauth_"))
+            receive(message.eventType, message.eventData);
+        } catch {
+        }
+      };
+      window.addEventListener("message", listen);
+      return () => window.removeEventListener("message", listen);
+    }
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    const web = telegram.WebView;
+    const game = window.TelegramGameProxy;
+    const wrap2 = (previous) => ({
+      receiveEvent(type, data) {
+        if (type.startsWith("oauth_")) receive(type, data);
+        else previous == null ? void 0 : previous.receiveEvent(type, data);
+      }
+    });
+    const webReceiver = wrap2(web);
+    const gameReceiver = wrap2(game);
+    telegram.WebView = webReceiver;
+    window.TelegramGameProxy = gameReceiver;
+    return () => {
+      if (telegram.WebView === webReceiver) telegram.WebView = web;
+      if (window.TelegramGameProxy === gameReceiver)
+        window.TelegramGameProxy = game;
+    };
+  }
+  postEvent(eventType, eventData = "") {
+    const proxy = window.TelegramWebviewProxy;
+    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
+      proxy.postEvent(eventType, JSON.stringify(eventData));
+      return;
+    }
+    const payload = JSON.stringify({ eventType, eventData });
+    const external = window.external;
+    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
+    else if (window.parent !== window)
+      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
+  }
+}
+const telegramMiniAppService = new TelegramMiniAppService();
 const TELEGRAM_ORIGIN = "https://oauth.telegram.org";
 const SDK_URL = "https://oauth.telegram.org/js/telegram-login.js?6";
 const POPUP_CLOSE_GRACE_MS = 1e3;
+class MiniAppTelegramLogin {
+  constructor() {
+    __publicField(this, "dispose");
+  }
+  close() {
+    var _a2;
+    (_a2 = this.dispose) == null ? void 0 : _a2.call(this);
+    this.dispose = void 0;
+  }
+  auth(options, callback) {
+    this.close();
+    const controller = new AbortController();
+    const { signal } = controller;
+    let stage = "probe";
+    const finish = (result) => {
+      if (signal.aborted) return;
+      this.close();
+      callback(result);
+    };
+    const request2 = async (params) => {
+      const response = await fetch(`${TELEGRAM_ORIGIN}/inapp?${params}`, {
+        signal,
+        cache: "no-store",
+        redirect: "error"
+      });
+      if (!response.ok) throw new Error("Telegram authorization failed");
+      return response.json();
+    };
+    const receive = async (type, data) => {
+      if (signal.aborted) return;
+      if (type === "oauth_result_failed") return finish({ error: "cancelled" });
+      if (type === "oauth_supported" && stage === "probe") {
+        window.clearTimeout(probe);
+        stage = "request";
+        const { url } = await request2(
+          new URLSearchParams({
+            scope: ["openid", ...options.scope].join(" "),
+            origin: window.location.origin,
+            client_id: String(options.client_id),
+            response_type: "id_token",
+            nonce: options.nonce
+          })
+        );
+        if (signal.aborted) return;
+        const link = new URL(url);
+        if (!(link.origin === "https://t.me" && link.pathname === "/oauth" || link.protocol === "tg:" && (link.hostname === "oauth" || link.hostname === "resolve" && link.searchParams.get("domain") === "oauth"))) {
+          return finish({ error: "invalid_oauth_link" });
+        }
+        stage = "approval";
+        telegramMiniAppService.requestOAuth(url);
+      } else if (type === "oauth_result_confirmed" && stage === "approval") {
+        stage = "exchange";
+        const payload = typeof data === "string" ? JSON.parse(data) : data;
+        const code = new URL(payload.result_url).searchParams.get("token");
+        if (!code) return finish({ error: "missing_token" });
+        const { result } = await request2(new URLSearchParams({ code }));
+        finish(
+          typeof result === "string" && result ? { id_token: result } : { error: "missing_id_token" }
+        );
+      }
+    };
+    const unsubscribe = telegramMiniAppService.onOAuthEvent((type, data) => {
+      void receive(type, data).catch(() => finish({ error: "oauth_failed" }));
+    });
+    const probe = window.setTimeout(
+      () => finish({ error: "oauth_unsupported" }),
+      2500
+    );
+    this.dispose = () => {
+      controller.abort();
+      window.clearTimeout(probe);
+      unsubscribe();
+    };
+    try {
+      telegramMiniAppService.requestOAuth();
+    } catch {
+      finish({ error: "oauth_unsupported" });
+    }
+  }
+}
 class BrowserTelegramLogin {
   constructor() {
     __publicField(this, "dispose");
@@ -50062,11 +50432,14 @@ class BrowserTelegramLogin {
 }
 class TelegramLoginService {
   constructor() {
+    __publicField(this, "miniAppLogin", new MiniAppTelegramLogin());
     __publicField(this, "loading");
     __publicField(this, "browserLogin");
   }
   load() {
     var _a2, _b2;
+    if (telegramMiniAppService.isInTelegramMiniApp())
+      return Promise.resolve(this.miniAppLogin);
     if (typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function") {
       this.browserLogin ?? (this.browserLogin = new BrowserTelegramLogin());
       return Promise.resolve(this.browserLogin);
@@ -55009,9 +55382,22 @@ class TelegramSessionService {
     });
     return { key, actor, request: await actor.startTelegramSignIn() };
   }
-  async complete({ key, actor }, token) {
+  async complete(prepared, token) {
+    const grant = await prepared.actor.completeTelegramSignIn(
+      token,
+      prepared.key.getPublicKey().toDer()
+    );
+    return this.finish(prepared, grant);
+  }
+  async completeMiniApp(prepared, fields) {
+    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
+      fields,
+      prepared.key.getPublicKey().toDer()
+    );
+    return grant ? this.finish(prepared, grant) : null;
+  }
+  async finish({ key, actor }, grant) {
     const publicKey = key.getPublicKey().toDer();
-    const grant = await actor.completeTelegramSignIn(token, publicKey);
     const signature = await actor.getTelegramSignInSignature().catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1e3));
       return actor.getTelegramSignInSignature();
@@ -55034,8 +55420,10 @@ class TelegramSessionService {
       chain: JSON.stringify(chain2.toJSON()),
       memberId
     };
-    await this.storage.set("session", saved).catch(() => void 0);
-    return session;
+    return {
+      ...session,
+      persist: () => this.storage.set("session", saved).catch(() => void 0)
+    };
   }
   async restore() {
     try {
@@ -55043,7 +55431,6 @@ class TelegramSessionService {
       if (!saved) return null;
       const chain2 = DelegationChain.fromJSON(saved.chain);
       if (!isDelegationValid(chain2)) {
-        await this.clear();
         return null;
       }
       return await this.connect(
@@ -55065,7 +55452,6 @@ class TelegramSessionService {
     });
     const profile = await actor.getCallerProfile();
     if (!profile || profile.id.toText() !== memberId) {
-      await this.clear();
       throw new Error("Invalid Telegram session");
     }
     const expiresAt = Number(
@@ -55078,6 +55464,25 @@ class TelegramSessionService {
   }
 }
 const telegramSessionService = new TelegramSessionService();
+async function prepareTelegram() {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.all([
+        telegramSessionService.prepare(),
+        telegramLoginService.load()
+      ]),
+      new Promise((_2, reject) => {
+        timer = window.setTimeout(
+          () => reject(new Error("Telegram sign-in timed out")),
+          25e3
+        );
+      })
+    ]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 function SignInDialog({
   onClose,
   onSignedIn
@@ -55094,10 +55499,8 @@ function SignInDialog({
   const timeout2 = reactExports.useRef(void 0);
   const challenge = useQuery({
     queryKey: ["telegramSignIn"],
-    queryFn: () => Promise.all([
-      telegramSessionService.prepare(),
-      telegramLoginService.load()
-    ]),
+    queryFn: prepareTelegram,
+    networkMode: "always",
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -55116,9 +55519,11 @@ function SignInDialog({
   const sdk = (_a2 = challenge.data) == null ? void 0 : _a2[1];
   reactExports.useEffect(() => () => sdk == null ? void 0 : sdk.close(), [sdk]);
   function close() {
-    if (phase !== "verifying") onClose();
+    attempt.current++;
+    window.clearTimeout(timeout2.current);
+    onClose();
   }
-  function startTelegram() {
+  async function startTelegram() {
     if (busy || !challenge.data || challenge.isFetching) return;
     setUsedII(false);
     setError("");
@@ -55126,19 +55531,42 @@ function SignInDialog({
     const { request: request2 } = prepared;
     const current = ++attempt.current;
     let submitted = false;
-    function fail() {
+    function fail(message = "Telegram sign-in failed or was cancelled. Please try again.") {
       if (attempt.current !== current) return;
       attempt.current++;
       window.clearTimeout(timeout2.current);
       login.close();
       setPhase("idle");
-      setError("Telegram sign-in failed or was cancelled. Please try again.");
+      setError(message);
       void challenge.refetch();
     }
+    function begin(stage) {
+      setPhase(stage);
+      window.clearTimeout(timeout2.current);
+      timeout2.current = window.setTimeout(
+        () => fail("Telegram sign-in timed out. Please try again."),
+        stage === "waiting" ? 6e4 : 45e3
+      );
+    }
+    function finish(session) {
+      if (attempt.current !== current) return;
+      attempt.current++;
+      window.clearTimeout(timeout2.current);
+      onSignedIn(session);
+    }
     if (Number(request2.expiresAt / 1000000n) <= Date.now()) return fail();
-    setPhase("waiting");
-    timeout2.current = window.setTimeout(fail, 12e4);
     try {
+      const fields = telegramMiniAppService.signInFields();
+      if (fields) {
+        begin("verifying");
+        const session = await telegramSessionService.completeMiniApp(
+          prepared,
+          fields
+        );
+        if (attempt.current !== current) return;
+        if (session) return finish(session);
+      }
+      begin("waiting");
       login.auth(
         {
           client_id: Number(request2.clientId),
@@ -55148,11 +55576,14 @@ function SignInDialog({
         },
         (result) => {
           if (attempt.current !== current || submitted) return;
-          window.clearTimeout(timeout2.current);
+          if (result.error === "oauth_unsupported")
+            return fail(
+              "This version of Telegram cannot approve sign-in here."
+            );
           if (result.error || !result.id_token) return fail();
           submitted = true;
-          setPhase("verifying");
-          void telegramSessionService.complete(prepared, result.id_token).then(onSignedIn, fail);
+          begin("verifying");
+          void telegramSessionService.complete(prepared, result.id_token).then(finish, () => fail());
         }
       );
     } catch {
@@ -55197,7 +55628,6 @@ function SignInDialog({
               type: "button",
               "aria-label": t("Close"),
               className: "btn btn-ghost btn-square self-start",
-              disabled: phase === "verifying",
               onClick: close,
               children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { "aria-hidden": "true" })
             }
@@ -55256,6 +55686,25 @@ function SignInDialog({
             }
           )
         ] }) : error ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(error) }) : null,
+        error && !busy && telegramMiniAppService.isInTelegramMiniApp() && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 text-sm", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t(
+            "Sign in with Telegram on the website once, then reopen the Mini App."
+          ) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "a",
+            {
+              href: "/profile",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              onClick: (event) => {
+                if (telegramMiniAppService.openProfileInBrowser())
+                  event.preventDefault();
+              },
+              className: "btn btn-link px-0",
+              children: t("Open ChillPong in browser")
+            }
+          )
+        ] }),
         usedII && ii.isLoginError && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(
           "Internet Identity sign-in failed or was cancelled. Please try again."
         ) }),
@@ -55306,13 +55755,18 @@ function SignInProvider({ children }) {
     }
     if (!restoring) return;
     let active = true;
-    void telegramSessionService.restore().then((saved) => {
+    const finish = (saved) => {
       if (!active) return;
+      active = false;
+      window.clearTimeout(timer);
       setSession(saved);
       setRestoring(false);
-    });
+    };
+    const timer = window.setTimeout(() => finish(null), 12e3);
+    void telegramSessionService.restore().then(finish, () => finish(null));
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, [ii.isInitializing, ii.isAuthenticated, restoring]);
   reactExports.useEffect(() => {
@@ -55328,6 +55782,8 @@ function SignInProvider({ children }) {
       {
         onClose: () => setOpen(false),
         onSignedIn: (active) => {
+          var _a3;
+          void ((_a3 = active.persist) == null ? void 0 : _a3.call(active));
           setSession(active);
           setOpen(false);
         }
@@ -55335,191 +55791,6 @@ function SignInProvider({ children }) {
     )
   ] }, signer ?? "anonymous") });
 }
-const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
-const CLUB_BACKGROUND = "#101010";
-const LAUNCH_KEY = "chillpong.telegram.layout";
-class TelegramMiniAppService {
-  constructor() {
-    __publicField(this, "initialized", false);
-    // The router can remove launch parameters when opening a shared bracket URL.
-    __publicField(this, "launch", this.initialLaunch());
-  }
-  initialLaunch() {
-    var _a2, _b2;
-    const launch = this.readLaunchParameters();
-    if (typeof window === "undefined" || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function")
-      return launch;
-    try {
-      if (this.hasLaunchContext(launch)) {
-        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
-        return launch;
-      }
-      const navigation = (_b2 = performance.getEntriesByType) == null ? void 0 : _b2.call(performance, "navigation")[0];
-      if ((navigation == null ? void 0 : navigation.type) === "reload") {
-        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
-        if (this.hasLaunchContext(saved)) return saved;
-      }
-      sessionStorage.removeItem(LAUNCH_KEY);
-    } catch {
-    }
-    return launch;
-  }
-  /** UI environment detection only; account authentication still uses verified proofs. */
-  isInTelegramMiniApp() {
-    var _a2, _b2, _c2;
-    if (typeof window === "undefined") return false;
-    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
-    const current = this.readLaunchParameters();
-    if (!this.hasLaunchContext({
-      version: current.version ?? this.launch.version,
-      platform: current.platform ?? this.launch.platform
-    }))
-      return false;
-    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
-  }
-  readLaunchParameters() {
-    if (typeof window === "undefined") return {};
-    const parameters = new URLSearchParams(window.location.hash.slice(1));
-    return {
-      version: parameters.get("tgWebAppVersion") ?? void 0,
-      platform: parameters.get("tgWebAppPlatform") ?? void 0
-    };
-  }
-  hasLaunchContext(context) {
-    var _a2;
-    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
-  }
-  supports(major, minor = 0) {
-    var _a2, _b2;
-    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
-    if (!version) return false;
-    const [currentMajor, currentMinor] = version.split(".").map(Number);
-    return currentMajor > major || currentMajor === major && currentMinor >= minor;
-  }
-  /** Run once per document so navigation never undoes a user's choice to collapse. */
-  initialize() {
-    var _a2, _b2, _c2, _d2, _e2;
-    if (this.initialized || !this.isInTelegramMiniApp()) return;
-    this.initialized = true;
-    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    const fullscreen = this.supports(8);
-    const platform = (app == null ? void 0 : app.platform) ?? this.readLaunchParameters().platform ?? this.launch.platform;
-    const setMobileFullscreen = (active) => {
-      const root2 = document.documentElement;
-      if (active && (platform === "ios" || (platform == null ? void 0 : platform.startsWith("android"))))
-        root2.dataset.telegramFullscreen = platform;
-      else delete root2.dataset.telegramFullscreen;
-    };
-    if (fullscreen) {
-      document.documentElement.dataset.telegramMiniApp = "";
-      setMobileFullscreen(true);
-      if (app) {
-        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
-        (_b2 = app.onEvent) == null ? void 0 : _b2.call(app, "fullscreenChanged", syncFullscreen);
-        (_c2 = app.onEvent) == null ? void 0 : _c2.call(app, "fullscreenFailed", syncFullscreen);
-      } else this.listenForInsets(setMobileFullscreen);
-    }
-    const send = (event, action, data) => {
-      try {
-        if (action) action.call(app);
-        else this.postEvent(event, data);
-      } catch {
-        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
-      }
-    };
-    if (fullscreen) {
-      const color = { color: CLUB_BACKGROUND };
-      send(
-        "web_app_set_header_color",
-        (_d2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _d2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-      send(
-        "web_app_set_background_color",
-        (_e2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _e2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-    }
-    if (this.supports(7, 7) && (app == null ? void 0 : app.isVerticalSwipesEnabled) !== false) {
-      send("web_app_setup_swipe_behavior", app == null ? void 0 : app.disableVerticalSwipes, {
-        allow_vertical_swipe: false
-      });
-    }
-    send("web_app_ready", app == null ? void 0 : app.ready);
-    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
-      send("web_app_expand", app == null ? void 0 : app.expand);
-    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
-      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
-    }
-    if (fullscreen && !app) {
-      send("web_app_request_safe_area");
-      send("web_app_request_content_safe_area");
-    }
-  }
-  listenForInsets(setFullscreen) {
-    const receiveEvent = (type, data) => {
-      if (!data || typeof data !== "object") return;
-      if (type === "fullscreen_changed" && "is_fullscreen" in data && typeof data.is_fullscreen === "boolean") {
-        setFullscreen(data.is_fullscreen);
-        return;
-      }
-      if (type === "fullscreen_failed" && "error" in data) {
-        setFullscreen(data.error === "ALREADY_FULLSCREEN");
-        return;
-      }
-      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
-        return;
-      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
-      for (const edge of ["top", "right", "bottom", "left"]) {
-        const value = data[edge];
-        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
-          document.documentElement.style.setProperty(
-            prefix2 + edge,
-            `${value}px`
-          );
-        }
-      }
-    };
-    if (window.parent !== window) {
-      window.addEventListener("message", (event) => {
-        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
-          return;
-        try {
-          const message = JSON.parse(event.data);
-          receiveEvent(message.eventType, message.eventData);
-        } catch {
-        }
-      });
-      return;
-    }
-    const listen = (bridge) => {
-      const previous = bridge.receiveEvent;
-      bridge.receiveEvent = (type, data) => {
-        receiveEvent(type, data);
-        previous.call(bridge, type, data);
-      };
-    };
-    window.Telegram ?? (window.Telegram = {});
-    const telegram = window.Telegram;
-    if (telegram.WebView) listen(telegram.WebView);
-    else telegram.WebView = { receiveEvent };
-    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
-    else window.TelegramGameProxy = { receiveEvent };
-  }
-  postEvent(eventType, eventData = "") {
-    const proxy = window.TelegramWebviewProxy;
-    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
-      proxy.postEvent(eventType, JSON.stringify(eventData));
-      return;
-    }
-    const payload = JSON.stringify({ eventType, eventData });
-    const external = window.external;
-    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
-    else if (window.parent !== window)
-      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
-  }
-}
-const telegramMiniAppService = new TelegramMiniAppService();
 const themeService = {
   initialize() {
     document.documentElement.setAttribute("data-theme", "black");

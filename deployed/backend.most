@@ -187,6 +187,11 @@ type NewActor__816907118 =
     users : Map__230067015<UserId__102032063, User__719185563>;
     videos : Map__230067015<Nat, Video__229399347>
   };
+type NewActor__885844143 =
+  {
+    telegramLaunches : Map__230067015<Blob, Int>;
+    telegramMiniAppUsers : Map__230067015<Text, Text>
+  };
 type NewActor__93192655 =
   {
     accessControlState : AccessControlState__201339279;
@@ -1106,7 +1111,8 @@ type Video__47199758 =
   "20261004_095123" : (old : OldActor__970163513) -> NewActor__1040413914;
   "20261012_000000" : (old : OldActor__281766694) -> NewActor__756050636;
   "20261016_090000" : (old : OldActor__724703710) -> NewActor__147081743;
-  "20261222_211406" : (_old : OldActor__87411199) -> NewActor__655142335
+  "20261222_211406" : (_old : OldActor__87411199) -> NewActor__655142335;
+  "20261223_142246" : (_old : {}) -> NewActor__885844143
 }
 actor  {
   stable accessControlState :
@@ -1133,11 +1139,15 @@ actor  {
       var size : Nat__227979830
     };
   stable telegramConfig : {var clientId : ?Text};
+  stable telegramLaunches :
+    {var root : Node__204828119<Blob, Int>; var size : Nat__227979830};
   stable telegramLinks :
     {
       var root : Node__204828119<Principal, Link__822551193>;
       var size : Nat__227979830
     };
+  stable telegramMiniAppUsers :
+    {var root : Node__204828119<Text, Text>; var size : Nat__227979830};
   stable telegramOwners :
     {var root : Node__204828119<Text, Principal>; var size : Nat__227979830};
   stable telegramSignInSeeds :
