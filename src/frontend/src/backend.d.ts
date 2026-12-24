@@ -9,6 +9,11 @@ export interface None {
 export type Option<T> = Some<T> | None;
 import type { ExternalBlob } from "@caffeineai/object-storage";
 export type { ExternalBlob } from "@caffeineai/object-storage";
+export interface BrowserSignIn {
+    memberId: Principal;
+    chain: string;
+    telegram: boolean;
+}
 export interface Cell {
     value: Value;
     name: string;
@@ -426,6 +431,7 @@ export enum UserRole {
 }
 export interface backendInterface {
     applyTournamentCommand(id: bigint, command: TournamentCommand): Promise<TournamentState>;
+    approveBrowserSignIn(deviceKey: Uint8Array, code: string, chain: string): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     bootstrapOwner(): Promise<void>;
     completeTelegramLink(idToken: string): Promise<User>;
@@ -455,6 +461,7 @@ export interface backendInterface {
     listPlayers(): Promise<Array<GlobalPlayerView>>;
     listUsers(): Promise<Array<User>>;
     listUsersWithRoles(): Promise<Array<UserRoleView>>;
+    readBrowserSignIn(code: string): Promise<BrowserSignIn | null>;
     revokeAdminRole(target: UserId): Promise<UserRoleView>;
     saveCallerProfile(input: ProfileInput): Promise<User>;
     schema(): Promise<string>;

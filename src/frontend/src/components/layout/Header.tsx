@@ -22,6 +22,7 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     isLoggingIn,
     profile,
     login,
+    prepareSignIn,
     isAdmin,
     principal,
   } = useAuth();
@@ -153,6 +154,8 @@ export function Header({ onOpenSidebar }: { onOpenSidebar: () => void }) {
             type="button"
             className="btn btn-ghost btn-sm gap-2"
             onClick={() => login()}
+            onPointerEnter={prepareSignIn}
+            onFocus={prepareSignIn}
             disabled={isInitializing || isLoggingIn}
             data-ocid="sign_in_button"
           >

@@ -29,13 +29,16 @@ interface SavedSession {
   key: CryptoKeyPair;
   chain: string;
   memberId: string;
+  method?: "telegram" | "internetIdentity";
 }
 
-export interface TelegramSession {
+export interface AppSession {
   persist?: () => Promise<void>;
   identity: DelegationIdentity;
   actor: Backend;
-  profile: User;
+  profile: User | null;
+  memberId?: string;
+  method?: "telegram" | "internetIdentity";
   expiresAt: number;
 }
 
@@ -70,7 +73,7 @@ export class TelegramSessionService {
   private async finish(
     { key, actor }: Challenge,
     grant: SignIn,
-  ): Promise<TelegramSession> {
+  ): Promise<AppSession> {
     const publicKey = key.getPublicKey().toDer();
     // A query can reach a replica that has not yet certified the update.
     // Retry only the read, never the single-use proof.
@@ -92,13 +95,23 @@ export class TelegramSessionService {
       grant.publicKey as DerEncodedPublicKey,
     );
     const memberId = grant.memberId.toText();
-    const session = await this.connect(key, chain, memberId);
+    return this.withPersistence(key, chain, memberId, "telegram");
+  }
+
+  async withPersistence(
+    key: ECDSAKeyIdentity,
+    chain: DelegationChain,
+    memberId: string,
+    method: "telegram" | "internetIdentity",
+  ): Promise<AppSession> {
+    const session = await this.connect(key, chain, memberId, method);
     // Persist the non-exportable browser key and scoped delegation together.
     // The Telegram ID token is single-use and never goes into browser storage.
     const saved: SavedSession = {
       key: key.getKeyPair(),
       chain: JSON.stringify(chain.toJSON()),
       memberId,
+      method,
     };
     // Only an active attempt may commit a session. A suspended IndexedDB
     // transaction in a WebView must not hold the dialog open after approval.
@@ -108,7 +121,7 @@ export class TelegramSessionService {
     };
   }
 
-  async restore(): Promise<TelegramSession | null> {
+  async restore(): Promise<AppSession | null> {
     try {
       const saved = await this.storage.get<SavedSession>("session");
       if (!saved) return null;
@@ -120,6 +133,7 @@ export class TelegramSessionService {
         await ECDSAKeyIdentity.fromKeyPair(saved.key),
         chain,
         saved.memberId,
+        saved.method ?? "telegram",
       );
     } catch {
       // Storage may be blocked or the backend may be temporarily unreachable.
@@ -131,24 +145,41 @@ export class TelegramSessionService {
     key: ECDSAKeyIdentity,
     chain: DelegationChain,
     memberId: string,
-  ): Promise<TelegramSession> {
+    method: "telegram" | "internetIdentity",
+  ): Promise<AppSession> {
     const { backend_canister_id: scope } = await loadConfig();
     if (!isDelegationValid(chain, { scope }))
       throw new Error("Invalid Telegram session");
     const identity = DelegationIdentity.fromDelegation(key, chain);
+    const deviceKey = key.getPublicKey().toDer();
+    const delegatedKey = chain.delegations.at(-1)?.delegation.pubkey;
+    if (
+      delegatedKey?.length !== deviceKey.length ||
+      !delegatedKey.every((value, index) => value === deviceKey[index])
+    ) {
+      throw new Error("The sign-in delegation belongs to another device");
+    }
     const actor = await createActorWithConfig(createActor, {
       agentOptions: { identity },
     });
     // Let the replica validate the signed request and the backend resolve
     // the current link. A revoked alias must never restore a member session.
     const profile = await actor.getCallerProfile();
-    if (!profile || profile.id.toText() !== memberId) {
-      throw new Error("Invalid Telegram session");
+    if (
+      method === "telegram"
+        ? profile?.id.toText() !== memberId
+        : identity.getPrincipal().toText() !== memberId
+    ) {
+      throw new Error("Invalid sign-in session");
     }
     const expiresAt = Number(
-      chain.delegations[0]!.delegation.expiration / 1_000_000n,
+      Math.min(
+        ...chain.delegations.map(({ delegation }) =>
+          Number(delegation.expiration / 1_000_000n),
+        ),
+      ),
     );
-    return { identity, actor, profile, expiresAt };
+    return { identity, actor, profile, expiresAt, memberId, method };
   }
 
   clear() {

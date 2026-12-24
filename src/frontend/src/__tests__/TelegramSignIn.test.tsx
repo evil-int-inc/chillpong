@@ -4,6 +4,7 @@ import { SignInProvider } from "@/components/auth/SignInProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useActor } from "@/hooks/useSession";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { browserSignInService } from "@/services/browser-sign-in.service";
 import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import { Principal } from "@icp-sdk/core/principal";
 import {
@@ -24,7 +25,7 @@ const state = vi.hoisted(() => ({
     login: vi.fn(),
     clear: vi.fn(),
   },
-  sdk: { auth: vi.fn(), close: vi.fn() },
+  sdk: { auth: vi.fn(), close: vi.fn(), reserveBrowserPopup: vi.fn() },
   service: {
     prepare: vi.fn(),
     complete: vi.fn(),
@@ -41,7 +42,10 @@ vi.mock("@/services/telegram-session.service", () => ({
   telegramSessionService: state.service,
 }));
 vi.mock("@/services/telegram-login.service", () => ({
-  telegramLoginService: { load: async () => state.sdk },
+  telegramLoginService: {
+    load: async () => state.sdk,
+    reserveBrowserPopup: state.sdk.reserveBrowserPopup,
+  },
 }));
 
 const memberId = Principal.fromUint8Array(Uint8Array.of(33, 44, 2));
@@ -55,7 +59,7 @@ const profile = {
 const actor = {
   getCallerProfile: vi.fn(async (): Promise<typeof profile | null> => profile),
   getMyRole: vi.fn(async () => "admin"),
-  bootstrapOwner: vi.fn(),
+  bootstrapOwner: vi.fn(async () => undefined),
 };
 function activeSession() {
   return {
@@ -78,7 +82,12 @@ function TestApp() {
       <ProfilePage />
     </>
   ) : (
-    <button type="button" onClick={() => auth.login()}>
+    <button
+      type="button"
+      onClick={() => auth.login()}
+      onFocus={auth.prepareSignIn}
+      onPointerEnter={auth.prepareSignIn}
+    >
       Sign in
     </button>
   );
@@ -101,20 +110,23 @@ async function chooseTelegram() {
   });
   await waitFor(() => expect(telegram).toBeEnabled());
   await user.click(telegram);
-  expect(state.sdk.auth).toHaveBeenCalledWith(
-    {
-      client_id: 8851986381,
-      nonce: "from-backend",
-      scope: ["profile"],
-      lang: "en",
-    },
-    expect.any(Function),
+  await waitFor(() =>
+    expect(state.sdk.auth).toHaveBeenCalledWith(
+      {
+        client_id: 8851986381,
+        nonce: "from-backend",
+        scope: ["profile"],
+        lang: "en",
+      },
+      expect.any(Function),
+    ),
   );
   return { user, result: state.sdk.auth.mock.calls[0]![1] };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  state.sdk.reserveBrowserPopup.mockReset();
   state.service.restore.mockResolvedValue(null);
   state.service.prepare.mockResolvedValue({
     request: {
@@ -131,6 +143,83 @@ afterEach(() => {
 });
 
 describe("sign-in chooser", () => {
+  it("refreshes an old challenge on click without opening Telegram with the expired nonce", async () => {
+    state.service.prepare.mockResolvedValueOnce({
+      request: {
+        nonce: "expired",
+        clientId: "8851986381",
+        expiresAt: BigInt(Date.now() - 1000) * 1000000n,
+      },
+    });
+    const user = await openChooser();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Telegram" }),
+    );
+    await waitFor(() =>
+      expect(state.sdk.auth).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ nonce: "from-backend" }),
+        expect.any(Function),
+      ),
+    );
+    expect(state.service.prepare).toHaveBeenCalledTimes(2);
+  });
+
+  it("preloads sign-in on focus and reuses that challenge when the dialog opens", async () => {
+    render(
+      <SignInProvider>
+        <TestApp />
+      </SignInProvider>,
+    );
+    const signIn = await screen.findByRole("button", { name: "Sign in" });
+    fireEvent.focus(signIn);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(state.service.prepare).toHaveBeenCalledOnce());
+    await act(async () => {
+      await state.service.prepare.mock.results[0]!.value;
+    });
+    fireEvent.click(signIn);
+    const telegram = screen.getByRole("button", {
+      name: "Continue with Telegram",
+    });
+    expect(telegram).toBeEnabled();
+    expect(screen.queryByText("Signing in")).toBeNull();
+    fireEvent.click(telegram);
+    expect(state.sdk.auth).toHaveBeenCalledOnce();
+    expect(state.sdk.reserveBrowserPopup).not.toHaveBeenCalled();
+    expect(state.service.prepare).toHaveBeenCalledOnce();
+  });
+
+  it("keeps Telegram clickable while preloading and reserves a popup on an early click", async () => {
+    const popup = { close: vi.fn() };
+    state.sdk.reserveBrowserPopup.mockReturnValueOnce(popup);
+    let finishPreparation!: () => void;
+    const prepared = await state.service.prepare.getMockImplementation()!();
+    state.service.prepare.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishPreparation = () => resolve(prepared);
+        }),
+    );
+    await openChooser();
+    const telegram = screen.getByRole("button", {
+      name: "Continue with Telegram",
+    });
+    expect(telegram).toBeEnabled();
+    expect(telegram.querySelector(".animate-spin")).toBeNull();
+    fireEvent.click(telegram);
+    expect(state.sdk.reserveBrowserPopup).toHaveBeenCalledOnce();
+    expect(state.sdk.auth).not.toHaveBeenCalled();
+    await act(async () => finishPreparation());
+    expect(state.service.prepare).toHaveBeenCalledOnce();
+    expect(state.sdk.auth).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Function),
+      popup,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(popup.close).toHaveBeenCalledOnce();
+  });
+
   it("uses a verified launch without opening the OAuth flow or waiting for storage", async () => {
     const fields: [string, string][] = [["signature", "signed"]];
     vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue(fields);
@@ -175,12 +264,51 @@ describe("sign-in chooser", () => {
     );
     const { result } = await chooseTelegram();
     act(() => result({ error: "oauth_unsupported" }));
+    const link = (await screen.findByRole("link", {
+      name: "Open ChillPong in browser",
+    })) as HTMLAnchorElement;
+    expect(new URL(link.href).pathname).toBe("/authorize-device");
     expect(
-      await screen.findByRole("link", { name: "Open ChillPong in browser" }),
-    ).toHaveAttribute("href", "/profile");
+      new URLSearchParams(new URL(link.href).hash.slice(1)).get("method"),
+    ).toBe("telegram");
     expect(
       screen.getByRole("button", { name: "Continue with Internet Identity" }),
     ).toBeEnabled();
+  });
+
+  it("finishes Internet Identity browser approval inside the Mini App", async () => {
+    vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
+      true,
+    );
+    const redeem = vi
+      .spyOn(browserSignInService, "redeem")
+      .mockResolvedValueOnce({
+        ...activeSession(),
+        method: "internetIdentity",
+        memberId: memberId.toText(),
+        profile: null,
+      } as never);
+    const user = await openChooser();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Internet Identity" }),
+    );
+    const link = (await screen.findByRole("link", {
+      name: "Open ChillPong in browser",
+    })) as HTMLAnchorElement;
+    expect(
+      new URLSearchParams(new URL(link.href).hash.slice(1)).get("method"),
+    ).toBe("internetIdentity");
+    expect(state.ii.login).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("Sign-in code"), "0123456789ab");
+    await user.click(screen.getByRole("button", { name: "Finish sign-in" }));
+    expect(await screen.findByText("Admin access")).toBeInTheDocument();
+    expect(redeem).toHaveBeenCalledWith(
+      expect.anything(),
+      "0123456789ab",
+      "internetIdentity",
+    );
+    expect(actor.bootstrapOwner).toHaveBeenCalled();
+    expect(screen.queryByText("Signed in with Telegram")).toBeNull();
   });
 
   it.each(["approval", "verification"])(
@@ -201,6 +329,9 @@ describe("sign-in chooser", () => {
       await waitFor(() => expect(button).toBeEnabled());
       vi.useFakeTimers();
       fireEvent.click(button);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
       const result = state.sdk.auth.mock.calls[0]![1];
       if (stage === "verification") act(() => result({ id_token: "approved" }));
       expect(screen.getByRole("button", { name: "Close" })).toBeEnabled();
@@ -234,8 +365,12 @@ describe("sign-in chooser", () => {
   });
 
   it("waits for a method choice and keeps Internet Identity available if Telegram is down", async () => {
-    state.service.prepare.mockRejectedValueOnce(new Error("disabled"));
+    state.service.prepare.mockRejectedValue(new Error("disabled"));
     const user = await openChooser();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Telegram" }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Telegram sign-in is unavailable.",
     );
@@ -299,8 +434,8 @@ describe("sign-in chooser", () => {
     expect(screen.queryByText("Admin access")).toBeNull();
   });
 
-  it("requires a signed token and prepares a fresh challenge on failure", async () => {
-    const { result } = await chooseTelegram();
+  it("requires a signed token and uses a fresh challenge on retry", async () => {
+    const { user, result } = await chooseTelegram();
     act(() => {
       result({ user: { id: 1234 } });
     });
@@ -308,6 +443,11 @@ describe("sign-in chooser", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /Telegram sign-in failed/,
     );
+    expect(state.service.prepare).toHaveBeenCalledOnce();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Telegram" }),
+    );
+    await waitFor(() => expect(state.sdk.auth).toHaveBeenCalledTimes(2));
     expect(state.service.prepare).toHaveBeenCalledTimes(2);
   });
 

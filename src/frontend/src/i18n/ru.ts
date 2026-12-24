@@ -907,6 +907,23 @@ export const ru = {
   "Sign in with Telegram on the website once, then reopen the Mini App.":
     "Войдите через Telegram один раз на сайте, затем заново откройте мини-приложение.",
   "Open ChillPong in browser": "Открыть ChillPong в браузере",
+  "Use Telegram sign-in in browser": "Войти через Telegram в браузере",
+  "Approve sign-in in your browser, then return here and enter the code.":
+    "Подтвердите вход в браузере, затем вернитесь сюда и введите код.",
+  "Sign-in code": "Код входа",
+  "Finish sign-in": "Завершить вход",
+  "Could not use this sign-in code. Check it or request a new one.":
+    "Не удалось использовать код. Проверьте его или получите новый.",
+  "Approve Mini App sign-in": "Подтвердить вход в мини-приложение",
+  "Start sign-in from the ChillPong Mini App in Telegram.":
+    "Начните вход в мини-приложении ChillPong в Telegram.",
+  "Enter this code only in your own ChillPong Mini App. It expires in five minutes.":
+    "Введите код только в своём мини-приложении ChillPong. Он действует пять минут.",
+  "Copy sign-in code": "Скопировать код входа",
+  "Continue only if you started sign-in in your own ChillPong Mini App.":
+    "Продолжайте, только если вы сами начали вход в своём мини-приложении ChillPong.",
+  "Could not approve sign-in. Please try again.":
+    "Не удалось подтвердить вход. Попробуйте ещё раз.",
   "Telegram sign-in failed or was cancelled. Please try again.":
     "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
   "Internet Identity sign-in failed or was cancelled. Please try again.":

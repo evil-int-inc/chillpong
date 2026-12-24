@@ -10,6 +10,11 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
+export interface BrowserSignIn {
+  'memberId' : Principal,
+  'chain' : string,
+  'telegram' : boolean,
+}
 export interface Cell { 'value' : Value, 'name' : string }
 export interface Config { 'clientId' : [] | [string] }
 export type DeletePlayerError = { 'notAuthorized' : null } |
@@ -318,6 +323,7 @@ export interface _SERVICE {
     [bigint, TournamentCommand],
     TournamentState
   >,
+  'approveBrowserSignIn' : ActorMethod<[Uint8Array, string, string], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'bootstrapOwner' : ActorMethod<[], undefined>,
   'completeTelegramLink' : ActorMethod<[string], User>,
@@ -350,6 +356,7 @@ export interface _SERVICE {
   'listPlayers' : ActorMethod<[], Array<GlobalPlayerView>>,
   'listUsers' : ActorMethod<[], Array<User>>,
   'listUsersWithRoles' : ActorMethod<[], Array<UserRoleView>>,
+  'readBrowserSignIn' : ActorMethod<[string], [] | [BrowserSignIn]>,
   'revokeAdminRole' : ActorMethod<[UserId], UserRoleView>,
   'saveCallerProfile' : ActorMethod<[ProfileInput], User>,
   'schema' : ActorMethod<[], string>,

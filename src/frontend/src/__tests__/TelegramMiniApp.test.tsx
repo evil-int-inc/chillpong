@@ -258,7 +258,9 @@ describe("Telegram Mini App launch", () => {
     );
     window.TelegramWebviewProxy = { postEvent: vi.fn() };
     const service = new TelegramMiniAppService();
-    expect(service.openProfileInBrowser()).toBe(true);
+    expect(
+      service.openInBrowser(new URL("/profile", window.location.origin)),
+    ).toBe(true);
     expect(
       window.TelegramWebviewProxy.postEvent,
     ).toHaveBeenCalledExactlyOnceWith(

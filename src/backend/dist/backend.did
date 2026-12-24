@@ -375,6 +375,12 @@ type Cell =
    name: text;
    value: Value;
  };
+type BrowserSignIn =
+ record {
+   chain: text;
+   memberId: principal;
+   telegram: bool;
+ };
 service : {
   _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
   _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
@@ -390,6 +396,7 @@ service : {
   _internet_identity_sign_in_start: () -> (blob);
   applyTournamentCommand: (id: nat, command: TournamentCommand) ->
    (TournamentState);
+  approveBrowserSignIn: (deviceKey: blob, code: text, chain: text) -> ();
   assignCallerUserRole: (user: principal, role: UserRole) -> ();
   bootstrapOwner: () -> ();
   completeTelegramLink: (idToken: text) -> (User);
@@ -423,6 +430,7 @@ service : {
   listPlayers: () -> (vec GlobalPlayerView) query;
   listUsers: () -> (vec User) query;
   listUsersWithRoles: () -> (vec UserRoleView) query;
+  readBrowserSignIn: (code: text) -> (opt BrowserSignIn) query;
   revokeAdminRole: (target: UserId) -> (UserRoleView);
   saveCallerProfile: (input: ProfileInput) -> (User);
   schema: () -> (text) query;

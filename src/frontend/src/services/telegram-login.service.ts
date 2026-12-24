@@ -20,6 +20,7 @@ export interface TelegramLoginSdk {
   auth(
     options: TelegramLoginOptions,
     callback: (result: TelegramLoginResult) => void,
+    popup?: Window,
   ): void;
   close(): void;
 }
@@ -145,9 +146,20 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
     cleanup?.();
   }
 
+  openPopup(url = "about:blank"): Window {
+    const popup = window.open(
+      url,
+      "chillpong_telegram_link",
+      "popup=yes,width=550,height=650",
+    );
+    if (!popup) throw new Error("Telegram popup was blocked");
+    return popup;
+  }
+
   auth(
     options: TelegramLoginOptions,
     callback: (result: TelegramLoginResult) => void,
+    reservedPopup?: Window,
   ): void {
     this.close();
     // Keep the site origin explicit. Bots without the new Login Widget enabled
@@ -163,14 +175,11 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
       nonce: options.nonce,
       lang: options.lang,
     }).toString();
-    // Open inside the click handler, without awaiting a request, so mobile
-    // browsers retain the user activation required to allow the popup.
-    const popup = window.open(
-      url.href,
-      "chillpong_telegram_link",
-      "popup=yes,width=550,height=650",
-    );
-    if (!popup) throw new Error("Telegram popup was blocked");
+    const popup = reservedPopup ?? this.openPopup(url.href);
+    if (popup.closed) {
+      callback({ error: "popup_closed" });
+      return;
+    }
 
     let pending = true;
     let timer: number | undefined;
@@ -221,6 +230,14 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
       }
     };
     window.addEventListener("message", onMessage);
+    if (reservedPopup) {
+      try {
+        popup.location.replace(url.href);
+      } catch {
+        finish({ error: "popup_navigation_failed" });
+        return;
+      }
+    }
     timer = window.setInterval(() => {
       if (popup.closed && closeTimer === undefined) {
         window.clearInterval(timer);
@@ -244,14 +261,28 @@ class BrowserTelegramLogin implements TelegramLoginSdk {
 export class TelegramLoginService {
   private miniAppLogin = new MiniAppTelegramLogin();
   private loading: Promise<TelegramLoginSdk> | undefined;
-  private browserLogin: TelegramLoginSdk | undefined;
+  private browserLogin: BrowserTelegramLogin | undefined;
+
+  forBrowser(): BrowserTelegramLogin {
+    this.browserLogin ??= new BrowserTelegramLogin();
+    return this.browserLogin;
+  }
+
+  reserveBrowserPopup(): Window | undefined {
+    if (
+      telegramMiniAppService.isInTelegramMiniApp() ||
+      typeof window.TelegramWebviewProxy?.postEvent === "function"
+    ) {
+      return undefined;
+    }
+    return this.forBrowser().openPopup();
+  }
 
   load(): Promise<TelegramLoginSdk> {
     if (telegramMiniAppService.isInTelegramMiniApp())
       return Promise.resolve(this.miniAppLogin);
     if (typeof window.TelegramWebviewProxy?.postEvent !== "function") {
-      this.browserLogin ??= new BrowserTelegramLogin();
-      return Promise.resolve(this.browserLogin);
+      return Promise.resolve(this.forBrowser());
     }
     // Preserve Telegram's native in-app handoff. Its SDK already includes origin
     // for that route, and the Telegram client supplies the native event bridge.

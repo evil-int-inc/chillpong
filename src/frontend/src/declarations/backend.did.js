@@ -305,6 +305,11 @@ export const UserRoleView = IDL.Record({
   'role' : IDL.Opt(Role),
   'avatarUrl' : IDL.Opt(IDL.Text),
 });
+export const BrowserSignIn = IDL.Record({
+  'memberId' : IDL.Principal,
+  'chain' : IDL.Text,
+  'telegram' : IDL.Bool,
+});
 export const ProfileInput = IDL.Record({
   'username' : IDL.Text,
   'displayName' : IDL.Text,
@@ -356,6 +361,11 @@ export const idlService = IDL.Service({
       [TournamentState],
       [],
     ),
+  'approveBrowserSignIn' : IDL.Func(
+      [IDL.Vec(IDL.Nat8), IDL.Text, IDL.Text],
+      [],
+      [],
+    ),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'bootstrapOwner' : IDL.Func([], [], []),
   'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
@@ -397,6 +407,11 @@ export const idlService = IDL.Service({
   'listPlayers' : IDL.Func([], [IDL.Vec(GlobalPlayerView)], ['query']),
   'listUsers' : IDL.Func([], [IDL.Vec(User)], ['query']),
   'listUsersWithRoles' : IDL.Func([], [IDL.Vec(UserRoleView)], ['query']),
+  'readBrowserSignIn' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(BrowserSignIn)],
+      ['query'],
+    ),
   'revokeAdminRole' : IDL.Func([UserId], [UserRoleView], []),
   'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
   'schema' : IDL.Func([], [IDL.Text], ['query']),
@@ -720,6 +735,11 @@ export const idlFactory = ({ IDL }) => {
     'role' : IDL.Opt(Role),
     'avatarUrl' : IDL.Opt(IDL.Text),
   });
+  const BrowserSignIn = IDL.Record({
+    'memberId' : IDL.Principal,
+    'chain' : IDL.Text,
+    'telegram' : IDL.Bool,
+  });
   const ProfileInput = IDL.Record({
     'username' : IDL.Text,
     'displayName' : IDL.Text,
@@ -771,6 +791,11 @@ export const idlFactory = ({ IDL }) => {
         [TournamentState],
         [],
       ),
+    'approveBrowserSignIn' : IDL.Func(
+        [IDL.Vec(IDL.Nat8), IDL.Text, IDL.Text],
+        [],
+        [],
+      ),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'bootstrapOwner' : IDL.Func([], [], []),
     'completeTelegramLink' : IDL.Func([IDL.Text], [User], []),
@@ -812,6 +837,11 @@ export const idlFactory = ({ IDL }) => {
     'listPlayers' : IDL.Func([], [IDL.Vec(GlobalPlayerView)], ['query']),
     'listUsers' : IDL.Func([], [IDL.Vec(User)], ['query']),
     'listUsersWithRoles' : IDL.Func([], [IDL.Vec(UserRoleView)], ['query']),
+    'readBrowserSignIn' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(BrowserSignIn)],
+        ['query'],
+      ),
     'revokeAdminRole' : IDL.Func([UserId], [UserRoleView], []),
     'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
     'schema' : IDL.Func([], [IDL.Text], ['query']),

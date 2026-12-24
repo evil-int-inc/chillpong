@@ -285,14 +285,14 @@ export class TelegramMiniAppService {
     this.postEvent("oauth_request", url ? { url } : {});
   }
 
-  openProfileInBrowser(): boolean {
-    if (!this.isInTelegramMiniApp()) return false;
-    const url = new URL("/profile", window.location.origin).href;
+  openInBrowser(url: URL): boolean {
+    if (!this.isInTelegramMiniApp() || url.origin !== window.location.origin)
+      return false;
     const app = window.Telegram?.WebApp;
     try {
-      if (app?.openLink) app.openLink(url);
+      if (app?.openLink) app.openLink(url.href);
       else if (this.supports(6, 1))
-        this.postEvent("web_app_open_link", { url });
+        this.postEvent("web_app_open_link", { url: url.href });
       else return false;
       return true;
     } catch {

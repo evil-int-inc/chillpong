@@ -13,6 +13,7 @@ function popupWindow() {
   let closed = false;
   return {
     focus: vi.fn(),
+    location: { replace: vi.fn() },
     close: vi.fn(() => {
       closed = true;
     }),
@@ -67,6 +68,29 @@ afterEach(() => {
 });
 
 describe("Telegram browser popup", () => {
+  it("navigates a synchronously reserved popup after preparation without opening a second window", async () => {
+    const popup = popupWindow();
+    const open = vi
+      .spyOn(window, "open")
+      .mockReturnValue(popup as unknown as Window);
+    const { telegramLoginService } = await import(
+      "@/services/telegram-login.service"
+    );
+    const reserved = telegramLoginService.reserveBrowserPopup();
+    expect(open.mock.calls[0]![0]).toBe("about:blank");
+    const login = await browserLogin();
+    const callback = vi.fn();
+    login.auth(options, callback, reserved);
+    expect(open).toHaveBeenCalledOnce();
+    const url = new URL(popup.location.replace.mock.calls[0]![0]);
+    expect(url.origin).toBe("https://oauth.telegram.org");
+    expect(url.searchParams.get("nonce")).toBe(options.nonce);
+    message(popup, { event: "auth_result", result: "verified-token" });
+    expect(callback).toHaveBeenCalledExactlyOnceWith({
+      id_token: "verified-token",
+    });
+  });
+
   it("opens synchronously with the actual site origin, profile redirect and original server nonce", async () => {
     window.history.replaceState(null, "", "/tournaments/1?bracket=standard");
     const popup = popupWindow();

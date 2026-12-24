@@ -19,6 +19,8 @@ import UsersApi "mixins/users-api";
 import TournamentsApi "mixins/tournaments-api";
 import PlayersApi "mixins/players-api";
 import TelegramApi "mixins/telegram-api";
+import BrowserSignIn "mixins/browser-sign-in";
+import Sessions "lib/telegram-sessions";
 import RolesApi "mixins/roles-api";
 import TournamentsLib "lib/tournaments";
 import RolesLib "lib/roles";
@@ -54,12 +56,19 @@ actor ChillPong {
     telegramAliases.get(signer) ?? signer;
   };
 
+  func usesTelegram(signer : Principal) : Bool {
+    if (telegramAliases.containsKey(signer)) { return true };
+    let ?seed = telegramSignInSeeds.get(signer) else return false;
+    Sessions.memberId(Principal.fromActor(ChillPong), seed) == signer;
+  };
+
   include MixinAuthorization(accessControlState, null);
   include MixinObjectStorage();
   include UsersApi(memberIdFor, accessControlState, users, usernames, owner);
   include TournamentsApi(memberIdFor, accessControlState, tournaments, tournamentStates, counters, players, users);
   include PlayersApi(memberIdFor, accessControlState, users, usernames, owner, players, counters);
   include TelegramApi(accessControlState, users, usernames, owner, telegramConfig, telegramLinks, telegramOwners, telegramChallenges, telegramCache, telegramSignInSeeds, telegramAliases, telegramMiniAppUsers, telegramLaunches, memberIdFor, Principal.fromActor(ChillPong));
+  include BrowserSignIn(accessControlState, memberIdFor, usesTelegram);
   include RolesApi(memberIdFor, accessControlState, users, owner);
   include ApiDocMixin();
 

@@ -1,4 +1,5 @@
 import { createActor } from "@/backend";
+import { telegramSignInQuery } from "@/components/auth/telegram-sign-in-query";
 import { SessionContext, useActor } from "@/hooks/useSession";
 import { authService } from "@/services/auth";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
@@ -15,6 +16,7 @@ export function useAuth() {
   const ii = useInternetIdentity();
   const state = useContext(SessionContext);
   const session = state?.session;
+  const isTelegram = !!session && session.method !== "internetIdentity";
   const identity = session?.identity ?? ii.identity;
   const isAuthenticated = !!session || ii.isAuthenticated;
 
@@ -22,7 +24,8 @@ export function useAuth() {
   const queryClient = useQueryClient();
 
   const principal =
-    session?.profile.id.toString() ??
+    session?.memberId ??
+    session?.profile?.id.toString() ??
     identity?.getPrincipal().toString() ??
     null;
 
@@ -50,11 +53,11 @@ export function useAuth() {
   // read loses that profile, the link was revoked on another device.
   const logout = state?.logout ?? ii.clear;
   useEffect(() => {
-    if (session && profileQuery.data === null) logout();
-  }, [session, profileQuery.data, logout]);
+    if (isTelegram && profileQuery.data === null) logout();
+  }, [isTelegram, profileQuery.data, logout]);
 
   useEffect(() => {
-    if (session || !actor || isFetching || !isAuthenticated) {
+    if (isTelegram || !actor || isFetching || !isAuthenticated) {
       bootstrappedRef.current = false;
       return;
     }
@@ -75,14 +78,20 @@ export function useAuth() {
     return () => {
       cancelled = true;
     };
-  }, [actor, isFetching, isAuthenticated, queryClient, session]);
+  }, [actor, isFetching, isAuthenticated, queryClient, isTelegram]);
 
   return {
     identity,
     principal,
     login: state?.login ?? ii.login,
+    prepareSignIn:
+      !isAuthenticated && !ii.isInitializing && !state?.restoring
+        ? () => {
+            void queryClient.prefetchQuery(telegramSignInQuery);
+          }
+        : undefined,
     logout,
-    isTelegram: !!session,
+    isTelegram,
     isAuthenticated,
     isInitializing: ii.isInitializing || !!state?.restoring,
     isLoggingIn: ii.isLoggingIn,

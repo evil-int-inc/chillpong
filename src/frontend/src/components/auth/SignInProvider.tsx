@@ -1,6 +1,6 @@
 import { SessionContext } from "@/hooks/useSession";
 import {
-  type TelegramSession,
+  type AppSession,
   telegramSessionService,
 } from "@/services/telegram-session.service";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
@@ -12,12 +12,12 @@ function SessionQueries({
   session,
   children,
 }: {
-  session: TelegramSession | null;
+  session: AppSession | null;
   children: ReactNode;
 }) {
   const [client] = useState(() => {
     const cache = new QueryClient();
-    if (session) {
+    if (session?.profile) {
       cache.setQueryData(
         ["profile", session.profile.id.toText()],
         session.profile,
@@ -31,7 +31,7 @@ function SessionQueries({
 export function SignInProvider({ children }: { children: ReactNode }) {
   const ii = useInternetIdentity();
   const [open, setOpen] = useState(false);
-  const [session, setSession] = useState<TelegramSession | null>(null);
+  const [session, setSession] = useState<AppSession | null>(null);
   const [restoring, setRestoring] = useState(true);
   const login = useCallback(() => setOpen(true), []);
   const logout = useCallback(() => {
@@ -54,7 +54,7 @@ export function SignInProvider({ children }: { children: ReactNode }) {
     }
     if (!restoring) return;
     let active = true;
-    const finish = (saved: TelegramSession | null) => {
+    const finish = (saved: AppSession | null) => {
       if (!active) return;
       active = false;
       window.clearTimeout(timer);

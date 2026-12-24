@@ -1,10 +1,10 @@
 import type { createActor } from "@/backend";
-import type { TelegramSession } from "@/services/telegram-session.service";
+import type { AppSession } from "@/services/telegram-session.service";
 import { useActor as useInternetIdentityActor } from "@caffeineai/core-infrastructure";
 import { createContext, useContext } from "react";
 
 export const SessionContext = createContext<{
-  session: TelegramSession | null;
+  session: AppSession | null;
   restoring: boolean;
   login: () => void;
   logout: () => void;

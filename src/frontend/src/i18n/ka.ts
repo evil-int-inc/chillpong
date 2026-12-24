@@ -909,6 +909,23 @@ export const ka = {
   "Sign in with Telegram on the website once, then reopen the Mini App.":
     "ერთხელ შედით ვებსაიტზე Telegram-ით და შემდეგ ხელახლა გახსენით მინიაპი.",
   "Open ChillPong in browser": "გახსენით ChillPong ბრაუზერში",
+  "Use Telegram sign-in in browser": "Telegram-ით ბრაუზერში შესვლა",
+  "Approve sign-in in your browser, then return here and enter the code.":
+    "დაადასტურეთ შესვლა ბრაუზერში, შემდეგ დაბრუნდით აქ და შეიყვანეთ კოდი.",
+  "Sign-in code": "შესვლის კოდი",
+  "Finish sign-in": "შესვლის დასრულება",
+  "Could not use this sign-in code. Check it or request a new one.":
+    "კოდის გამოყენება ვერ მოხერხდა. შეამოწმეთ კოდი ან მოითხოვეთ ახალი.",
+  "Approve Mini App sign-in": "მინიაპში შესვლის დადასტურება",
+  "Start sign-in from the ChillPong Mini App in Telegram.":
+    "დაიწყეთ შესვლა ChillPong-ის მინიაპიდან Telegram-ში.",
+  "Enter this code only in your own ChillPong Mini App. It expires in five minutes.":
+    "შეიყვანეთ კოდი მხოლოდ თქვენს ChillPong მინიაპში. კოდი ხუთ წუთში გაუქმდება.",
+  "Copy sign-in code": "შესვლის კოდის კოპირება",
+  "Continue only if you started sign-in in your own ChillPong Mini App.":
+    "გააგრძელეთ მხოლოდ იმ შემთხვევაში, თუ შესვლა თქვენივე ChillPong მინიაპში დაიწყეთ.",
+  "Could not approve sign-in. Please try again.":
+    "შესვლის დადასტურება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "Telegram sign-in failed or was cancelled. Please try again.":
     "Telegram-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
   "Internet Identity sign-in failed or was cancelled. Please try again.":

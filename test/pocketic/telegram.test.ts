@@ -705,6 +705,34 @@ async function signIn(overrides: Record<string, unknown> = {}) {
 }
 
 describe("Telegram sign-in", () => {
+	it("relays both browser approval methods only to the device that started sign-in", async () => {
+		const device = await ECDSAKeyIdentity.generate();
+		const deviceKey = device.getPublicKey().toDer();
+		const iiCode = "0123456789ab";
+		const telegramCode = "fedcba987654";
+		await expect(actor.approveBrowserSignIn(deviceKey, "invalid", "test chain")).rejects.toThrow(/Invalid sign-in approval/);
+		await completeWithKeys(token(await actor.startTelegramLink()));
+		const { identity } = await signIn();
+		actor.setPrincipal(owner);
+		await actor.approveBrowserSignIn(deviceKey, iiCode, "Internet Identity delegation");
+		actor.setPrincipal(identity.getPrincipal());
+		await actor.approveBrowserSignIn(deviceKey, telegramCode, "Telegram delegation");
+		await expect(actor.readBrowserSignIn(telegramCode)).resolves.toEqual([]);
+		actor.setPrincipal(anonymous);
+		await expect(actor.readBrowserSignIn(iiCode)).resolves.toEqual([]);
+		await expect(actor.approveBrowserSignIn(deviceKey, iiCode, "anonymous")).rejects.toThrow(/Sign in before approving/);
+		actor.setPrincipal(device.getPrincipal());
+		const [ii] = await actor.readBrowserSignIn(iiCode);
+		const [telegram] = await actor.readBrowserSignIn(telegramCode);
+		expect(ii?.memberId.toText()).toBe(owner.toText());
+		expect(ii?.telegram).toBe(false);
+		expect(telegram?.memberId.toText()).toBe(owner.toText());
+		expect(telegram?.telegram).toBe(true);
+		await pic.advanceTime(301_000);
+		await pic.tick();
+		await expect(actor.readBrowserSignIn(telegramCode)).resolves.toEqual([]);
+	});
+
 	// Public Telegram-signed test vector from https://docs.telegram-mini-apps.com/platform/init-data
 	const launch = new URLSearchParams("user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22Vladislav%20%2B%20-%20%3F%20%5C%2F%22%2C%22last_name%22%3A%22Kibenko%22%2C%22username%22%3A%22vdkfrost%22%2C%22language_code%22%3A%22ru%22%2C%22is_premium%22%3Atrue%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2F4FPEE4tmP3ATHa57u6MqTDih13LTOiMoKoLDRG4PnSA.svg%22%7D&chat_instance=8134722200314281151&chat_type=private&auth_date=1733584787&signature=zL-ucjNyREiHDE8aihFwpfR9aggP2xiAo3NSpfe-p7IbCisNlDKlo7Kb6G4D0Ao2mBrSgEk4maLSdv6MLIlADQ");
 	const fields = Array.from(launch.entries());
