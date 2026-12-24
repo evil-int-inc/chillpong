@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useActor } from "@/hooks/useSession";
 import { translateError, useI18n } from "@/i18n";
 import { authService } from "@/services/auth";
+import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -241,9 +242,30 @@ export function ProfilePage() {
               profile={profileQuery.data ?? null}
             />
             {isTelegram ? (
-              <p className="technical-label border-l-2 border-primary pl-4">
-                {t("Signed in with Telegram")}
-              </p>
+              <div className="border-l-2 border-primary pl-4">
+                <p className="technical-label">
+                  {t("Signed in with Telegram")}
+                </p>
+                {telegramMiniAppService.isInTelegramMiniApp() && (
+                  <a
+                    className="btn btn-link px-0"
+                    href="/recover-telegram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      if (
+                        telegramMiniAppService.openInBrowser(
+                          new URL("/recover-telegram", window.location.origin),
+                        )
+                      ) {
+                        event.preventDefault();
+                      }
+                    }}
+                  >
+                    {t("Recover an older Telegram account")}
+                  </a>
+                )}
+              </div>
             ) : (
               <TelegramLink
                 key={`telegram-${principal}`}

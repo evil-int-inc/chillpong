@@ -900,6 +900,34 @@ export const ru = {
     "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
   "Signed in with Telegram": "Вход через Telegram",
   "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Recover an older Telegram account": "Восстановить старый аккаунт Telegram",
+  "Reopen ChillPong in Telegram and sign in to use your recovered account.":
+    "Снова откройте ChillPong в Telegram и войдите в восстановленный аккаунт.",
+  "Verify with the same Telegram account you used for your older ChillPong profile.":
+    "Подтвердите тот же аккаунт Telegram, который использовали для старого профиля ChillPong.",
+  "Verify Telegram account": "Подтвердить аккаунт Telegram",
+  "Verifying Telegram account": "Проверка аккаунта Telegram",
+  "Could not recover your Telegram account. Try again.":
+    "Не удалось восстановить аккаунт Telegram. Попробуйте снова.",
+  "Link Telegram to ChillPong": "Связать Telegram с ChillPong",
+  "Return to your ChillPong profile in the browser and confirm the link.":
+    "Вернитесь в свой профиль ChillPong в браузере и подтвердите связь.",
+  "Share this Telegram account with the ChillPong profile that opened this link.":
+    "Поделитесь этим аккаунтом Telegram с профилем ChillPong, из которого открыли ссылку.",
+  "Share Telegram account": "Поделиться аккаунтом Telegram",
+  "This Telegram link expired or could not be verified. Open Telegram again from your profile.":
+    "Ссылка истекла или не прошла проверку. Снова откройте Telegram из профиля.",
+  "Telegram linked. You can now sign in from the Mini App.":
+    "Telegram привязан. Теперь можно войти через мини-приложение.",
+  "Start a new Telegram link": "Создать новую ссылку Telegram",
+  "Connect in Telegram": "Связать через Telegram",
+  "Confirm this Telegram account for your ChillPong profile.":
+    "Подтвердите этот аккаунт Telegram для своего профиля ChillPong.",
+  "Confirm Telegram link": "Подтвердить связь с Telegram",
+  "Open Telegram, share your account, then return here. The link lasts five minutes.":
+    "Откройте Telegram, поделитесь аккаунтом и вернитесь сюда. Ссылка действует пять минут.",
+  "Open in Telegram": "Открыть в Telegram",
+  Linking: "Привязка",
   "Close and reopen ChillPong from the Telegram bot, then try signing in.":
     "Закройте ChillPong, снова откройте его из бота в Telegram и попробуйте войти.",
   "Confirm Telegram once to continue without a browser next time.":

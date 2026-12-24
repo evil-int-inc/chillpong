@@ -902,6 +902,34 @@ export const ka = {
     "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
   "Signed in with Telegram": "შესული ხართ Telegram-ით",
   "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Recover an older Telegram account": "ძველი Telegram ანგარიშის აღდგენა",
+  "Reopen ChillPong in Telegram and sign in to use your recovered account.":
+    "ხელახლა გახსენით ChillPong Telegram-ში და შედით აღდგენილ ანგარიშში.",
+  "Verify with the same Telegram account you used for your older ChillPong profile.":
+    "დაადასტურეთ ის Telegram ანგარიში, რომლითაც ადრე ChillPong-ის პროფილს იყენებდით.",
+  "Verify Telegram account": "Telegram ანგარიშის დადასტურება",
+  "Verifying Telegram account": "Telegram ანგარიშის შემოწმება",
+  "Could not recover your Telegram account. Try again.":
+    "Telegram ანგარიშის აღდგენა ვერ მოხერხდა. სცადეთ ხელახლა.",
+  "Link Telegram to ChillPong": "Telegram-ის დაკავშირება ChillPong-თან",
+  "Return to your ChillPong profile in the browser and confirm the link.":
+    "დაბრუნდით ChillPong-ის პროფილში ბრაუზერიდან და დაადასტურეთ კავშირი.",
+  "Share this Telegram account with the ChillPong profile that opened this link.":
+    "გაუზიარეთ ეს Telegram ანგარიში ChillPong-ის პროფილს, საიდანაც გახსენით ბმული.",
+  "Share Telegram account": "Telegram ანგარიშის გაზიარება",
+  "This Telegram link expired or could not be verified. Open Telegram again from your profile.":
+    "ბმულს ვადა გაუვიდა ან ვერ დადასტურდა. ხელახლა გახსენით Telegram თქვენი პროფილიდან.",
+  "Telegram linked. You can now sign in from the Mini App.":
+    "Telegram დაკავშირებულია. ახლა შეგიძლიათ მინიაპიდან შესვლა.",
+  "Start a new Telegram link": "Telegram-ის ახალი ბმულის შექმნა",
+  "Connect in Telegram": "დაკავშირება Telegram-ში",
+  "Confirm this Telegram account for your ChillPong profile.":
+    "დაადასტურეთ ეს Telegram ანგარიში თქვენი ChillPong პროფილისთვის.",
+  "Confirm Telegram link": "Telegram-ის კავშირის დადასტურება",
+  "Open Telegram, share your account, then return here. The link lasts five minutes.":
+    "გახსენით Telegram, გააზიარეთ ანგარიში და დაბრუნდით აქ. ბმული ხუთი წუთით მოქმედებს.",
+  "Open in Telegram": "Telegram-ში გახსნა",
+  Linking: "დაკავშირება",
   "Close and reopen ChillPong from the Telegram bot, then try signing in.":
     "დახურეთ ChillPong, ხელახლა გახსენით Telegram-ის ბოტიდან და სცადეთ შესვლა.",
   "Confirm Telegram once to continue without a browser next time.":

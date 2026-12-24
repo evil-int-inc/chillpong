@@ -2,6 +2,7 @@ import type { Backend, User } from "@/backend";
 import { Button } from "@/components/ui/Button";
 import { translateError, useI18n } from "@/i18n";
 import { telegramLoginService } from "@/services/telegram-login.service";
+import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Link2, RefreshCw, Send, Unlink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +17,10 @@ export function TelegramLink({
   const [waiting, setWaiting] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [pairing, setPairing] = useState<{
+    key: string;
+    expiresAt: number;
+  } | null>(null);
   const waitingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -82,6 +87,33 @@ export function TelegramLink({
       void challenge.refetch();
     },
   });
+  const startPairing = useMutation({
+    mutationFn: () => actor.startTelegramMiniAppLink(),
+    onSuccess: (key) => setPairing({ key, expiresAt: Date.now() + 300_000 }),
+  });
+  const candidate = useQuery({
+    queryKey: ["telegramPairing", principal, pairing?.key],
+    queryFn: () => (pairing ? actor.getTelegramMiniAppLink(pairing.key) : null),
+    enabled: !!pairing && !startPairing.isPending,
+    refetchInterval: (query) =>
+      pairing && Date.now() < pairing.expiresAt && !query.state.data
+        ? 2000
+        : false,
+    retry: false,
+    gcTime: 0,
+  });
+  const confirmPairing = useMutation({
+    mutationFn: (key: string) => actor.confirmTelegramMiniAppLink(key),
+    onSuccess: async (profile) => {
+      setPairing(null);
+      await saved(
+        profile,
+        "Telegram linked. You can now sign in from the Mini App.",
+      );
+    },
+  });
+  const pairingError =
+    startPairing.error ?? confirmPairing.error ?? candidate.error;
   const pending = waiting || verify.isPending || unlink.isPending;
   // Prepare the server challenge before the click so the SDK can open its popup
   // synchronously inside the browser's user activation (including mobile Safari).
@@ -228,6 +260,70 @@ export function TelegramLink({
           {t(success)}
         </output>
       ) : null}
+      {!telegramMiniAppService.isInTelegramMiniApp() &&
+        config.data?.clientId && (
+          <div className="space-y-3 border-t border-base-300 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              loading={startPairing.isPending}
+              disabled={pending || confirmPairing.isPending}
+              onClick={() => {
+                setSuccess(null);
+                confirmPairing.reset();
+                setPairing(null);
+                startPairing.mutate();
+              }}
+            >
+              {t(pairing ? "Start a new Telegram link" : "Connect in Telegram")}
+            </Button>
+            {pairing &&
+              (candidate.data ? (
+                <>
+                  <p className="text-sm">
+                    {t(
+                      "Confirm this Telegram account for your ChillPong profile.",
+                    )}
+                  </p>
+                  <p className="font-mono text-sm">
+                    {candidate.data.username
+                      ? `@${candidate.data.username} · `
+                      : ""}
+                    {candidate.data.userId}
+                  </p>
+                  <Button
+                    type="button"
+                    loading={confirmPairing.isPending}
+                    disabled={pending}
+                    onClick={() => confirmPairing.mutate(pairing.key)}
+                  >
+                    {t("Confirm Telegram link")}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm">
+                    {t(
+                      "Open Telegram, share your account, then return here. The link lasts five minutes.",
+                    )}
+                  </p>
+                  <a
+                    className="btn btn-primary"
+                    href={telegramMiniAppService.pairingUrl(pairing.key)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("Open in Telegram")}
+                  </a>
+                </>
+              ))}
+            {pairingError && (
+              <p role="alert" className="text-sm text-error">
+                {translateError(pairingError.message)}
+              </p>
+            )}
+          </div>
+        )}
       <div className="flex flex-wrap gap-3">
         <Button
           type="button"

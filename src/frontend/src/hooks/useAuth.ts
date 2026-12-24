@@ -1,8 +1,6 @@
 import { createActor } from "@/backend";
-import { telegramSignInQuery } from "@/components/auth/telegram-sign-in-query";
 import { SessionContext, useActor } from "@/hooks/useSession";
 import { authService } from "@/services/auth";
-import { telegramMiniAppService } from "@/services/telegram-mini-app.service";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext, useEffect, useRef } from "react";
@@ -85,14 +83,6 @@ export function useAuth() {
     identity,
     principal,
     login: state?.login ?? ii.login,
-    prepareSignIn:
-      !isAuthenticated && !ii.isInitializing && !state?.restoring
-        ? () => {
-            if (!telegramMiniAppService.isInTelegramMiniApp()) {
-              void queryClient.prefetchQuery(telegramSignInQuery);
-            }
-          }
-        : undefined,
     logout,
     isTelegram,
     isAuthenticated,

@@ -120,6 +120,10 @@ export type MatchSource = {
     __kind__: "loser";
     loser: bigint;
 };
+export interface MiniAppLink {
+    username: string;
+    userId: string;
+}
 export type MiniAppSignIn = {
     __kind__: "reopen";
     reopen: null;
@@ -450,6 +454,7 @@ export interface backendInterface {
     completeTelegramLink(idToken: string): Promise<User>;
     completeTelegramMiniAppSignIn(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<SignIn | null>;
     completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
+    confirmTelegramMiniAppLink(key: string): Promise<User>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
     createUser(userId: UserId, input: UserInput): Promise<User>;
@@ -462,6 +467,7 @@ export interface backendInterface {
     getCallerUserRole(): Promise<UserRole>;
     getMyRole(): Promise<Role | null>;
     getTelegramLinkConfig(): Promise<Config>;
+    getTelegramMiniAppLink(key: string): Promise<MiniAppLink | null>;
     getTelegramSignInSignature(): Promise<Uint8Array>;
     getTournament(id: bigint): Promise<Tournament | null>;
     getTournamentState(id: bigint): Promise<TournamentState | null>;
@@ -475,13 +481,16 @@ export interface backendInterface {
     listUsers(): Promise<Array<User>>;
     listUsersWithRoles(): Promise<Array<UserRoleView>>;
     readBrowserSignIn(code: string): Promise<BrowserSignIn | null>;
+    recoverLegacyTelegramAccount(idToken: string): Promise<void>;
     revokeAdminRole(target: UserId): Promise<UserRoleView>;
     saveCallerProfile(input: ProfileInput): Promise<User>;
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
     signInWithTelegramMiniApp(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<MiniAppSignIn>;
     startTelegramLink(): Promise<LinkRequest>;
+    startTelegramMiniAppLink(): Promise<string>;
     startTelegramSignIn(): Promise<LinkRequest>;
+    submitTelegramMiniAppLink(fields: Array<[string, string]>): Promise<boolean>;
     telegramKeysTransform(args: {
         context: Uint8Array;
         response: HttpRequestResult;

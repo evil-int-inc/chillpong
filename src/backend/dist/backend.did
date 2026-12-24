@@ -293,6 +293,11 @@ type MiniAppSignIn =
    signedIn: SignIn;
    unavailable;
  };
+type MiniAppLink =
+ record {
+   userId: text;
+   username: text;
+ };
 type MatchSource = 
  variant {
    bye;
@@ -413,6 +418,7 @@ service : {
                                               }, sessionKey: blob) ->
    (opt SignIn);
   completeTelegramSignIn: (idToken: text, sessionKey: blob) -> (SignIn);
+  confirmTelegramMiniAppLink: (key: text) -> (User);
   createPlayer: (input: PlayerInput) -> (GlobalPlayerView);
   createTournament: (input: TournamentInput) -> (Tournament);
   createUser: (userId: UserId, input: UserInput) -> (User);
@@ -425,6 +431,7 @@ service : {
   getCallerUserRole: () -> (UserRole) query;
   getMyRole: () -> (opt Role) query;
   getTelegramLinkConfig: () -> (Config) query;
+  getTelegramMiniAppLink: (key: text) -> (opt MiniAppLink) query;
   getTelegramSignInSignature: () -> (blob) query;
   getTournament: (id: nat) -> (opt Tournament) query;
   getTournamentState: (id: nat) -> (opt TournamentState) query;
@@ -438,6 +445,7 @@ service : {
   listUsers: () -> (vec User) query;
   listUsersWithRoles: () -> (vec UserRoleView) query;
   readBrowserSignIn: (code: text) -> (opt BrowserSignIn) query;
+  recoverLegacyTelegramAccount: (idToken: text) -> ();
   revokeAdminRole: (target: UserId) -> (UserRoleView);
   saveCallerProfile: (input: ProfileInput) -> (User);
   schema: () -> (text) query;
@@ -448,7 +456,12 @@ service : {
                                           }, sessionKey: blob) ->
    (MiniAppSignIn);
   startTelegramLink: () -> (LinkRequest);
+  startTelegramMiniAppLink: () -> (text);
   startTelegramSignIn: () -> (LinkRequest);
+  submitTelegramMiniAppLink: (fields: vec record {
+                                            text;
+                                            text;
+                                          }) -> (bool);
   telegramKeysTransform: (args:
    record {
      context: blob;

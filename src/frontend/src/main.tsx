@@ -2,8 +2,9 @@ import { InternetIdentityProvider } from "@caffeineai/core-infrastructure";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { BrowserSignInPage } from "./components/auth/BrowserSignInPage";
+import { LegacyTelegramRecoveryPage } from "./components/auth/LegacyTelegramRecoveryPage";
 import { SignInProvider } from "./components/auth/SignInProvider";
+import { TelegramPairingPage } from "./components/auth/TelegramPairingPage";
 import { telegramMiniAppService } from "./services/telegram-mini-app.service";
 import { themeService } from "./services/themeService";
 import "./index.css";
@@ -22,11 +23,14 @@ declare global {
 themeService.initialize();
 telegramMiniAppService.initialize();
 
-const isDeviceApproval = window.location.pathname === "/authorize-device";
+const telegramPairing = telegramMiniAppService.pairingLaunch();
+const telegramRecovery = window.location.pathname === "/recover-telegram";
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  isDeviceApproval ? (
+  telegramPairing ? (
+    <TelegramPairingPage fields={telegramPairing} />
+  ) : telegramRecovery ? (
     <QueryClientProvider client={new QueryClient()}>
-      <BrowserSignInPage />
+      <LegacyTelegramRecoveryPage />
     </QueryClientProvider>
   ) : (
     <InternetIdentityProvider>

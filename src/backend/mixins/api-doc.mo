@@ -66,7 +66,11 @@ selects the exact record; principal reads always identify accounts unambiguously
 - startTelegramSignIn() : { clientId, nonce, expiresAt } — signed by a fresh device key.
 - completeTelegramSignIn(idToken : Text, sessionKey : Blob) : SignIn — identifies the canonical member and the delegated key.
 - completeTelegramMiniAppSignIn(fields, sessionKey) — accepts the decoded launch parameter pairs and the same device key. Returns an optional SignIn.
-- signInWithTelegramMiniApp(fields, sessionKey) — verifies the signed launch and signs in using the numeric Telegram user ID. Registers a new regular member when all older Telegram accounts have a verified ID. Returns signedIn, reopen, needsConfirmation or unavailable.
+- signInWithTelegramMiniApp(fields, sessionKey) — verifies the signed launch and signs in using the numeric Telegram user ID. Registers an unfamiliar ID as a regular member. Returns signedIn, reopen or unavailable.
+- startTelegramMiniAppLink() — starts a five-minute request from an Internet Identity profile. Open the bot Mini App with this value as the startapp parameter.
+- submitTelegramMiniAppLink(fields) — accepts the verified Telegram launch with the signed start parameter.
+- getTelegramMiniAppLink(key) and confirmTelegramMiniAppLink(key) — the requesting member reviews the Telegram account and confirms the connection.
+- recoverLegacyTelegramAccount(idToken) — associates a verified numeric Telegram ID with an existing OpenID account. Does not create an account or grant a session.
 - approveBrowserSignIn(deviceKey, code, chain) — authenticated browser submits a delegation scoped to this backend and the initiating device's key.
 - readBrowserSignIn(code) — the initiating device may read the browser approval for up to five minutes, using its own signer.
 - getTelegramSignInSignature() : Blob — collect the signature with the same device key within two minutes.
@@ -75,12 +79,12 @@ selects the exact record; principal reads always identify accounts unambiguously
 - completeTelegramLink(idToken : Text) : User — authenticated caller.
 - unlinkTelegram() : User — authenticated caller.
 
-Telegram sign-in creates or reuses a member by verified Telegram subject.
-On login or linking, the signed OpenID profile can associate the Telegram user
-ID with that subject. Subsequent Mini App launches can sign in directly using
-Telegram's production Ed25519 signature for the configured bot. Launch data
-expires after five minutes and is single-use. A missing mapping or unusable
-launch returns null and leaves the challenge available for OpenID approval.
+Mini App sign-in uses the numeric Telegram user ID and the production Ed25519
+signature for the configured bot. Launch data expires after five minutes and
+is single-use for sign-in. Unfamiliar IDs create regular members immediately.
+A member with a legacy link can connect the Telegram account from their
+Internet Identity profile. Older OpenID clients can still use their existing
+endpoints and a signed OpenID profile can associate the two identifiers.
 The delegation lasts 24 hours and is scoped to this backend. A missing or
 reserved username leaves a new profile's handle blank. Telegram-only members
 cannot unlink or replace their sign-in method. Existing links open the same Internet Identity

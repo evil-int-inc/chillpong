@@ -22,6 +22,9 @@ const state = vi.hoisted(() => ({
     getCallerTelegramLink: vi.fn(),
     startTelegramLink: vi.fn(),
     completeTelegramLink: vi.fn(),
+    startTelegramMiniAppLink: vi.fn(),
+    getTelegramMiniAppLink: vi.fn(),
+    confirmTelegramMiniAppLink: vi.fn(),
     unlinkTelegram: vi.fn(),
   },
   sdk: { auth: vi.fn(), close: vi.fn(), load: vi.fn() },
@@ -65,6 +68,9 @@ beforeEach(() => {
     expiresAt: BigInt(Date.now() + 600_000) * 1_000_000n,
   });
   state.actor.completeTelegramLink.mockReset();
+  state.actor.startTelegramMiniAppLink.mockReset();
+  state.actor.getTelegramMiniAppLink.mockReset();
+  state.actor.confirmTelegramMiniAppLink.mockReset();
   state.actor.unlinkTelegram.mockReset();
   state.sdk.auth.mockReset();
   state.sdk.close.mockReset();
@@ -253,6 +259,45 @@ function telegramCallback() {
 }
 
 describe("verified Telegram profile linking", () => {
+  it("opens Telegram and confirms the verified account back on the original profile", async () => {
+    enableTelegram();
+    const key = `cp_link_${"a".repeat(43)}`;
+    let shared = false;
+    state.actor.startTelegramMiniAppLink.mockResolvedValue(key);
+    state.actor.getTelegramMiniAppLink.mockImplementation(async () =>
+      shared ? { userId: "123456", username: "telegram_member" } : null,
+    );
+    state.actor.confirmTelegramMiniAppLink.mockImplementation(async () => {
+      profile = { ...profile!, username: "telegram_member" };
+      return profile;
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(
+      await screen.findByRole("button", { name: "Connect in Telegram" }),
+    );
+    const link = await screen.findByRole("link", { name: "Open in Telegram" });
+    expect(link).toHaveAttribute(
+      "href",
+      `https://t.me/chill_pong_bot?startapp=${key}`,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Confirm Telegram link" }),
+    ).toBeNull();
+    shared = true;
+    const confirm = await screen.findByRole(
+      "button",
+      { name: "Confirm Telegram link" },
+      { timeout: 4000 },
+    );
+    expect(screen.getByText(/@telegram_member.*123456/)).toBeVisible();
+    await user.click(confirm);
+    expect(
+      state.actor.confirmTelegramMiniAppLink,
+    ).toHaveBeenCalledExactlyOnceWith(key);
+    expect(await screen.findByDisplayValue("telegram_member")).toBeVisible();
+    expect(screen.queryByLabelText("Sign-in code")).toBeNull();
+  });
   it("opens the SDK synchronously using the already-prefetched server nonce and public client ID", async () => {
     enableTelegram();
     renderPage();

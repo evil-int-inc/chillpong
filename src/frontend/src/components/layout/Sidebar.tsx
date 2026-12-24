@@ -22,7 +22,6 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
     isInitializing,
     isLoggingIn,
     login,
-    prepareSignIn,
     logout,
   } = useAuth();
   const items = [
@@ -122,8 +121,6 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             onNavigate();
           }}
           disabled={isInitializing || isLoggingIn}
-          onPointerEnter={prepareSignIn}
-          onFocus={prepareSignIn}
           data-ocid={
             isAuthenticated ? "layout.sidebar_logout" : "layout.sidebar_login"
           }

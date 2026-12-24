@@ -164,6 +164,10 @@ export type MatchSource = {
     __kind__: "loser";
     loser: bigint;
 };
+export interface MiniAppLink {
+    username: string;
+    userId: string;
+}
 export type MiniAppSignIn = {
     __kind__: "reopen";
     reopen: null;
@@ -514,6 +518,7 @@ export interface backendInterface {
     completeTelegramLink(idToken: string): Promise<User>;
     completeTelegramMiniAppSignIn(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<SignIn | null>;
     completeTelegramSignIn(idToken: string, sessionKey: Uint8Array): Promise<SignIn>;
+    confirmTelegramMiniAppLink(key: string): Promise<User>;
     createPlayer(input: PlayerInput): Promise<GlobalPlayerView>;
     createTournament(input: TournamentInput): Promise<Tournament>;
     createUser(userId: UserId, input: UserInput): Promise<User>;
@@ -526,6 +531,7 @@ export interface backendInterface {
     getCallerUserRole(): Promise<UserRole>;
     getMyRole(): Promise<Role | null>;
     getTelegramLinkConfig(): Promise<Config>;
+    getTelegramMiniAppLink(key: string): Promise<MiniAppLink | null>;
     getTelegramSignInSignature(): Promise<Uint8Array>;
     getTournament(id: bigint): Promise<Tournament | null>;
     getTournamentState(id: bigint): Promise<TournamentState | null>;
@@ -539,13 +545,16 @@ export interface backendInterface {
     listUsers(): Promise<Array<User>>;
     listUsersWithRoles(): Promise<Array<UserRoleView>>;
     readBrowserSignIn(code: string): Promise<BrowserSignIn | null>;
+    recoverLegacyTelegramAccount(idToken: string): Promise<void>;
     revokeAdminRole(target: UserId): Promise<UserRoleView>;
     saveCallerProfile(input: ProfileInput): Promise<User>;
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
     signInWithTelegramMiniApp(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<MiniAppSignIn>;
     startTelegramLink(): Promise<LinkRequest>;
+    startTelegramMiniAppLink(): Promise<string>;
     startTelegramSignIn(): Promise<LinkRequest>;
+    submitTelegramMiniAppLink(fields: Array<[string, string]>): Promise<boolean>;
     telegramKeysTransform(args: {
         context: Uint8Array;
         response: HttpRequestResult;
@@ -556,7 +565,7 @@ export interface backendInterface {
     updateTournament(id: bigint, input: TournamentInput): Promise<Tournament>;
     updateUser(userId: UserId, input: UserInput): Promise<User>;
 }
-import type { BrowserSignIn as _BrowserSignIn, Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, MiniAppSignIn as _MiniAppSignIn, Result as _Result, Result__1 as _Result__1, Role as _Role, SignIn as _SignIn, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { BrowserSignIn as _BrowserSignIn, Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, MiniAppLink as _MiniAppLink, MiniAppSignIn as _MiniAppSignIn, Result as _Result, Result__1 as _Result__1, Role as _Role, SignIn as _SignIn, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _immutableObjectStorageBlobsAreLive(arg0: Array<Uint8Array>): Promise<Array<boolean>> {
@@ -783,6 +792,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async confirmTelegramMiniAppLink(arg0: string): Promise<User> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.confirmTelegramMiniAppLink(arg0);
+                return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.confirmTelegramMiniAppLink(arg0);
+            return from_candid_User_n51(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async createPlayer(arg0: PlayerInput): Promise<GlobalPlayerView> {
         if (this.processError) {
             try {
@@ -951,6 +974,20 @@ export class Backend implements backendInterface {
             return from_candid_Config_n94(this._uploadFile, this._downloadFile, result);
         }
     }
+    async getTelegramMiniAppLink(arg0: string): Promise<MiniAppLink | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTelegramMiniAppLink(arg0);
+                return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTelegramMiniAppLink(arg0);
+            return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getTelegramSignInSignature(): Promise<Uint8Array> {
         if (this.processError) {
             try {
@@ -969,42 +1006,42 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getTournament(arg0);
-                return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getTournament(arg0);
-            return from_candid_opt_n96(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getTournamentState(arg0: bigint): Promise<TournamentState | null> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getTournamentState(arg0);
                 return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getTournamentState(arg0);
+            const result = await this.actor.getTournament(arg0);
             return from_candid_opt_n97(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getTournamentState(arg0: bigint): Promise<TournamentState | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTournamentState(arg0);
+                return from_candid_opt_n98(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTournamentState(arg0);
+            return from_candid_opt_n98(this._uploadFile, this._downloadFile, result);
         }
     }
     async getTournaments(): Promise<Array<Tournament>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getTournaments();
-                return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n99(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getTournaments();
-            return from_candid_vec_n98(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n99(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUser(arg0: UserId): Promise<User | null> {
@@ -1039,14 +1076,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.grantAdminRole(arg0);
-                return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRoleView_n100(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.grantAdminRole(arg0);
-            return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRoleView_n100(this._uploadFile, this._downloadFile, result);
         }
     }
     async isCallerAdmin(): Promise<boolean> {
@@ -1081,70 +1118,84 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.listPlayers();
-                return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.listPlayers();
-            return from_candid_vec_n101(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async listUsers(): Promise<Array<User>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.listUsers();
                 return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listUsers();
+            const result = await this.actor.listPlayers();
             return from_candid_vec_n102(this._uploadFile, this._downloadFile, result);
         }
     }
-    async listUsersWithRoles(): Promise<Array<UserRoleView>> {
+    async listUsers(): Promise<Array<User>> {
         if (this.processError) {
             try {
-                const result = await this.actor.listUsersWithRoles();
+                const result = await this.actor.listUsers();
                 return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listUsersWithRoles();
+            const result = await this.actor.listUsers();
             return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async listUsersWithRoles(): Promise<Array<UserRoleView>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.listUsersWithRoles();
+                return from_candid_vec_n104(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.listUsersWithRoles();
+            return from_candid_vec_n104(this._uploadFile, this._downloadFile, result);
         }
     }
     async readBrowserSignIn(arg0: string): Promise<BrowserSignIn | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.readBrowserSignIn(arg0);
-                return from_candid_opt_n104(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n105(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.readBrowserSignIn(arg0);
-            return from_candid_opt_n104(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n105(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async recoverLegacyTelegramAccount(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.recoverLegacyTelegramAccount(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.recoverLegacyTelegramAccount(arg0);
+            return result;
         }
     }
     async revokeAdminRole(arg0: UserId): Promise<UserRoleView> {
         if (this.processError) {
             try {
                 const result = await this.actor.revokeAdminRole(arg0);
-                return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserRoleView_n100(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.revokeAdminRole(arg0);
-            return from_candid_UserRoleView_n99(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserRoleView_n100(this._uploadFile, this._downloadFile, result);
         }
     }
     async saveCallerProfile(arg0: ProfileInput): Promise<User> {
@@ -1178,14 +1229,14 @@ export class Backend implements backendInterface {
     async setTelegramLinkConfig(arg0: string | null): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n105(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n106(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n105(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n106(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
@@ -1193,14 +1244,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
-                return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+                return from_candid_MiniAppSignIn_n107(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
-            return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+            return from_candid_MiniAppSignIn_n107(this._uploadFile, this._downloadFile, result);
         }
     }
     async startTelegramLink(): Promise<LinkRequest> {
@@ -1217,6 +1268,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async startTelegramMiniAppLink(): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.startTelegramMiniAppLink();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.startTelegramMiniAppLink();
+            return result;
+        }
+    }
     async startTelegramSignIn(): Promise<LinkRequest> {
         if (this.processError) {
             try {
@@ -1228,6 +1293,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.startTelegramSignIn();
+            return result;
+        }
+    }
+    async submitTelegramMiniAppLink(arg0: Array<[string, string]>): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.submitTelegramMiniAppLink(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.submitTelegramMiniAppLink(arg0);
             return result;
         }
     }
@@ -1349,8 +1428,8 @@ function from_candid_GlobalPlayerView_n59(_uploadFile: (file: ExternalBlob) => P
 function from_candid_MatchSource_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MatchSource): MatchSource {
     return from_candid_variant_n41(_uploadFile, _downloadFile, value);
 }
-function from_candid_MiniAppSignIn_n106(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MiniAppSignIn): MiniAppSignIn {
-    return from_candid_variant_n107(_uploadFile, _downloadFile, value);
+function from_candid_MiniAppSignIn_n107(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MiniAppSignIn): MiniAppSignIn {
+    return from_candid_variant_n108(_uploadFile, _downloadFile, value);
 }
 function from_candid_Result__1_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result__1): Result__1 {
     return from_candid_variant_n9(_uploadFile, _downloadFile, value);
@@ -1397,8 +1476,8 @@ function from_candid_TournamentTable_n29(_uploadFile: (file: ExternalBlob) => Pr
 function from_candid_Tournament_n67(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Tournament): Tournament {
     return from_candid_record_n68(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRoleView_n99(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRoleView): UserRoleView {
-    return from_candid_record_n100(_uploadFile, _downloadFile, value);
+function from_candid_UserRoleView_n100(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRoleView): UserRoleView {
+    return from_candid_record_n101(_uploadFile, _downloadFile, value);
 }
 function from_candid_UserRole_n92(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
     return from_candid_variant_n93(_uploadFile, _downloadFile, value);
@@ -1412,7 +1491,7 @@ function from_candid_Value_n88(_uploadFile: (file: ExternalBlob) => Promise<Uint
 function from_candid__ImmutableObjectStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __ImmutableObjectStorageRefillResult): _ImmutableObjectStorageRefillResult {
     return from_candid_record_n5(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n104(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_BrowserSignIn]): BrowserSignIn | null {
+function from_candid_opt_n105(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_BrowserSignIn]): BrowserSignIn | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n47(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserId]): UserId | null {
@@ -1442,13 +1521,16 @@ async function from_candid_opt_n90(_uploadFile: (file: ExternalBlob) => Promise<
 function from_candid_opt_n91(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Link]): Link | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n96(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Tournament]): Tournament | null {
+function from_candid_opt_n96(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_MiniAppLink]): MiniAppLink | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n97(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Tournament]): Tournament | null {
     return value.length === 0 ? null : from_candid_Tournament_n67(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n97(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TournamentState]): TournamentState | null {
+function from_candid_opt_n98(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TournamentState]): TournamentState | null {
     return value.length === 0 ? null : from_candid_TournamentState_n24(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_record_n100(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n101(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _UserId;
     username: string;
     displayName: string;
@@ -1766,7 +1848,7 @@ function from_candid_record_n95(_uploadFile: (file: ExternalBlob) => Promise<Uin
         clientId: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.clientId))
     };
 }
-function from_candid_variant_n107(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n108(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     reopen: null;
 } | {
     needsConfirmation: null;
@@ -2151,14 +2233,14 @@ function from_candid_variant_n93(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): UserRole {
     return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
 }
-function from_candid_vec_n101(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_GlobalPlayerView>): Array<GlobalPlayerView> {
+function from_candid_vec_n102(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_GlobalPlayerView>): Array<GlobalPlayerView> {
     return value.map((x)=>from_candid_GlobalPlayerView_n59(_uploadFile, _downloadFile, x));
 }
-async function from_candid_vec_n102(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_User>): Promise<Array<User>> {
+async function from_candid_vec_n103(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_User>): Promise<Array<User>> {
     return await Promise.all(value.map(async (x)=>await from_candid_User_n51(_uploadFile, _downloadFile, x)));
 }
-function from_candid_vec_n103(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserRoleView>): Array<UserRoleView> {
-    return value.map((x)=>from_candid_UserRoleView_n99(_uploadFile, _downloadFile, x));
+function from_candid_vec_n104(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserRoleView>): Array<UserRoleView> {
+    return value.map((x)=>from_candid_UserRoleView_n100(_uploadFile, _downloadFile, x));
 }
 function from_candid_vec_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_TournamentTable>): Array<TournamentTable> {
     return value.map((x)=>from_candid_TournamentTable_n29(_uploadFile, _downloadFile, x));
@@ -2175,7 +2257,7 @@ function from_candid_vec_n84(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 function from_candid_vec_n85(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Cell>): Array<Cell> {
     return value.map((x)=>from_candid_Cell_n86(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n98(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Tournament>): Array<Tournament> {
+function from_candid_vec_n99(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Tournament>): Array<Tournament> {
     return value.map((x)=>from_candid_Tournament_n67(_uploadFile, _downloadFile, x));
 }
 function to_candid_TournamentCommand_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TournamentCommand): _TournamentCommand {
@@ -2208,7 +2290,7 @@ function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile: (fil
 function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ImmutableObjectStorageRefillInformation | null): [] | [__ImmutableObjectStorageRefillInformation] {
     return value === null ? candid_none() : candid_some(to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n105(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+function to_candid_opt_n106(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
     return value === null ? candid_none() : candid_some(value);
 }
 function to_candid_record_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {

@@ -298,6 +298,10 @@ export const Link = IDL.Record({
   'subject' : IDL.Text,
 });
 export const Config = IDL.Record({ 'clientId' : IDL.Opt(IDL.Text) });
+export const MiniAppLink = IDL.Record({
+  'username' : IDL.Text,
+  'userId' : IDL.Text,
+});
 export const UserRoleView = IDL.Record({
   'id' : UserId,
   'username' : IDL.Text,
@@ -385,6 +389,7 @@ export const idlService = IDL.Service({
       [SignIn],
       [],
     ),
+  'confirmTelegramMiniAppLink' : IDL.Func([IDL.Text], [User], []),
   'createPlayer' : IDL.Func([PlayerInput], [GlobalPlayerView], []),
   'createTournament' : IDL.Func([TournamentInput], [Tournament], []),
   'createUser' : IDL.Func([UserId, UserInput], [User], []),
@@ -397,6 +402,11 @@ export const idlService = IDL.Service({
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getMyRole' : IDL.Func([], [IDL.Opt(Role)], ['query']),
   'getTelegramLinkConfig' : IDL.Func([], [Config], ['query']),
+  'getTelegramMiniAppLink' : IDL.Func(
+      [IDL.Text],
+      [IDL.Opt(MiniAppLink)],
+      ['query'],
+    ),
   'getTelegramSignInSignature' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
   'getTournament' : IDL.Func([IDL.Nat], [IDL.Opt(Tournament)], ['query']),
   'getTournamentState' : IDL.Func(
@@ -418,6 +428,7 @@ export const idlService = IDL.Service({
       [IDL.Opt(BrowserSignIn)],
       ['query'],
     ),
+  'recoverLegacyTelegramAccount' : IDL.Func([IDL.Text], [], []),
   'revokeAdminRole' : IDL.Func([UserId], [UserRoleView], []),
   'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
   'schema' : IDL.Func([], [IDL.Text], ['query']),
@@ -428,7 +439,13 @@ export const idlService = IDL.Service({
       [],
     ),
   'startTelegramLink' : IDL.Func([], [LinkRequest], []),
+  'startTelegramMiniAppLink' : IDL.Func([], [IDL.Text], []),
   'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
+  'submitTelegramMiniAppLink' : IDL.Func(
+      [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+      [IDL.Bool],
+      [],
+    ),
   'telegramKeysTransform' : IDL.Func(
       [
         IDL.Record({
@@ -739,6 +756,10 @@ export const idlFactory = ({ IDL }) => {
     'subject' : IDL.Text,
   });
   const Config = IDL.Record({ 'clientId' : IDL.Opt(IDL.Text) });
+  const MiniAppLink = IDL.Record({
+    'username' : IDL.Text,
+    'userId' : IDL.Text,
+  });
   const UserRoleView = IDL.Record({
     'id' : UserId,
     'username' : IDL.Text,
@@ -826,6 +847,7 @@ export const idlFactory = ({ IDL }) => {
         [SignIn],
         [],
       ),
+    'confirmTelegramMiniAppLink' : IDL.Func([IDL.Text], [User], []),
     'createPlayer' : IDL.Func([PlayerInput], [GlobalPlayerView], []),
     'createTournament' : IDL.Func([TournamentInput], [Tournament], []),
     'createUser' : IDL.Func([UserId, UserInput], [User], []),
@@ -838,6 +860,11 @@ export const idlFactory = ({ IDL }) => {
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getMyRole' : IDL.Func([], [IDL.Opt(Role)], ['query']),
     'getTelegramLinkConfig' : IDL.Func([], [Config], ['query']),
+    'getTelegramMiniAppLink' : IDL.Func(
+        [IDL.Text],
+        [IDL.Opt(MiniAppLink)],
+        ['query'],
+      ),
     'getTelegramSignInSignature' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
     'getTournament' : IDL.Func([IDL.Nat], [IDL.Opt(Tournament)], ['query']),
     'getTournamentState' : IDL.Func(
@@ -859,6 +886,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(BrowserSignIn)],
         ['query'],
       ),
+    'recoverLegacyTelegramAccount' : IDL.Func([IDL.Text], [], []),
     'revokeAdminRole' : IDL.Func([UserId], [UserRoleView], []),
     'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
     'schema' : IDL.Func([], [IDL.Text], ['query']),
@@ -869,7 +897,13 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'startTelegramLink' : IDL.Func([], [LinkRequest], []),
+    'startTelegramMiniAppLink' : IDL.Func([], [IDL.Text], []),
     'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
+    'submitTelegramMiniAppLink' : IDL.Func(
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text))],
+        [IDL.Bool],
+        [],
+      ),
     'telegramKeysTransform' : IDL.Func(
         [
           IDL.Record({

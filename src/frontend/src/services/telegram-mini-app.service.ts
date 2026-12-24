@@ -31,6 +31,7 @@ declare global {
 const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
 const CLUB_BACKGROUND = "#101010";
 const LAUNCH_KEY = "chillpong.telegram.layout";
+const PAIRING_KEY = /^cp_link_[A-Za-z0-9_-]{43}$/;
 
 interface MiniAppLaunch {
   version?: string;
@@ -62,6 +63,18 @@ export class TelegramMiniAppService {
     // Preserve the signed JSON verbatim and leave duplicate detection to the verifier.
     fields.delete("hash");
     return Array.from(fields.entries());
+  }
+
+  pairingLaunch(): [string, string][] | null {
+    const fields = this.signInFields();
+    const start = fields?.find(([key]) => key === "start_param")?.[1];
+    return start && PAIRING_KEY.test(start) ? fields : null;
+  }
+
+  pairingUrl(key: string): string {
+    const url = new URL("https://t.me/chill_pong_bot");
+    url.searchParams.set("startapp", key);
+    return url.href;
   }
 
   private initialLaunch(): MiniAppLaunch {

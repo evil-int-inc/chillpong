@@ -70,6 +70,7 @@ export type MatchSource = { 'bye' : null } |
   { 'player' : bigint } |
   { 'winner' : bigint } |
   { 'loser' : bigint };
+export interface MiniAppLink { 'username' : string, 'userId' : string }
 export type MiniAppSignIn = { 'reopen' : null } |
   { 'needsConfirmation' : null } |
   { 'signedIn' : SignIn } |
@@ -336,6 +337,7 @@ export interface _SERVICE {
     [] | [SignIn]
   >,
   'completeTelegramSignIn' : ActorMethod<[string, Uint8Array], SignIn>,
+  'confirmTelegramMiniAppLink' : ActorMethod<[string], User>,
   'createPlayer' : ActorMethod<[PlayerInput], GlobalPlayerView>,
   'createTournament' : ActorMethod<[TournamentInput], Tournament>,
   'createUser' : ActorMethod<[UserId, UserInput], User>,
@@ -348,6 +350,7 @@ export interface _SERVICE {
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getMyRole' : ActorMethod<[], [] | [Role]>,
   'getTelegramLinkConfig' : ActorMethod<[], Config>,
+  'getTelegramMiniAppLink' : ActorMethod<[string], [] | [MiniAppLink]>,
   'getTelegramSignInSignature' : ActorMethod<[], Uint8Array>,
   'getTournament' : ActorMethod<[bigint], [] | [Tournament]>,
   'getTournamentState' : ActorMethod<[bigint], [] | [TournamentState]>,
@@ -361,6 +364,7 @@ export interface _SERVICE {
   'listUsers' : ActorMethod<[], Array<User>>,
   'listUsersWithRoles' : ActorMethod<[], Array<UserRoleView>>,
   'readBrowserSignIn' : ActorMethod<[string], [] | [BrowserSignIn]>,
+  'recoverLegacyTelegramAccount' : ActorMethod<[string], undefined>,
   'revokeAdminRole' : ActorMethod<[UserId], UserRoleView>,
   'saveCallerProfile' : ActorMethod<[ProfileInput], User>,
   'schema' : ActorMethod<[], string>,
@@ -370,7 +374,9 @@ export interface _SERVICE {
     MiniAppSignIn
   >,
   'startTelegramLink' : ActorMethod<[], LinkRequest>,
+  'startTelegramMiniAppLink' : ActorMethod<[], string>,
   'startTelegramSignIn' : ActorMethod<[], LinkRequest>,
+  'submitTelegramMiniAppLink' : ActorMethod<[Array<[string, string]>], boolean>,
   'telegramKeysTransform' : ActorMethod<
     [{ 'context' : Uint8Array, 'response' : HttpRequestResult }],
     HttpRequestResult

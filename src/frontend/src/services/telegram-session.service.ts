@@ -61,6 +61,10 @@ export class TelegramSessionService {
     const device = await this.prepareDevice();
     return { ...device, request: await device.actor.startTelegramSignIn() };
   }
+
+  async recoverLegacyAccount(prepared: Challenge, token: string) {
+    await prepared.actor.recoverLegacyTelegramAccount(token);
+  }
   async complete(prepared: Challenge, token: string) {
     const grant = await prepared.actor.completeTelegramSignIn(
       token,

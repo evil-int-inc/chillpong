@@ -11,7 +11,7 @@ import Verifier "telegram-verifier";
 module {
   // https://core.telegram.org/bots/webapps#validating-data-for-third-party-use
   let productionKey : Blob = "\e7\bf\03\a2\fa\46\02\af\45\80\70\3d\88\dd\a5\bb\59\f3\2e\d8\b0\2a\56\c1\87\fe\7d\34\ca\ed\24\2d";
-  public type Launch = { userId : Text; username : Text; digest : Blob; expiresAt : Int };
+  public type Launch = { userId : Text; username : Text; startParam : ?Text; digest : Blob; expiresAt : Int };
 
   // URLSearchParams decodes the values exactly once. Reconstruct the signed
   // message here, including unknown fields, without re-serializing the JSON.
@@ -46,6 +46,6 @@ module {
     let message = (botId # ":WebAppData\n" # lines.join("\n")).encodeUtf8();
     if (not NaCl.SIGN.DETACHED.verify(message.toArray(), signature.toArray(), productionKey.toArray())) { return null };
     // Identify replays by the signed message, independent of order, hash and padding.
-    ?{ userId = profile.id; username = profile.username; digest = Sha256.fromBlob(message); expiresAt };
+    ?{ userId = profile.id; username = profile.username; startParam = params.get("start_param"); digest = Sha256.fromBlob(message); expiresAt };
   };
 };
