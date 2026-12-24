@@ -375,7 +375,7 @@ type Cell =
    name: text;
    value: Value;
  };
-type BrowserSignIn =
+type BrowserSignIn = 
  record {
    chain: text;
    memberId: principal;

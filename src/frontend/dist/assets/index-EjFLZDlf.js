@@ -534,11 +534,11 @@ function bytesToHex(bytes) {
   abytes(bytes);
   if (hasHexBuiltin)
     return bytes.toHex();
-  let hex = "";
+  let hex2 = "";
   for (let i = 0; i < bytes.length; i++) {
-    hex += hexes[bytes[i]];
+    hex2 += hexes[bytes[i]];
   }
-  return hex;
+  return hex2;
 }
 const asciis = { _0: 48, _9: 57, A: 65, F: 70, a: 97, f: 102 };
 function asciiToBase16(ch) {
@@ -550,21 +550,21 @@ function asciiToBase16(ch) {
     return ch - (asciis.a - 10);
   return;
 }
-function hexToBytes(hex) {
-  if (typeof hex !== "string")
-    throw new Error("hex string expected, got " + typeof hex);
+function hexToBytes(hex2) {
+  if (typeof hex2 !== "string")
+    throw new Error("hex string expected, got " + typeof hex2);
   if (hasHexBuiltin)
-    return Uint8Array.fromHex(hex);
-  const hl = hex.length;
+    return Uint8Array.fromHex(hex2);
+  const hl = hex2.length;
   const al = hl / 2;
   if (hl % 2)
     throw new Error("hex string expected, got unpadded hex of length " + hl);
   const array = new Uint8Array(al);
   for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
-    const n1 = asciiToBase16(hex.charCodeAt(hi));
-    const n2 = asciiToBase16(hex.charCodeAt(hi + 1));
+    const n1 = asciiToBase16(hex2.charCodeAt(hi));
+    const n2 = asciiToBase16(hex2.charCodeAt(hi + 1));
     if (n1 === void 0 || n2 === void 0) {
-      const char = hex[hi] + hex[hi + 1];
+      const char = hex2[hi] + hex2[hi + 1];
       throw new Error('hex string expected, got non-hex character "' + char + '" at index ' + hi);
     }
     array[ai] = n1 * 16 + n2;
@@ -1176,8 +1176,8 @@ let Principal$1 = class Principal {
     }
     throw new Error(`Impossible to convert ${JSON.stringify(other)} to Principal.`);
   }
-  static fromHex(hex) {
-    return new this(hexToBytes(hex));
+  static fromHex(hex2) {
+    return new this(hexToBytes(hex2));
   }
   static fromText(text) {
     let maybePrincipal = text;
@@ -4908,10 +4908,10 @@ function _abytes2(value, length, title = "") {
   }
   return value;
 }
-function hexToNumber(hex) {
-  if (typeof hex !== "string")
-    throw new Error("hex string expected, got " + typeof hex);
-  return hex === "" ? _0n$7 : BigInt("0x" + hex);
+function hexToNumber(hex2) {
+  if (typeof hex2 !== "string")
+    throw new Error("hex string expected, got " + typeof hex2);
+  return hex2 === "" ? _0n$7 : BigInt("0x" + hex2);
 }
 function bytesToNumberBE(bytes) {
   return hexToNumber(bytesToHex(bytes));
@@ -4926,16 +4926,16 @@ function numberToBytesBE(n, len) {
 function numberToBytesLE(n, len) {
   return numberToBytesBE(n, len).reverse();
 }
-function ensureBytes(title, hex, expectedLength) {
+function ensureBytes(title, hex2, expectedLength) {
   let res;
-  if (typeof hex === "string") {
+  if (typeof hex2 === "string") {
     try {
-      res = hexToBytes(hex);
+      res = hexToBytes(hex2);
     } catch (e) {
       throw new Error(title + " must be hex string or Uint8Array, cause: " + e);
     }
-  } else if (isBytes(hex)) {
-    res = Uint8Array.from(hex);
+  } else if (isBytes(hex2)) {
+    res = Uint8Array.from(hex2);
   } else {
     throw new Error(title + " must be hex string or Uint8Array");
   }
@@ -5975,8 +5975,8 @@ function weierstrassN(params, extraOpts = {}) {
       P2.assertValidity();
       return P2;
     }
-    static fromHex(hex) {
-      return Point.fromBytes(ensureBytes("pointHex", hex));
+    static fromHex(hex2) {
+      return Point.fromBytes(ensureBytes("pointHex", hex2));
     }
     get x() {
       return this.toAffine().x;
@@ -7594,8 +7594,8 @@ function pointG1FromBytes(bytes) {
     throw new Error("invalid G1 point: expected 48/96 bytes");
   }
 }
-function signatureG1FromBytes(hex) {
-  const { infinity, sort, value } = parseMask(ensureBytes("signatureHex", hex, 48));
+function signatureG1FromBytes(hex2) {
+  const { infinity, sort, value } = parseMask(ensureBytes("signatureHex", hex2, 48));
   const P2 = Fp$1.ORDER;
   const Point = bls12_381.G1.Point;
   const compressedValue = bytesToNumberBE(value);
@@ -7683,9 +7683,9 @@ function pointG2FromBytes(bytes) {
     throw new Error("invalid G2 point: expected 96/192 bytes");
   }
 }
-function signatureG2FromBytes(hex) {
+function signatureG2FromBytes(hex2) {
   const { ORDER: P2 } = Fp$1;
-  const { infinity, sort, value } = parseMask(ensureBytes("signatureHex", hex));
+  const { infinity, sort, value } = parseMask(ensureBytes("signatureHex", hex2));
   const Point = bls12_381.G2.Point;
   const half = value.length / 2;
   if (half !== 48 && half !== 96)
@@ -7751,8 +7751,8 @@ const bls12_381 = bls({
         abytes(bytes);
         return signatureG1FromBytes(bytes);
       },
-      fromHex(hex) {
-        return signatureG1FromBytes(hex);
+      fromHex(hex2) {
+        return signatureG1FromBytes(hex2);
       },
       toBytes(point) {
         return signatureG1ToBytes(point);
@@ -7808,8 +7808,8 @@ const bls12_381 = bls({
         abytes(bytes);
         return signatureG2FromBytes(bytes);
       },
-      fromHex(hex) {
-        return signatureG2FromBytes(hex);
+      fromHex(hex2) {
+        return signatureG2FromBytes(hex2);
       },
       toBytes(point) {
         return signatureG2ToBytes(point);
@@ -15694,8 +15694,8 @@ class BlobHashTree {
   }
   static async build(chunkHashes, headers = {}) {
     if (chunkHashes.length === 0) {
-      const hex = "8b8e620f084e48da0be2287fd12c5aaa4dbe14b468fd2e360f48d741fe7628a0";
-      const bytes = new TextEncoder().encode(hex);
+      const hex2 = "8b8e620f084e48da0be2287fd12c5aaa4dbe14b468fd2e360f48d741fe7628a0";
+      const bytes = new TextEncoder().encode(hex2);
       chunkHashes.push(new YHash(bytes));
     }
     let level = chunkHashes.map((hash) => ({
@@ -19224,6 +19224,9 @@ function useBaseQuery(options, Observer, queryClient) {
 }
 function useQuery(options, queryClient) {
   return useBaseQuery(options, QueryObserver);
+}
+function queryOptions(options) {
+  return options;
 }
 function useMutation(options, queryClient) {
   const client2 = useQueryClient();
@@ -34000,6 +34003,17 @@ const ka = {
   "This version of Telegram cannot approve sign-in here.": "Telegram-ის ამ ვერსიაში შესვლას მინიაპში ვერ დაადასტურებთ.",
   "Sign in with Telegram on the website once, then reopen the Mini App.": "ერთხელ შედით ვებსაიტზე Telegram-ით და შემდეგ ხელახლა გახსენით მინიაპი.",
   "Open ChillPong in browser": "გახსენით ChillPong ბრაუზერში",
+  "Use Telegram sign-in in browser": "Telegram-ით ბრაუზერში შესვლა",
+  "Approve sign-in in your browser, then return here and enter the code.": "დაადასტურეთ შესვლა ბრაუზერში, შემდეგ დაბრუნდით აქ და შეიყვანეთ კოდი.",
+  "Sign-in code": "შესვლის კოდი",
+  "Finish sign-in": "შესვლის დასრულება",
+  "Could not use this sign-in code. Check it or request a new one.": "კოდის გამოყენება ვერ მოხერხდა. შეამოწმეთ კოდი ან მოითხოვეთ ახალი.",
+  "Approve Mini App sign-in": "მინიაპში შესვლის დადასტურება",
+  "Start sign-in from the ChillPong Mini App in Telegram.": "დაიწყეთ შესვლა ChillPong-ის მინიაპიდან Telegram-ში.",
+  "Enter this code only in your own ChillPong Mini App. It expires in five minutes.": "შეიყვანეთ კოდი მხოლოდ თქვენს ChillPong მინიაპში. კოდი ხუთ წუთში გაუქმდება.",
+  "Copy sign-in code": "შესვლის კოდის კოპირება",
+  "Continue only if you started sign-in in your own ChillPong Mini App.": "გააგრძელეთ მხოლოდ იმ შემთხვევაში, თუ შესვლა თქვენივე ChillPong მინიაპში დაიწყეთ.",
+  "Could not approve sign-in. Please try again.": "შესვლის დადასტურება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "Telegram sign-in failed or was cancelled. Please try again.": "Telegram-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
   "Internet Identity sign-in failed or was cancelled. Please try again.": "Internet Identity-ით შესვლა ვერ მოხერხდა ან გაუქმდა. სცადეთ ხელახლა.",
   "Telegram sign-in and linking": "Telegram-ით შესვლა და დაკავშირება",
@@ -34784,6 +34798,17 @@ const ru = {
   "This version of Telegram cannot approve sign-in here.": "В этой версии Telegram нельзя подтвердить вход прямо в мини-приложении.",
   "Sign in with Telegram on the website once, then reopen the Mini App.": "Войдите через Telegram один раз на сайте, затем заново откройте мини-приложение.",
   "Open ChillPong in browser": "Открыть ChillPong в браузере",
+  "Use Telegram sign-in in browser": "Войти через Telegram в браузере",
+  "Approve sign-in in your browser, then return here and enter the code.": "Подтвердите вход в браузере, затем вернитесь сюда и введите код.",
+  "Sign-in code": "Код входа",
+  "Finish sign-in": "Завершить вход",
+  "Could not use this sign-in code. Check it or request a new one.": "Не удалось использовать код. Проверьте его или получите новый.",
+  "Approve Mini App sign-in": "Подтвердить вход в мини-приложение",
+  "Start sign-in from the ChillPong Mini App in Telegram.": "Начните вход в мини-приложении ChillPong в Telegram.",
+  "Enter this code only in your own ChillPong Mini App. It expires in five minutes.": "Введите код только в своём мини-приложении ChillPong. Он действует пять минут.",
+  "Copy sign-in code": "Скопировать код входа",
+  "Continue only if you started sign-in in your own ChillPong Mini App.": "Продолжайте, только если вы сами начали вход в своём мини-приложении ChillPong.",
+  "Could not approve sign-in. Please try again.": "Не удалось подтвердить вход. Попробуйте ещё раз.",
   "Telegram sign-in failed or was cancelled. Please try again.": "Не удалось войти через Telegram или вход отменён. Попробуйте снова.",
   "Internet Identity sign-in failed or was cancelled. Please try again.": "Не удалось войти через Internet Identity или вход отменён. Попробуйте снова.",
   "Telegram sign-in and linking": "Вход и привязка Telegram",
@@ -35244,6 +35269,11 @@ const UserRoleView = Record({
   "role": Opt(Role$1),
   "avatarUrl": Opt(Text)
 });
+const BrowserSignIn = Record({
+  "memberId": Principal2,
+  "chain": Text,
+  "telegram": Bool
+});
 const ProfileInput = Record({
   "username": Text,
   "displayName": Text
@@ -35294,6 +35324,11 @@ Service({
     [TournamentState],
     []
   ),
+  "approveBrowserSignIn": Func(
+    [Vec(Nat8), Text, Text],
+    [],
+    []
+  ),
   "assignCallerUserRole": Func([Principal2, UserRole], [], []),
   "bootstrapOwner": Func([], [], []),
   "completeTelegramLink": Func([Text], [User$1], []),
@@ -35335,6 +35370,11 @@ Service({
   "listPlayers": Func([], [Vec(GlobalPlayerView)], ["query"]),
   "listUsers": Func([], [Vec(User$1)], ["query"]),
   "listUsersWithRoles": Func([], [Vec(UserRoleView)], ["query"]),
+  "readBrowserSignIn": Func(
+    [Text],
+    [Opt(BrowserSignIn)],
+    ["query"]
+  ),
   "revokeAdminRole": Func([UserId], [UserRoleView], []),
   "saveCallerProfile": Func([ProfileInput], [User$1], []),
   "schema": Func([], [Text], ["query"]),
@@ -35655,6 +35695,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "role": IDL2.Opt(Role2),
     "avatarUrl": IDL2.Opt(IDL2.Text)
   });
+  const BrowserSignIn2 = IDL2.Record({
+    "memberId": IDL2.Principal,
+    "chain": IDL2.Text,
+    "telegram": IDL2.Bool
+  });
   const ProfileInput2 = IDL2.Record({
     "username": IDL2.Text,
     "displayName": IDL2.Text
@@ -35705,6 +35750,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
       [TournamentState2],
       []
     ),
+    "approveBrowserSignIn": IDL2.Func(
+      [IDL2.Vec(IDL2.Nat8), IDL2.Text, IDL2.Text],
+      [],
+      []
+    ),
     "assignCallerUserRole": IDL2.Func([IDL2.Principal, UserRole2], [], []),
     "bootstrapOwner": IDL2.Func([], [], []),
     "completeTelegramLink": IDL2.Func([IDL2.Text], [User2], []),
@@ -35746,6 +35796,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "listPlayers": IDL2.Func([], [IDL2.Vec(GlobalPlayerView2)], ["query"]),
     "listUsers": IDL2.Func([], [IDL2.Vec(User2)], ["query"]),
     "listUsersWithRoles": IDL2.Func([], [IDL2.Vec(UserRoleView2)], ["query"]),
+    "readBrowserSignIn": IDL2.Func(
+      [IDL2.Text],
+      [IDL2.Opt(BrowserSignIn2)],
+      ["query"]
+    ),
     "revokeAdminRole": IDL2.Func([UserId2], [UserRoleView2], []),
     "saveCallerProfile": IDL2.Func([ProfileInput2], [User2], []),
     "schema": IDL2.Func([], [IDL2.Text], ["query"]),
@@ -35960,6 +36015,20 @@ class Backend {
     } else {
       const result = await this.actor.applyTournamentCommand(arg0, to_candid_TournamentCommand_n12(this._uploadFile, this._downloadFile, arg1));
       return from_candid_TournamentState_n24(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async approveBrowserSignIn(arg0, arg1, arg2) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.approveBrowserSignIn(arg0, arg1, arg2);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.approveBrowserSignIn(arg0, arg1, arg2);
+      return result;
     }
   }
   async assignCallerUserRole(arg0, arg1) {
@@ -36368,6 +36437,20 @@ class Backend {
       return from_candid_vec_n103(this._uploadFile, this._downloadFile, result);
     }
   }
+  async readBrowserSignIn(arg0) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.readBrowserSignIn(arg0);
+        return from_candid_opt_n104(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.readBrowserSignIn(arg0);
+      return from_candid_opt_n104(this._uploadFile, this._downloadFile, result);
+    }
+  }
   async revokeAdminRole(arg0) {
     if (this.processError) {
       try {
@@ -36413,14 +36496,14 @@ class Backend {
   async setTelegramLinkConfig(arg0) {
     if (this.processError) {
       try {
-        const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
+        const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n105(this._uploadFile, this._downloadFile, arg0));
         return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n104(this._uploadFile, this._downloadFile, arg0));
+      const result = await this.actor.setTelegramLinkConfig(to_candid_opt_n105(this._uploadFile, this._downloadFile, arg0));
       return result;
     }
   }
@@ -36626,6 +36709,9 @@ function from_candid_Value_n88(_uploadFile, _downloadFile, value) {
 }
 function from_candid__ImmutableObjectStorageRefillResult_n4(_uploadFile, _downloadFile, value) {
   return from_candid_record_n5(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n104(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n47(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : value[0];
@@ -36973,7 +37059,7 @@ function to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _dow
 function to_candid_opt_n1(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(to_candid__ImmutableObjectStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n104(_uploadFile, _downloadFile, value) {
+function to_candid_opt_n105(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(value);
 }
 function to_candid_record_n14(_uploadFile, _downloadFile, value) {
@@ -37131,6 +37217,651 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
   });
   return new Backend(actor, _uploadFile, _downloadFile, options.processError);
 }
+const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
+const CLUB_BACKGROUND = "#101010";
+const LAUNCH_KEY = "chillpong.telegram.layout";
+class TelegramMiniAppService {
+  constructor() {
+    __publicField(this, "initialized", false);
+    // The router can remove launch parameters when opening a shared bracket URL.
+    __publicField(this, "launch", this.initialLaunch());
+    // Capture before the router removes the launch hash. Never cache proof in storage.
+    __publicField(this, "launchData", typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"));
+  }
+  signInFields() {
+    var _a2, _b2;
+    if (!this.isInTelegramMiniApp()) return null;
+    const raw = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.initData) || this.launchData;
+    if (!raw || raw.length > 32768) return null;
+    const fields = new URLSearchParams(raw);
+    if (!fields.has("signature") || !fields.has("user") || !fields.has("auth_date"))
+      return null;
+    fields.delete("hash");
+    return Array.from(fields.entries());
+  }
+  initialLaunch() {
+    var _a2, _b2;
+    const launch = this.readLaunchParameters();
+    if (typeof window === "undefined" || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function")
+      return launch;
+    try {
+      if (this.hasLaunchContext(launch)) {
+        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
+        return launch;
+      }
+      const navigation = (_b2 = performance.getEntriesByType) == null ? void 0 : _b2.call(performance, "navigation")[0];
+      if ((navigation == null ? void 0 : navigation.type) === "reload") {
+        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
+        if (this.hasLaunchContext(saved)) return saved;
+      }
+      sessionStorage.removeItem(LAUNCH_KEY);
+    } catch {
+    }
+    return launch;
+  }
+  /** UI environment detection only; account authentication still uses verified proofs. */
+  isInTelegramMiniApp() {
+    var _a2, _b2, _c2;
+    if (typeof window === "undefined") return false;
+    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
+    const current = this.readLaunchParameters();
+    if (!this.hasLaunchContext({
+      version: current.version ?? this.launch.version,
+      platform: current.platform ?? this.launch.platform
+    }))
+      return false;
+    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
+  }
+  readLaunchParameters() {
+    if (typeof window === "undefined") return {};
+    const parameters = new URLSearchParams(window.location.hash.slice(1));
+    return {
+      version: parameters.get("tgWebAppVersion") ?? void 0,
+      platform: parameters.get("tgWebAppPlatform") ?? void 0
+    };
+  }
+  hasLaunchContext(context) {
+    var _a2;
+    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
+  }
+  supports(major, minor = 0) {
+    var _a2, _b2;
+    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
+    if (!version) return false;
+    const [currentMajor, currentMinor] = version.split(".").map(Number);
+    return currentMajor > major || currentMajor === major && currentMinor >= minor;
+  }
+  /** Run once per document so navigation never undoes a user's choice to collapse. */
+  initialize() {
+    var _a2, _b2, _c2, _d2, _e2;
+    if (this.initialized || !this.isInTelegramMiniApp()) return;
+    this.initialized = true;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    const fullscreen = this.supports(8);
+    const platform = (app == null ? void 0 : app.platform) ?? this.readLaunchParameters().platform ?? this.launch.platform;
+    const setMobileFullscreen = (active) => {
+      const root2 = document.documentElement;
+      if (active && (platform === "ios" || (platform == null ? void 0 : platform.startsWith("android"))))
+        root2.dataset.telegramFullscreen = platform;
+      else delete root2.dataset.telegramFullscreen;
+    };
+    if (fullscreen) {
+      document.documentElement.dataset.telegramMiniApp = "";
+      setMobileFullscreen(true);
+      if (app) {
+        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
+        (_b2 = app.onEvent) == null ? void 0 : _b2.call(app, "fullscreenChanged", syncFullscreen);
+        (_c2 = app.onEvent) == null ? void 0 : _c2.call(app, "fullscreenFailed", syncFullscreen);
+      } else this.listenForInsets(setMobileFullscreen);
+    }
+    const send = (event, action, data) => {
+      try {
+        if (action) action.call(app);
+        else this.postEvent(event, data);
+      } catch {
+        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
+      }
+    };
+    if (fullscreen) {
+      const color = { color: CLUB_BACKGROUND };
+      send(
+        "web_app_set_header_color",
+        (_d2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _d2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+      send(
+        "web_app_set_background_color",
+        (_e2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _e2.bind(app, CLUB_BACKGROUND),
+        color
+      );
+    }
+    if (this.supports(7, 7) && (app == null ? void 0 : app.isVerticalSwipesEnabled) !== false) {
+      send("web_app_setup_swipe_behavior", app == null ? void 0 : app.disableVerticalSwipes, {
+        allow_vertical_swipe: false
+      });
+    }
+    send("web_app_ready", app == null ? void 0 : app.ready);
+    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
+      send("web_app_expand", app == null ? void 0 : app.expand);
+    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
+      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
+    }
+    if (fullscreen && !app) {
+      send("web_app_request_safe_area");
+      send("web_app_request_content_safe_area");
+    }
+  }
+  listenForInsets(setFullscreen) {
+    const receiveEvent = (type, data) => {
+      if (!data || typeof data !== "object") return;
+      if (type === "fullscreen_changed" && "is_fullscreen" in data && typeof data.is_fullscreen === "boolean") {
+        setFullscreen(data.is_fullscreen);
+        return;
+      }
+      if (type === "fullscreen_failed" && "error" in data) {
+        setFullscreen(data.error === "ALREADY_FULLSCREEN");
+        return;
+      }
+      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
+        return;
+      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
+      for (const edge of ["top", "right", "bottom", "left"]) {
+        const value = data[edge];
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          document.documentElement.style.setProperty(
+            prefix2 + edge,
+            `${value}px`
+          );
+        }
+      }
+    };
+    if (window.parent !== window) {
+      window.addEventListener("message", (event) => {
+        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
+          return;
+        try {
+          const message = JSON.parse(event.data);
+          receiveEvent(message.eventType, message.eventData);
+        } catch {
+        }
+      });
+      return;
+    }
+    const listen = (bridge) => {
+      const previous = bridge.receiveEvent;
+      bridge.receiveEvent = (type, data) => {
+        receiveEvent(type, data);
+        previous.call(bridge, type, data);
+      };
+    };
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    if (telegram.WebView) listen(telegram.WebView);
+    else telegram.WebView = { receiveEvent };
+    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
+    else window.TelegramGameProxy = { receiveEvent };
+  }
+  requestOAuth(url) {
+    this.postEvent("oauth_request", url ? { url } : {});
+  }
+  openInBrowser(url) {
+    var _a2;
+    if (!this.isInTelegramMiniApp() || url.origin !== window.location.origin)
+      return false;
+    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
+    try {
+      if (app == null ? void 0 : app.openLink) app.openLink(url.href);
+      else if (this.supports(6, 1))
+        this.postEvent("web_app_open_link", { url: url.href });
+      else return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  // iOS can deliver replies through TelegramGameProxy, Android through
+  // Telegram.WebView. Subscribe only for this approval and preserve the
+  // existing SDK and layout handlers on both transports.
+  onOAuthEvent(receive) {
+    if (window.parent !== window) {
+      const listen = (event) => {
+        var _a2;
+        if (event.source !== window.parent || event.origin !== TELEGRAM_WEB_ORIGIN)
+          return;
+        try {
+          const message = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+          if ((_a2 = message == null ? void 0 : message.eventType) == null ? void 0 : _a2.startsWith("oauth_"))
+            receive(message.eventType, message.eventData);
+        } catch {
+        }
+      };
+      window.addEventListener("message", listen);
+      return () => window.removeEventListener("message", listen);
+    }
+    window.Telegram ?? (window.Telegram = {});
+    const telegram = window.Telegram;
+    const web = telegram.WebView;
+    const game = window.TelegramGameProxy;
+    const wrap2 = (previous) => ({
+      receiveEvent(type, data) {
+        if (type.startsWith("oauth_")) receive(type, data);
+        else previous == null ? void 0 : previous.receiveEvent(type, data);
+      }
+    });
+    const webReceiver = wrap2(web);
+    const gameReceiver = wrap2(game);
+    telegram.WebView = webReceiver;
+    window.TelegramGameProxy = gameReceiver;
+    return () => {
+      if (telegram.WebView === webReceiver) telegram.WebView = web;
+      if (window.TelegramGameProxy === gameReceiver)
+        window.TelegramGameProxy = game;
+    };
+  }
+  postEvent(eventType, eventData = "") {
+    const proxy = window.TelegramWebviewProxy;
+    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
+      proxy.postEvent(eventType, JSON.stringify(eventData));
+      return;
+    }
+    const payload = JSON.stringify({ eventType, eventData });
+    const external = window.external;
+    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
+    else if (window.parent !== window)
+      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
+  }
+}
+const telegramMiniAppService = new TelegramMiniAppService();
+const TELEGRAM_ORIGIN = "https://oauth.telegram.org";
+const SDK_URL = "https://oauth.telegram.org/js/telegram-login.js?6";
+const POPUP_CLOSE_GRACE_MS = 1e3;
+class MiniAppTelegramLogin {
+  constructor() {
+    __publicField(this, "dispose");
+  }
+  close() {
+    var _a2;
+    (_a2 = this.dispose) == null ? void 0 : _a2.call(this);
+    this.dispose = void 0;
+  }
+  auth(options, callback) {
+    this.close();
+    const controller = new AbortController();
+    const { signal } = controller;
+    let stage = "probe";
+    const finish = (result) => {
+      if (signal.aborted) return;
+      this.close();
+      callback(result);
+    };
+    const request2 = async (params) => {
+      const response = await fetch(`${TELEGRAM_ORIGIN}/inapp?${params}`, {
+        signal,
+        cache: "no-store",
+        redirect: "error"
+      });
+      if (!response.ok) throw new Error("Telegram authorization failed");
+      return response.json();
+    };
+    const receive = async (type, data) => {
+      if (signal.aborted) return;
+      if (type === "oauth_result_failed") return finish({ error: "cancelled" });
+      if (type === "oauth_supported" && stage === "probe") {
+        window.clearTimeout(probe);
+        stage = "request";
+        const { url } = await request2(
+          new URLSearchParams({
+            scope: ["openid", ...options.scope].join(" "),
+            origin: window.location.origin,
+            client_id: String(options.client_id),
+            response_type: "id_token",
+            nonce: options.nonce
+          })
+        );
+        if (signal.aborted) return;
+        const link = new URL(url);
+        if (!(link.origin === "https://t.me" && link.pathname === "/oauth" || link.protocol === "tg:" && (link.hostname === "oauth" || link.hostname === "resolve" && link.searchParams.get("domain") === "oauth"))) {
+          return finish({ error: "invalid_oauth_link" });
+        }
+        stage = "approval";
+        telegramMiniAppService.requestOAuth(url);
+      } else if (type === "oauth_result_confirmed" && stage === "approval") {
+        stage = "exchange";
+        const payload = typeof data === "string" ? JSON.parse(data) : data;
+        const code = new URL(payload.result_url).searchParams.get("token");
+        if (!code) return finish({ error: "missing_token" });
+        const { result } = await request2(new URLSearchParams({ code }));
+        finish(
+          typeof result === "string" && result ? { id_token: result } : { error: "missing_id_token" }
+        );
+      }
+    };
+    const unsubscribe = telegramMiniAppService.onOAuthEvent((type, data) => {
+      void receive(type, data).catch(() => finish({ error: "oauth_failed" }));
+    });
+    const probe = window.setTimeout(
+      () => finish({ error: "oauth_unsupported" }),
+      2500
+    );
+    this.dispose = () => {
+      controller.abort();
+      window.clearTimeout(probe);
+      unsubscribe();
+    };
+    try {
+      telegramMiniAppService.requestOAuth();
+    } catch {
+      finish({ error: "oauth_unsupported" });
+    }
+  }
+}
+class BrowserTelegramLogin {
+  constructor() {
+    __publicField(this, "dispose");
+  }
+  close() {
+    const cleanup = this.dispose;
+    this.dispose = void 0;
+    cleanup == null ? void 0 : cleanup();
+  }
+  openPopup(url = "about:blank") {
+    const popup = window.open(
+      url,
+      "chillpong_telegram_link",
+      "popup=yes,width=550,height=650"
+    );
+    if (!popup) throw new Error("Telegram popup was blocked");
+    return popup;
+  }
+  auth(options, callback, reservedPopup) {
+    this.close();
+    const url = new URL("/auth", TELEGRAM_ORIGIN);
+    url.search = new URLSearchParams({
+      response_type: "post_message",
+      client_id: String(options.client_id),
+      origin: window.location.origin,
+      // The registered callback is shared by linking and login from any route.
+      redirect_uri: new URL("/profile", window.location.origin).href,
+      scope: ["openid", ...options.scope].join(" "),
+      nonce: options.nonce,
+      lang: options.lang
+    }).toString();
+    const popup = reservedPopup ?? this.openPopup(url.href);
+    if (popup.closed) {
+      callback({ error: "popup_closed" });
+      return;
+    }
+    let pending = true;
+    let timer;
+    let closeTimer;
+    const finish = (result) => {
+      if (!pending) return;
+      this.close();
+      callback(result);
+    };
+    const onMessage = (event) => {
+      if (event.origin !== TELEGRAM_ORIGIN || event.source !== popup) return;
+      let data = event.data;
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return;
+        }
+      }
+      if (!data || typeof data !== "object") return;
+      const result = data;
+      if (result.event !== "auth_result") return;
+      if (typeof result.error === "string" && result.error) {
+        finish({ error: result.error });
+      } else if (typeof result.result === "string" && result.result) {
+        finish({ id_token: result.result });
+      } else if (result.result && typeof result.result === "object") {
+        finish({ error: "legacy_login" });
+      } else {
+        finish({ error: "missing_id_token" });
+      }
+    };
+    this.dispose = () => {
+      pending = false;
+      window.clearInterval(timer);
+      window.clearTimeout(closeTimer);
+      window.removeEventListener("message", onMessage);
+      try {
+        popup.close();
+      } catch {
+      }
+    };
+    window.addEventListener("message", onMessage);
+    if (reservedPopup) {
+      try {
+        popup.location.replace(url.href);
+      } catch {
+        finish({ error: "popup_navigation_failed" });
+        return;
+      }
+    }
+    timer = window.setInterval(() => {
+      if (popup.closed && closeTimer === void 0) {
+        window.clearInterval(timer);
+        closeTimer = window.setTimeout(
+          () => finish({ error: "popup_closed" }),
+          POPUP_CLOSE_GRACE_MS
+        );
+      }
+    }, 200);
+    try {
+      popup.focus();
+    } catch {
+    }
+  }
+}
+class TelegramLoginService {
+  constructor() {
+    __publicField(this, "miniAppLogin", new MiniAppTelegramLogin());
+    __publicField(this, "loading");
+    __publicField(this, "browserLogin");
+  }
+  forBrowser() {
+    this.browserLogin ?? (this.browserLogin = new BrowserTelegramLogin());
+    return this.browserLogin;
+  }
+  reserveBrowserPopup() {
+    var _a2;
+    if (telegramMiniAppService.isInTelegramMiniApp() || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) === "function") {
+      return void 0;
+    }
+    return this.forBrowser().openPopup();
+  }
+  load() {
+    var _a2, _b2;
+    if (telegramMiniAppService.isInTelegramMiniApp())
+      return Promise.resolve(this.miniAppLogin);
+    if (typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function") {
+      return Promise.resolve(this.forBrowser());
+    }
+    if ((_b2 = window.Telegram) == null ? void 0 : _b2.Login) return Promise.resolve(window.Telegram.Login);
+    if (this.loading) return this.loading;
+    this.loading = new Promise((resolve, reject) => {
+      var _a3;
+      const miniAppBridge = (_a3 = window.Telegram) == null ? void 0 : _a3.WebView;
+      const script = document.createElement("script");
+      script.src = SDK_URL;
+      script.async = true;
+      const timeout2 = window.setTimeout(() => fail(), 15e3);
+      const fail = () => {
+        window.clearTimeout(timeout2);
+        script.remove();
+        this.loading = void 0;
+        reject(
+          new Error(
+            "Couldn't load Telegram. Check your connection and try again."
+          )
+        );
+      };
+      script.onerror = fail;
+      script.onload = () => {
+        var _a4, _b3;
+        window.clearTimeout(timeout2);
+        const loginBridge = (_a4 = window.Telegram) == null ? void 0 : _a4.WebView;
+        if (miniAppBridge && loginBridge && loginBridge !== miniAppBridge) {
+          const receiveLogin = loginBridge.receiveEvent.bind(loginBridge);
+          loginBridge.receiveEvent = (type, data) => {
+            if (type.startsWith("oauth_")) receiveLogin(type, data);
+            else miniAppBridge.receiveEvent(type, data);
+          };
+        }
+        if ((_b3 = window.Telegram) == null ? void 0 : _b3.Login) resolve(window.Telegram.Login);
+        else fail();
+      };
+      document.head.appendChild(script);
+    });
+    return this.loading;
+  }
+}
+const telegramLoginService = new TelegramLoginService();
+class TelegramSessionService {
+  constructor() {
+    __publicField(this, "storage", new IdbStorage({ dbName: "chillpong-telegram" }));
+  }
+  async prepare() {
+    const key = await ECDSAKeyIdentity.generate();
+    const actor = await createActorWithConfig(createActor, {
+      agentOptions: { identity: key }
+    });
+    return { key, actor, request: await actor.startTelegramSignIn() };
+  }
+  async complete(prepared, token) {
+    const grant = await prepared.actor.completeTelegramSignIn(
+      token,
+      prepared.key.getPublicKey().toDer()
+    );
+    return this.finish(prepared, grant);
+  }
+  async completeMiniApp(prepared, fields) {
+    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
+      fields,
+      prepared.key.getPublicKey().toDer()
+    );
+    return grant ? this.finish(prepared, grant) : null;
+  }
+  async finish({ key, actor }, grant) {
+    const publicKey = key.getPublicKey().toDer();
+    const signature = await actor.getTelegramSignInSignature().catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1e3));
+      return actor.getTelegramSignInSignature();
+    });
+    const chain2 = DelegationChain.fromDelegations(
+      [
+        {
+          delegation: new Delegation(publicKey, grant.expiration, [
+            grant.target
+          ]),
+          signature
+        }
+      ],
+      grant.publicKey
+    );
+    const memberId = grant.memberId.toText();
+    return this.withPersistence(key, chain2, memberId, "telegram");
+  }
+  async withPersistence(key, chain2, memberId, method) {
+    const session = await this.connect(key, chain2, memberId, method);
+    const saved = {
+      key: key.getKeyPair(),
+      chain: JSON.stringify(chain2.toJSON()),
+      memberId,
+      method
+    };
+    return {
+      ...session,
+      persist: () => this.storage.set("session", saved).catch(() => void 0)
+    };
+  }
+  async restore() {
+    try {
+      const saved = await this.storage.get("session");
+      if (!saved) return null;
+      const chain2 = DelegationChain.fromJSON(saved.chain);
+      if (!isDelegationValid(chain2)) {
+        return null;
+      }
+      return await this.connect(
+        await ECDSAKeyIdentity.fromKeyPair(saved.key),
+        chain2,
+        saved.memberId,
+        saved.method ?? "telegram"
+      );
+    } catch {
+      return null;
+    }
+  }
+  async connect(key, chain2, memberId, method) {
+    var _a2;
+    const { backend_canister_id: scope } = await loadConfig();
+    if (!isDelegationValid(chain2, { scope }))
+      throw new Error("Invalid Telegram session");
+    const identity = DelegationIdentity.fromDelegation(key, chain2);
+    const deviceKey = key.getPublicKey().toDer();
+    const delegatedKey = (_a2 = chain2.delegations.at(-1)) == null ? void 0 : _a2.delegation.pubkey;
+    if ((delegatedKey == null ? void 0 : delegatedKey.length) !== deviceKey.length || !delegatedKey.every((value, index2) => value === deviceKey[index2])) {
+      throw new Error("The sign-in delegation belongs to another device");
+    }
+    const actor = await createActorWithConfig(createActor, {
+      agentOptions: { identity }
+    });
+    const profile = await actor.getCallerProfile();
+    if (method === "telegram" ? (profile == null ? void 0 : profile.id.toText()) !== memberId : identity.getPrincipal().toText() !== memberId) {
+      throw new Error("Invalid sign-in session");
+    }
+    const expiresAt = Number(
+      Math.min(
+        ...chain2.delegations.map(
+          ({ delegation }) => Number(delegation.expiration / 1000000n)
+        )
+      )
+    );
+    return { identity, actor, profile, expiresAt, memberId, method };
+  }
+  clear() {
+    return this.storage.remove("session").catch(() => void 0);
+  }
+}
+const telegramSessionService = new TelegramSessionService();
+const approvalWindowMs = 12e4;
+function usableTelegramPreparation(preparation) {
+  return preparation && remainingTime(preparation) > Date.now() ? preparation : void 0;
+}
+function remainingTime([prepared]) {
+  return Number(prepared.request.expiresAt / 1000000n) - approvalWindowMs;
+}
+async function prepareTelegram() {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.all([
+        telegramSessionService.prepare(),
+        telegramLoginService.load()
+      ]),
+      new Promise((_2, reject) => {
+        timer = window.setTimeout(
+          () => reject(new Error("Telegram sign-in timed out")),
+          25e3
+        );
+      })
+    ]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+const telegramSignInQuery = queryOptions({
+  queryKey: ["telegramSignIn"],
+  queryFn: prepareTelegram,
+  networkMode: "always",
+  retry: false,
+  gcTime: 3e5,
+  staleTime: ({ state }) => state.data ? Math.max(0, remainingTime(state.data) - state.dataUpdatedAt) : 0
+});
 const SessionContext = reactExports.createContext(null);
 function useActor(factory) {
   const fallback = useActor$1(factory);
@@ -37165,14 +37896,16 @@ class AuthService {
 }
 const authService = new AuthService();
 function useAuth() {
+  var _a2;
   const ii = useInternetIdentity();
   const state = reactExports.useContext(SessionContext);
   const session = state == null ? void 0 : state.session;
+  const isTelegram = !!session && session.method !== "internetIdentity";
   const identity = (session == null ? void 0 : session.identity) ?? ii.identity;
   const isAuthenticated = !!session || ii.isAuthenticated;
   const { actor, isFetching } = useActor(createActor);
   const queryClient = useQueryClient();
-  const principal = (session == null ? void 0 : session.profile.id.toString()) ?? (identity == null ? void 0 : identity.getPrincipal().toString()) ?? null;
+  const principal = (session == null ? void 0 : session.memberId) ?? ((_a2 = session == null ? void 0 : session.profile) == null ? void 0 : _a2.id.toString()) ?? (identity == null ? void 0 : identity.getPrincipal().toString()) ?? null;
   const profileQuery = useQuery({
     queryKey: ["profile", principal],
     queryFn: async () => {
@@ -37192,10 +37925,10 @@ function useAuth() {
   const bootstrappedRef = reactExports.useRef(false);
   const logout = (state == null ? void 0 : state.logout) ?? ii.clear;
   reactExports.useEffect(() => {
-    if (session && profileQuery.data === null) logout();
-  }, [session, profileQuery.data, logout]);
+    if (isTelegram && profileQuery.data === null) logout();
+  }, [isTelegram, profileQuery.data, logout]);
   reactExports.useEffect(() => {
-    if (session || !actor || isFetching || !isAuthenticated) {
+    if (isTelegram || !actor || isFetching || !isAuthenticated) {
       bootstrappedRef.current = false;
       return;
     }
@@ -37210,13 +37943,16 @@ function useAuth() {
     return () => {
       cancelled = true;
     };
-  }, [actor, isFetching, isAuthenticated, queryClient, session]);
+  }, [actor, isFetching, isAuthenticated, queryClient, isTelegram]);
   return {
     identity,
     principal,
     login: (state == null ? void 0 : state.login) ?? ii.login,
+    prepareSignIn: !isAuthenticated && !ii.isInitializing && !(state == null ? void 0 : state.restoring) ? () => {
+      void queryClient.prefetchQuery(telegramSignInQuery);
+    } : void 0,
     logout,
-    isTelegram: !!session,
+    isTelegram,
     isAuthenticated,
     isInitializing: ii.isInitializing || !!(state == null ? void 0 : state.restoring),
     isLoggingIn: ii.isLoggingIn,
@@ -45935,6 +46671,7 @@ function Header({ onOpenSidebar }) {
     isLoggingIn,
     profile,
     login,
+    prepareSignIn,
     isAdmin,
     principal
   } = useAuth();
@@ -46071,6 +46808,8 @@ function Header({ onOpenSidebar }) {
               type: "button",
               className: "btn btn-ghost btn-sm gap-2",
               onClick: () => login(),
+              onPointerEnter: prepareSignIn,
+              onFocus: prepareSignIn,
               disabled: isInitializing || isLoggingIn,
               "data-ocid": "sign_in_button",
               children: [
@@ -46094,6 +46833,7 @@ function Sidebar({ onNavigate }) {
     isInitializing,
     isLoggingIn,
     login,
+    prepareSignIn,
     logout
   } = useAuth();
   const items = [
@@ -46193,6 +46933,8 @@ function Sidebar({ onNavigate }) {
                 onNavigate();
               },
               disabled: isInitializing || isLoggingIn,
+              onPointerEnter: prepareSignIn,
+              onFocus: prepareSignIn,
               "data-ocid": isAuthenticated ? "layout.sidebar_logout" : "layout.sidebar_login",
               children: [
                 isAuthenticated ? /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { className: "size-4" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(LogIn, { className: "size-4" }),
@@ -50007,483 +50749,6 @@ function PlayersPage() {
     ] })
   ] });
 }
-const TELEGRAM_WEB_ORIGIN = "https://web.telegram.org";
-const CLUB_BACKGROUND = "#101010";
-const LAUNCH_KEY = "chillpong.telegram.layout";
-class TelegramMiniAppService {
-  constructor() {
-    __publicField(this, "initialized", false);
-    // The router can remove launch parameters when opening a shared bracket URL.
-    __publicField(this, "launch", this.initialLaunch());
-    // Capture before the router removes the launch hash. Never cache proof in storage.
-    __publicField(this, "launchData", typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData"));
-  }
-  signInFields() {
-    var _a2, _b2;
-    if (!this.isInTelegramMiniApp()) return null;
-    const raw = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.initData) || this.launchData;
-    if (!raw || raw.length > 32768) return null;
-    const fields = new URLSearchParams(raw);
-    if (!fields.has("signature") || !fields.has("user") || !fields.has("auth_date"))
-      return null;
-    fields.delete("hash");
-    return Array.from(fields.entries());
-  }
-  initialLaunch() {
-    var _a2, _b2;
-    const launch = this.readLaunchParameters();
-    if (typeof window === "undefined" || typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function")
-      return launch;
-    try {
-      if (this.hasLaunchContext(launch)) {
-        sessionStorage.setItem(LAUNCH_KEY, JSON.stringify(launch));
-        return launch;
-      }
-      const navigation = (_b2 = performance.getEntriesByType) == null ? void 0 : _b2.call(performance, "navigation")[0];
-      if ((navigation == null ? void 0 : navigation.type) === "reload") {
-        const saved = JSON.parse(sessionStorage.getItem(LAUNCH_KEY) ?? "null");
-        if (this.hasLaunchContext(saved)) return saved;
-      }
-      sessionStorage.removeItem(LAUNCH_KEY);
-    } catch {
-    }
-    return launch;
-  }
-  /** UI environment detection only; account authentication still uses verified proofs. */
-  isInTelegramMiniApp() {
-    var _a2, _b2, _c2;
-    if (typeof window === "undefined") return false;
-    if (this.hasLaunchContext((_a2 = window.Telegram) == null ? void 0 : _a2.WebApp)) return true;
-    const current = this.readLaunchParameters();
-    if (!this.hasLaunchContext({
-      version: current.version ?? this.launch.version,
-      platform: current.platform ?? this.launch.platform
-    }))
-      return false;
-    return typeof ((_b2 = window.TelegramWebviewProxy) == null ? void 0 : _b2.postEvent) === "function" || typeof ((_c2 = window.external) == null ? void 0 : _c2.notify) === "function" || window.parent !== window;
-  }
-  readLaunchParameters() {
-    if (typeof window === "undefined") return {};
-    const parameters = new URLSearchParams(window.location.hash.slice(1));
-    return {
-      version: parameters.get("tgWebAppVersion") ?? void 0,
-      platform: parameters.get("tgWebAppPlatform") ?? void 0
-    };
-  }
-  hasLaunchContext(context) {
-    var _a2;
-    return /^\d+\.\d+(?:\.\d+)?$/.test((context == null ? void 0 : context.version) ?? "") && !!((_a2 = context == null ? void 0 : context.platform) == null ? void 0 : _a2.trim()) && context.platform.trim() !== "unknown";
-  }
-  supports(major, minor = 0) {
-    var _a2, _b2;
-    const version = ((_b2 = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp) == null ? void 0 : _b2.version) ?? this.readLaunchParameters().version ?? this.launch.version;
-    if (!version) return false;
-    const [currentMajor, currentMinor] = version.split(".").map(Number);
-    return currentMajor > major || currentMajor === major && currentMinor >= minor;
-  }
-  /** Run once per document so navigation never undoes a user's choice to collapse. */
-  initialize() {
-    var _a2, _b2, _c2, _d2, _e2;
-    if (this.initialized || !this.isInTelegramMiniApp()) return;
-    this.initialized = true;
-    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    const fullscreen = this.supports(8);
-    const platform = (app == null ? void 0 : app.platform) ?? this.readLaunchParameters().platform ?? this.launch.platform;
-    const setMobileFullscreen = (active) => {
-      const root2 = document.documentElement;
-      if (active && (platform === "ios" || (platform == null ? void 0 : platform.startsWith("android"))))
-        root2.dataset.telegramFullscreen = platform;
-      else delete root2.dataset.telegramFullscreen;
-    };
-    if (fullscreen) {
-      document.documentElement.dataset.telegramMiniApp = "";
-      setMobileFullscreen(true);
-      if (app) {
-        const syncFullscreen = () => setMobileFullscreen(!!app.isFullscreen);
-        (_b2 = app.onEvent) == null ? void 0 : _b2.call(app, "fullscreenChanged", syncFullscreen);
-        (_c2 = app.onEvent) == null ? void 0 : _c2.call(app, "fullscreenFailed", syncFullscreen);
-      } else this.listenForInsets(setMobileFullscreen);
-    }
-    const send = (event, action, data) => {
-      try {
-        if (action) action.call(app);
-        else this.postEvent(event, data);
-      } catch {
-        if (event === "web_app_request_fullscreen") setMobileFullscreen(false);
-      }
-    };
-    if (fullscreen) {
-      const color = { color: CLUB_BACKGROUND };
-      send(
-        "web_app_set_header_color",
-        (_d2 = app == null ? void 0 : app.setHeaderColor) == null ? void 0 : _d2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-      send(
-        "web_app_set_background_color",
-        (_e2 = app == null ? void 0 : app.setBackgroundColor) == null ? void 0 : _e2.bind(app, CLUB_BACKGROUND),
-        color
-      );
-    }
-    if (this.supports(7, 7) && (app == null ? void 0 : app.isVerticalSwipesEnabled) !== false) {
-      send("web_app_setup_swipe_behavior", app == null ? void 0 : app.disableVerticalSwipes, {
-        allow_vertical_swipe: false
-      });
-    }
-    send("web_app_ready", app == null ? void 0 : app.ready);
-    if (!(app == null ? void 0 : app.isExpanded) && !(app == null ? void 0 : app.isFullscreen))
-      send("web_app_expand", app == null ? void 0 : app.expand);
-    if (fullscreen && !(app == null ? void 0 : app.isFullscreen)) {
-      send("web_app_request_fullscreen", app == null ? void 0 : app.requestFullscreen);
-    }
-    if (fullscreen && !app) {
-      send("web_app_request_safe_area");
-      send("web_app_request_content_safe_area");
-    }
-  }
-  listenForInsets(setFullscreen) {
-    const receiveEvent = (type, data) => {
-      if (!data || typeof data !== "object") return;
-      if (type === "fullscreen_changed" && "is_fullscreen" in data && typeof data.is_fullscreen === "boolean") {
-        setFullscreen(data.is_fullscreen);
-        return;
-      }
-      if (type === "fullscreen_failed" && "error" in data) {
-        setFullscreen(data.error === "ALREADY_FULLSCREEN");
-        return;
-      }
-      if (type !== "safe_area_changed" && type !== "content_safe_area_changed")
-        return;
-      const prefix2 = type === "safe_area_changed" ? "--tg-safe-area-inset-" : "--tg-content-safe-area-inset-";
-      for (const edge of ["top", "right", "bottom", "left"]) {
-        const value = data[edge];
-        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
-          document.documentElement.style.setProperty(
-            prefix2 + edge,
-            `${value}px`
-          );
-        }
-      }
-    };
-    if (window.parent !== window) {
-      window.addEventListener("message", (event) => {
-        if (event.origin !== TELEGRAM_WEB_ORIGIN || event.source !== window.parent)
-          return;
-        try {
-          const message = JSON.parse(event.data);
-          receiveEvent(message.eventType, message.eventData);
-        } catch {
-        }
-      });
-      return;
-    }
-    const listen = (bridge) => {
-      const previous = bridge.receiveEvent;
-      bridge.receiveEvent = (type, data) => {
-        receiveEvent(type, data);
-        previous.call(bridge, type, data);
-      };
-    };
-    window.Telegram ?? (window.Telegram = {});
-    const telegram = window.Telegram;
-    if (telegram.WebView) listen(telegram.WebView);
-    else telegram.WebView = { receiveEvent };
-    if (window.TelegramGameProxy) listen(window.TelegramGameProxy);
-    else window.TelegramGameProxy = { receiveEvent };
-  }
-  requestOAuth(url) {
-    this.postEvent("oauth_request", url ? { url } : {});
-  }
-  openProfileInBrowser() {
-    var _a2;
-    if (!this.isInTelegramMiniApp()) return false;
-    const url = new URL("/profile", window.location.origin).href;
-    const app = (_a2 = window.Telegram) == null ? void 0 : _a2.WebApp;
-    try {
-      if (app == null ? void 0 : app.openLink) app.openLink(url);
-      else if (this.supports(6, 1))
-        this.postEvent("web_app_open_link", { url });
-      else return false;
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  // iOS can deliver replies through TelegramGameProxy, Android through
-  // Telegram.WebView. Subscribe only for this approval and preserve the
-  // existing SDK and layout handlers on both transports.
-  onOAuthEvent(receive) {
-    if (window.parent !== window) {
-      const listen = (event) => {
-        var _a2;
-        if (event.source !== window.parent || event.origin !== TELEGRAM_WEB_ORIGIN)
-          return;
-        try {
-          const message = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-          if ((_a2 = message == null ? void 0 : message.eventType) == null ? void 0 : _a2.startsWith("oauth_"))
-            receive(message.eventType, message.eventData);
-        } catch {
-        }
-      };
-      window.addEventListener("message", listen);
-      return () => window.removeEventListener("message", listen);
-    }
-    window.Telegram ?? (window.Telegram = {});
-    const telegram = window.Telegram;
-    const web = telegram.WebView;
-    const game = window.TelegramGameProxy;
-    const wrap2 = (previous) => ({
-      receiveEvent(type, data) {
-        if (type.startsWith("oauth_")) receive(type, data);
-        else previous == null ? void 0 : previous.receiveEvent(type, data);
-      }
-    });
-    const webReceiver = wrap2(web);
-    const gameReceiver = wrap2(game);
-    telegram.WebView = webReceiver;
-    window.TelegramGameProxy = gameReceiver;
-    return () => {
-      if (telegram.WebView === webReceiver) telegram.WebView = web;
-      if (window.TelegramGameProxy === gameReceiver)
-        window.TelegramGameProxy = game;
-    };
-  }
-  postEvent(eventType, eventData = "") {
-    const proxy = window.TelegramWebviewProxy;
-    if (typeof (proxy == null ? void 0 : proxy.postEvent) === "function") {
-      proxy.postEvent(eventType, JSON.stringify(eventData));
-      return;
-    }
-    const payload = JSON.stringify({ eventType, eventData });
-    const external = window.external;
-    if (typeof (external == null ? void 0 : external.notify) === "function") external.notify(payload);
-    else if (window.parent !== window)
-      window.parent.postMessage(payload, TELEGRAM_WEB_ORIGIN);
-  }
-}
-const telegramMiniAppService = new TelegramMiniAppService();
-const TELEGRAM_ORIGIN = "https://oauth.telegram.org";
-const SDK_URL = "https://oauth.telegram.org/js/telegram-login.js?6";
-const POPUP_CLOSE_GRACE_MS = 1e3;
-class MiniAppTelegramLogin {
-  constructor() {
-    __publicField(this, "dispose");
-  }
-  close() {
-    var _a2;
-    (_a2 = this.dispose) == null ? void 0 : _a2.call(this);
-    this.dispose = void 0;
-  }
-  auth(options, callback) {
-    this.close();
-    const controller = new AbortController();
-    const { signal } = controller;
-    let stage = "probe";
-    const finish = (result) => {
-      if (signal.aborted) return;
-      this.close();
-      callback(result);
-    };
-    const request2 = async (params) => {
-      const response = await fetch(`${TELEGRAM_ORIGIN}/inapp?${params}`, {
-        signal,
-        cache: "no-store",
-        redirect: "error"
-      });
-      if (!response.ok) throw new Error("Telegram authorization failed");
-      return response.json();
-    };
-    const receive = async (type, data) => {
-      if (signal.aborted) return;
-      if (type === "oauth_result_failed") return finish({ error: "cancelled" });
-      if (type === "oauth_supported" && stage === "probe") {
-        window.clearTimeout(probe);
-        stage = "request";
-        const { url } = await request2(
-          new URLSearchParams({
-            scope: ["openid", ...options.scope].join(" "),
-            origin: window.location.origin,
-            client_id: String(options.client_id),
-            response_type: "id_token",
-            nonce: options.nonce
-          })
-        );
-        if (signal.aborted) return;
-        const link = new URL(url);
-        if (!(link.origin === "https://t.me" && link.pathname === "/oauth" || link.protocol === "tg:" && (link.hostname === "oauth" || link.hostname === "resolve" && link.searchParams.get("domain") === "oauth"))) {
-          return finish({ error: "invalid_oauth_link" });
-        }
-        stage = "approval";
-        telegramMiniAppService.requestOAuth(url);
-      } else if (type === "oauth_result_confirmed" && stage === "approval") {
-        stage = "exchange";
-        const payload = typeof data === "string" ? JSON.parse(data) : data;
-        const code = new URL(payload.result_url).searchParams.get("token");
-        if (!code) return finish({ error: "missing_token" });
-        const { result } = await request2(new URLSearchParams({ code }));
-        finish(
-          typeof result === "string" && result ? { id_token: result } : { error: "missing_id_token" }
-        );
-      }
-    };
-    const unsubscribe = telegramMiniAppService.onOAuthEvent((type, data) => {
-      void receive(type, data).catch(() => finish({ error: "oauth_failed" }));
-    });
-    const probe = window.setTimeout(
-      () => finish({ error: "oauth_unsupported" }),
-      2500
-    );
-    this.dispose = () => {
-      controller.abort();
-      window.clearTimeout(probe);
-      unsubscribe();
-    };
-    try {
-      telegramMiniAppService.requestOAuth();
-    } catch {
-      finish({ error: "oauth_unsupported" });
-    }
-  }
-}
-class BrowserTelegramLogin {
-  constructor() {
-    __publicField(this, "dispose");
-  }
-  close() {
-    const cleanup = this.dispose;
-    this.dispose = void 0;
-    cleanup == null ? void 0 : cleanup();
-  }
-  auth(options, callback) {
-    this.close();
-    const url = new URL("/auth", TELEGRAM_ORIGIN);
-    url.search = new URLSearchParams({
-      response_type: "post_message",
-      client_id: String(options.client_id),
-      origin: window.location.origin,
-      // The registered callback is shared by linking and login from any route.
-      redirect_uri: new URL("/profile", window.location.origin).href,
-      scope: ["openid", ...options.scope].join(" "),
-      nonce: options.nonce,
-      lang: options.lang
-    }).toString();
-    const popup = window.open(
-      url.href,
-      "chillpong_telegram_link",
-      "popup=yes,width=550,height=650"
-    );
-    if (!popup) throw new Error("Telegram popup was blocked");
-    let pending = true;
-    let timer;
-    let closeTimer;
-    const finish = (result) => {
-      if (!pending) return;
-      this.close();
-      callback(result);
-    };
-    const onMessage = (event) => {
-      if (event.origin !== TELEGRAM_ORIGIN || event.source !== popup) return;
-      let data = event.data;
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          return;
-        }
-      }
-      if (!data || typeof data !== "object") return;
-      const result = data;
-      if (result.event !== "auth_result") return;
-      if (typeof result.error === "string" && result.error) {
-        finish({ error: result.error });
-      } else if (typeof result.result === "string" && result.result) {
-        finish({ id_token: result.result });
-      } else if (result.result && typeof result.result === "object") {
-        finish({ error: "legacy_login" });
-      } else {
-        finish({ error: "missing_id_token" });
-      }
-    };
-    this.dispose = () => {
-      pending = false;
-      window.clearInterval(timer);
-      window.clearTimeout(closeTimer);
-      window.removeEventListener("message", onMessage);
-      try {
-        popup.close();
-      } catch {
-      }
-    };
-    window.addEventListener("message", onMessage);
-    timer = window.setInterval(() => {
-      if (popup.closed && closeTimer === void 0) {
-        window.clearInterval(timer);
-        closeTimer = window.setTimeout(
-          () => finish({ error: "popup_closed" }),
-          POPUP_CLOSE_GRACE_MS
-        );
-      }
-    }, 200);
-    try {
-      popup.focus();
-    } catch {
-    }
-  }
-}
-class TelegramLoginService {
-  constructor() {
-    __publicField(this, "miniAppLogin", new MiniAppTelegramLogin());
-    __publicField(this, "loading");
-    __publicField(this, "browserLogin");
-  }
-  load() {
-    var _a2, _b2;
-    if (telegramMiniAppService.isInTelegramMiniApp())
-      return Promise.resolve(this.miniAppLogin);
-    if (typeof ((_a2 = window.TelegramWebviewProxy) == null ? void 0 : _a2.postEvent) !== "function") {
-      this.browserLogin ?? (this.browserLogin = new BrowserTelegramLogin());
-      return Promise.resolve(this.browserLogin);
-    }
-    if ((_b2 = window.Telegram) == null ? void 0 : _b2.Login) return Promise.resolve(window.Telegram.Login);
-    if (this.loading) return this.loading;
-    this.loading = new Promise((resolve, reject) => {
-      var _a3;
-      const miniAppBridge = (_a3 = window.Telegram) == null ? void 0 : _a3.WebView;
-      const script = document.createElement("script");
-      script.src = SDK_URL;
-      script.async = true;
-      const timeout2 = window.setTimeout(() => fail(), 15e3);
-      const fail = () => {
-        window.clearTimeout(timeout2);
-        script.remove();
-        this.loading = void 0;
-        reject(
-          new Error(
-            "Couldn't load Telegram. Check your connection and try again."
-          )
-        );
-      };
-      script.onerror = fail;
-      script.onload = () => {
-        var _a4, _b3;
-        window.clearTimeout(timeout2);
-        const loginBridge = (_a4 = window.Telegram) == null ? void 0 : _a4.WebView;
-        if (miniAppBridge && loginBridge && loginBridge !== miniAppBridge) {
-          const receiveLogin = loginBridge.receiveEvent.bind(loginBridge);
-          loginBridge.receiveEvent = (type, data) => {
-            if (type.startsWith("oauth_")) receiveLogin(type, data);
-            else miniAppBridge.receiveEvent(type, data);
-          };
-        }
-        if ((_b3 = window.Telegram) == null ? void 0 : _b3.Login) resolve(window.Telegram.Login);
-        else fail();
-      };
-      document.head.appendChild(script);
-    });
-    return this.loading;
-  }
-}
-const telegramLoginService = new TelegramLoginService();
 function TelegramLink({
   actor,
   principal
@@ -55371,174 +55636,356 @@ const router = createRouter({
 function App() {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(RouterProvider, { router });
 }
-class TelegramSessionService {
-  constructor() {
-    __publicField(this, "storage", new IdbStorage({ dbName: "chillpong-telegram" }));
+function hex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    ""
+  );
+}
+class BrowserSignInService {
+  prepare() {
+    return ECDSAKeyIdentity.generate();
   }
-  async prepare() {
+  approvalUrl(device, method, language2) {
+    const url = new URL("/authorize-device", window.location.origin);
+    url.hash = new URLSearchParams({
+      device: hex(device.getPublicKey().toDer()),
+      method,
+      language: language2
+    }).toString();
+    return url;
+  }
+  readRequest() {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const device = params.get("device");
+    const method = params.get("method");
+    if (!device || !/^[a-f0-9]{182}$/.test(device)) return null;
+    if (method !== "telegram" && method !== "internetIdentity") return null;
+    const key = Uint8Array.from(
+      device.match(/../g),
+      (byte) => Number.parseInt(byte, 16)
+    );
+    return { key, method, language: params.get("language") };
+  }
+  async prepareInternetIdentity() {
+    const config = await loadConfig();
+    return new Signer({
+      transport: new PostMessageTransport({
+        url: new URL("/authorize", "https://id.ai/authorize").href
+      }),
+      derivationOrigin: config.ii_derivation_origin
+    });
+  }
+  async signInWithInternetIdentity(signer) {
+    await signer.openChannel();
     const key = await ECDSAKeyIdentity.generate();
-    const actor = await createActorWithConfig(createActor, {
-      agentOptions: { identity: key }
+    const chain2 = await signer.requestDelegation({
+      publicKey: key.getPublicKey(),
+      maxTimeToLive: 28800000000000n
     });
-    return { key, actor, request: await actor.startTelegramSignIn() };
+    return DelegationIdentity.fromDelegation(key, chain2);
   }
-  async complete(prepared, token) {
-    const grant = await prepared.actor.completeTelegramSignIn(
-      token,
-      prepared.key.getPublicKey().toDer()
+  async approve(identity, deviceKey, method) {
+    const config = await loadConfig();
+    const target = Principal$1.fromText(config.backend_canister_id);
+    const chain2 = await DelegationChain.create(
+      identity,
+      { toDer: () => deviceKey },
+      new Date(Date.now() + 8 * 60 * 60 * 1e3),
+      { previous: identity.getDelegation(), targets: [target] }
     );
-    return this.finish(prepared, grant);
-  }
-  async completeMiniApp(prepared, fields) {
-    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
-      fields,
-      prepared.key.getPublicKey().toDer()
-    );
-    return grant ? this.finish(prepared, grant) : null;
-  }
-  async finish({ key, actor }, grant) {
-    const publicKey = key.getPublicKey().toDer();
-    const signature = await actor.getTelegramSignInSignature().catch(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1e3));
-      return actor.getTelegramSignInSignature();
-    });
-    const chain2 = DelegationChain.fromDelegations(
-      [
-        {
-          delegation: new Delegation(publicKey, grant.expiration, [
-            grant.target
-          ]),
-          signature
-        }
-      ],
-      grant.publicKey
-    );
-    const memberId = grant.memberId.toText();
-    const session = await this.connect(key, chain2, memberId);
-    const saved = {
-      key: key.getKeyPair(),
-      chain: JSON.stringify(chain2.toJSON()),
-      memberId
-    };
-    return {
-      ...session,
-      persist: () => this.storage.set("session", saved).catch(() => void 0)
-    };
-  }
-  async restore() {
-    try {
-      const saved = await this.storage.get("session");
-      if (!saved) return null;
-      const chain2 = DelegationChain.fromJSON(saved.chain);
-      if (!isDelegationValid(chain2)) {
-        return null;
-      }
-      return await this.connect(
-        await ECDSAKeyIdentity.fromKeyPair(saved.key),
-        chain2,
-        saved.memberId
-      );
-    } catch {
-      return null;
-    }
-  }
-  async connect(key, chain2, memberId) {
-    const { backend_canister_id: scope } = await loadConfig();
-    if (!isDelegationValid(chain2, { scope }))
-      throw new Error("Invalid Telegram session");
-    const identity = DelegationIdentity.fromDelegation(key, chain2);
+    const code = hex(crypto.getRandomValues(new Uint8Array(6)));
     const actor = await createActorWithConfig(createActor, {
       agentOptions: { identity }
     });
-    const profile = await actor.getCallerProfile();
-    if (!profile || profile.id.toText() !== memberId) {
-      throw new Error("Invalid Telegram session");
+    if (method === "internetIdentity") {
+      await actor._initialize_access_control();
     }
-    const expiresAt = Number(
-      chain2.delegations[0].delegation.expiration / 1000000n
+    await actor.approveBrowserSignIn(
+      deviceKey,
+      code,
+      JSON.stringify(chain2.toJSON())
     );
-    return { identity, actor, profile, expiresAt };
+    return code;
   }
-  clear() {
-    return this.storage.remove("session").catch(() => void 0);
+  async redeem(device, code, method) {
+    const actor = await createActorWithConfig(createActor, {
+      agentOptions: { identity: device }
+    });
+    const grant = await actor.readBrowserSignIn(code);
+    if (!grant || grant.telegram !== (method === "telegram")) return null;
+    return telegramSessionService.withPersistence(
+      device,
+      DelegationChain.fromJSON(grant.chain),
+      grant.memberId.toText(),
+      method
+    );
   }
 }
-const telegramSessionService = new TelegramSessionService();
-async function prepareTelegram() {
-  let timer;
-  try {
-    return await Promise.race([
-      Promise.all([
-        telegramSessionService.prepare(),
-        telegramLoginService.load()
-      ]),
-      new Promise((_2, reject) => {
-        timer = window.setTimeout(
-          () => reject(new Error("Telegram sign-in timed out")),
-          25e3
-        );
-      })
-    ]);
-  } finally {
-    window.clearTimeout(timer);
+const browserSignInService = new BrowserSignInService();
+function BrowserSignInPage() {
+  const [locationHash, setLocationHash] = reactExports.useState(window.location.hash);
+  reactExports.useEffect(() => {
+    const update = () => setLocationHash(window.location.hash);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(BrowserApproval, {}, locationHash);
+}
+function BrowserApproval() {
+  var _a2;
+  const { t, language: language2 } = useI18n();
+  const [request2] = reactExports.useState(() => browserSignInService.readRequest());
+  const [code, setCode] = reactExports.useState("");
+  const [busy, setBusy] = reactExports.useState(false);
+  const [error, setError] = reactExports.useState(false);
+  const attempt = reactExports.useRef(0);
+  const timer = reactExports.useRef(void 0);
+  const prepared = useQuery({
+    queryKey: ["approveDevice", request2 == null ? void 0 : request2.method],
+    enabled: !!request2,
+    networkMode: "always",
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    queryFn: async () => (request2 == null ? void 0 : request2.method) === "telegram" ? { telegram: await telegramSessionService.prepare() } : {
+      internetIdentity: await browserSignInService.prepareInternetIdentity()
+    }
+  });
+  reactExports.useEffect(() => {
+    if ((request2 == null ? void 0 : request2.language) === "en" || (request2 == null ? void 0 : request2.language) === "ru" || (request2 == null ? void 0 : request2.language) === "ka")
+      setLanguage(request2.language);
+  }, [request2]);
+  const signer = (_a2 = prepared.data) == null ? void 0 : _a2.internetIdentity;
+  reactExports.useEffect(
+    () => () => {
+      attempt.current++;
+      window.clearTimeout(timer.current);
+      telegramLoginService.forBrowser().close();
+      void (signer == null ? void 0 : signer.closeChannel().catch(() => void 0));
+    },
+    [signer]
+  );
+  function approve() {
+    if (!request2 || !prepared.data || busy) return;
+    setBusy(true);
+    setError(false);
+    const current = ++attempt.current;
+    const failed = () => {
+      if (attempt.current !== current) return;
+      attempt.current++;
+      window.clearTimeout(timer.current);
+      telegramLoginService.forBrowser().close();
+      void (signer == null ? void 0 : signer.closeChannel().catch(() => void 0));
+      setBusy(false);
+      setError(true);
+    };
+    timer.current = window.setTimeout(failed, 12e4);
+    const finish = async (identity) => {
+      if (attempt.current !== current) return;
+      const approval = await browserSignInService.approve(
+        identity,
+        request2.key,
+        request2.method
+      );
+      if (attempt.current !== current) return;
+      window.clearTimeout(timer.current);
+      setCode(approval);
+      setBusy(false);
+    };
+    try {
+      if (signer) {
+        void browserSignInService.signInWithInternetIdentity(signer).then(finish).catch(failed);
+        return;
+      }
+      const challenge = prepared.data.telegram;
+      if (!challenge) return failed();
+      if (Number(challenge.request.expiresAt / 1000000n) <= Date.now()) {
+        void prepared.refetch();
+        return failed();
+      }
+      telegramLoginService.forBrowser().auth(
+        {
+          client_id: Number(challenge.request.clientId),
+          nonce: challenge.request.nonce,
+          scope: ["profile"],
+          lang: language2
+        },
+        (result) => {
+          if (result.error || !result.id_token) {
+            failed();
+            return;
+          }
+          void telegramSessionService.complete(challenge, result.id_token).then((session) => finish(session.identity)).catch(() => {
+            void prepared.refetch();
+            failed();
+          });
+        }
+      );
+    } catch {
+      failed();
+    }
   }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "club-page mx-auto max-w-lg space-y-5 px-5 py-12", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: "/logo.jpg", alt: "ChillPong", className: "size-16 rounded-full" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "font-display text-3xl font-bold", children: t("Approve Mini App sign-in") }),
+    !request2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", children: t("Start sign-in from the ChillPong Mini App in Telegram.") }) : code ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t(
+        "Enter this code only in your own ChillPong Mini App. It expires in five minutes."
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("output", { className: "block select-all font-mono text-2xl tracking-widest", children: code }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "btn btn-primary",
+          onClick: () => {
+            var _a3;
+            return void ((_a3 = navigator.clipboard) == null ? void 0 : _a3.writeText(code).catch(() => void 0));
+          },
+          children: t("Copy sign-in code")
+        }
+      )
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t(
+        "Continue only if you started sign-in in your own ChillPong Mini App."
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "btn btn-primary",
+          onClick: approve,
+          disabled: busy || !prepared.data || prepared.isFetching,
+          children: t(
+            busy ? "Signing in" : request2.method === "telegram" ? "Continue with Telegram" : "Continue with Internet Identity"
+          )
+        }
+      ),
+      prepared.isError && /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "btn btn-link",
+          onClick: () => void prepared.refetch(),
+          children: t("Try again")
+        }
+      ),
+      (error || prepared.isError) && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "text-error", children: t("Could not approve sign-in. Please try again.") })
+    ] })
+  ] });
 }
 function SignInDialog({
   onClose,
   onSignedIn
 }) {
-  var _a2;
   const ii = useInternetIdentity();
   const { t, language: language2 } = useI18n();
   const dialog = reactExports.useRef(null);
   const [phase, setPhase] = reactExports.useState("idle");
   const [error, setError] = reactExports.useState("");
   const [usedII, setUsedII] = reactExports.useState(false);
+  const client2 = useQueryClient();
+  const miniApp = telegramMiniAppService.isInTelegramMiniApp();
+  const [browserMethod, setBrowserMethod] = reactExports.useState(null);
+  const [code, setCode] = reactExports.useState("");
   const busy = ii.isLoggingIn || phase !== "idle";
   const attempt = reactExports.useRef(0);
   const timeout2 = reactExports.useRef(void 0);
-  const challenge = useQuery({
-    queryKey: ["telegramSignIn"],
-    queryFn: prepareTelegram,
+  const cleanupTelegram = reactExports.useRef(void 0);
+  const browserDevice = useQuery({
+    queryKey: ["browserSignInDevice"],
+    queryFn: () => browserSignInService.prepare(),
+    enabled: miniApp,
     networkMode: "always",
     retry: false,
     gcTime: 0,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    refetchInterval: busy ? false : 24e4
+    staleTime: Number.POSITIVE_INFINITY
   });
+  const approvalUrl = browserDevice.data && browserMethod ? browserSignInService.approvalUrl(
+    browserDevice.data,
+    browserMethod,
+    language2
+  ) : null;
   reactExports.useEffect(() => {
+    void client2.prefetchQuery(telegramSignInQuery);
     const element = dialog.current;
     element == null ? void 0 : element.showModal();
     return () => {
+      var _a2;
       attempt.current++;
       window.clearTimeout(timeout2.current);
+      (_a2 = cleanupTelegram.current) == null ? void 0 : _a2.call(cleanupTelegram);
       element == null ? void 0 : element.close();
     };
-  }, []);
-  const sdk = (_a2 = challenge.data) == null ? void 0 : _a2[1];
-  reactExports.useEffect(() => () => sdk == null ? void 0 : sdk.close(), [sdk]);
+  }, [client2]);
   function close() {
+    var _a2;
     attempt.current++;
     window.clearTimeout(timeout2.current);
+    (_a2 = cleanupTelegram.current) == null ? void 0 : _a2.call(cleanupTelegram);
     onClose();
   }
-  async function startTelegram() {
-    if (busy || !challenge.data || challenge.isFetching) return;
-    setUsedII(false);
+  function showBrowser(method) {
+    setCode("");
     setError("");
-    const [prepared, login] = challenge.data;
-    const { request: request2 } = prepared;
+    setBrowserMethod(method);
+  }
+  async function redeemCode() {
+    if (!browserMethod || !browserDevice.data || !/^[a-f0-9]{12}$/.test(code) || busy)
+      return;
     const current = ++attempt.current;
-    let submitted = false;
-    function fail(message = "Telegram sign-in failed or was cancelled. Please try again.") {
+    const fail = () => {
       if (attempt.current !== current) return;
       attempt.current++;
       window.clearTimeout(timeout2.current);
-      login.close();
+      setPhase("idle");
+      setError(
+        "Could not use this sign-in code. Check it or request a new one."
+      );
+    };
+    setError("");
+    setPhase("verifying");
+    timeout2.current = window.setTimeout(fail, 45e3);
+    try {
+      const session = await browserSignInService.redeem(
+        browserDevice.data,
+        code,
+        browserMethod
+      );
+      if (attempt.current !== current) return;
+      if (!session) return fail();
+      attempt.current++;
+      window.clearTimeout(timeout2.current);
+      onSignedIn(session);
+    } catch {
+      fail();
+    }
+  }
+  async function startTelegram() {
+    if (busy) return;
+    setUsedII(false);
+    setError("");
+    setBrowserMethod(null);
+    const current = ++attempt.current;
+    let popup;
+    let login;
+    let submitted = false;
+    let preparation = usableTelegramPreparation(
+      client2.getQueryData(telegramSignInQuery.queryKey)
+    );
+    cleanupTelegram.current = () => {
+      login == null ? void 0 : login.close();
+      popup == null ? void 0 : popup.close();
+      cleanupTelegram.current = void 0;
+    };
+    function fail(message = "Telegram sign-in failed or was cancelled. Please try again.") {
+      var _a2;
+      if (attempt.current !== current) return;
+      attempt.current++;
+      window.clearTimeout(timeout2.current);
+      (_a2 = cleanupTelegram.current) == null ? void 0 : _a2.call(cleanupTelegram);
       setPhase("idle");
       setError(message);
-      void challenge.refetch();
     }
     function begin(stage) {
       setPhase(stage);
@@ -55554,8 +56001,27 @@ function SignInDialog({
       window.clearTimeout(timeout2.current);
       onSignedIn(session);
     }
-    if (Number(request2.expiresAt / 1000000n) <= Date.now()) return fail();
     try {
+      if (!preparation) {
+        try {
+          popup = telegramLoginService.reserveBrowserPopup();
+        } catch {
+          return fail();
+        }
+        begin("verifying");
+        preparation = usableTelegramPreparation(
+          await client2.fetchQuery(telegramSignInQuery)
+        );
+        if (attempt.current !== current) return;
+        if (!preparation) return fail("Telegram sign-in is unavailable.");
+      }
+      const [prepared, sdk] = preparation;
+      login = sdk;
+      const { request: request2 } = prepared;
+      client2.removeQueries({
+        queryKey: telegramSignInQuery.queryKey,
+        exact: true
+      });
       const fields = telegramMiniAppService.signInFields();
       if (fields) {
         begin("verifying");
@@ -55567,27 +56033,30 @@ function SignInDialog({
         if (session) return finish(session);
       }
       begin("waiting");
-      login.auth(
-        {
-          client_id: Number(request2.clientId),
-          nonce: request2.nonce,
-          scope: ["profile"],
-          lang: language2
-        },
-        (result) => {
-          if (attempt.current !== current || submitted) return;
-          if (result.error === "oauth_unsupported")
-            return fail(
-              "This version of Telegram cannot approve sign-in here."
-            );
-          if (result.error || !result.id_token) return fail();
-          submitted = true;
-          begin("verifying");
-          void telegramSessionService.complete(prepared, result.id_token).then(finish, () => fail());
+      const options = {
+        client_id: Number(request2.clientId),
+        nonce: request2.nonce,
+        scope: ["profile"],
+        lang: language2
+      };
+      const onResult = (result) => {
+        if (attempt.current !== current || submitted) return;
+        if (miniApp && result.error && result.error !== "cancelled") {
+          fail();
+          showBrowser("telegram");
+          return;
         }
-      );
+        if (result.error || !result.id_token) return fail();
+        submitted = true;
+        begin("verifying");
+        void telegramSessionService.complete(prepared, result.id_token).then(finish, () => fail());
+      };
+      if (popup) login.auth(options, onResult, popup);
+      else login.auth(options, onResult);
     } catch {
-      fail();
+      fail(
+        !preparation && !login ? "Telegram sign-in is unavailable." : void 0
+      );
     }
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -55639,10 +56108,10 @@ function SignInDialog({
             {
               type: "button",
               className: "btn btn-outline h-auto min-h-12 py-3",
-              disabled: busy || !challenge.data || challenge.isFetching || challenge.isError,
+              disabled: busy,
               onClick: startTelegram,
               children: [
-                challenge.isFetching || phase !== "idle" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                phase !== "idle" && !browserMethod ? /* @__PURE__ */ jsxRuntimeExports.jsx(
                   LoaderCircle,
                   {
                     className: "size-5 shrink-0 animate-spin",
@@ -55660,6 +56129,10 @@ function SignInDialog({
               className: "btn btn-primary h-auto min-h-12 py-3",
               disabled: busy,
               onClick: () => {
+                if (miniApp) {
+                  showBrowser("internetIdentity");
+                  return;
+                }
                 setUsedII(true);
                 setError("");
                 ii.login();
@@ -55674,34 +56147,78 @@ function SignInDialog({
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-5 text-sm leading-relaxed text-muted-foreground", children: t(
           "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in."
         ) }),
-        challenge.isError && !busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-4 text-sm", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "text-error", children: t("Telegram sign-in is unavailable.") }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
+        error ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(error) }) : null,
+        miniApp && !busy && !browserMethod && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "btn btn-link mt-2 px-0",
+            onClick: () => showBrowser("telegram"),
+            children: t("Use Telegram sign-in in browser")
+          }
+        ),
+        browserMethod && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "mt-4 grid gap-3 border-t border-base-300 pt-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm", children: t(
+            "Approve sign-in in your browser, then return here and enter the code."
+          ) }),
+          approvalUrl && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "a",
+            {
+              href: approvalUrl.href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "btn btn-outline",
+              onClick: (event) => {
+                if (telegramMiniAppService.openInBrowser(approvalUrl))
+                  event.preventDefault();
+              },
+              children: t("Open ChillPong in browser")
+            }
+          ),
+          browserDevice.isError && /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
             {
               type: "button",
-              className: "btn btn-link px-0",
-              onClick: () => void challenge.refetch(),
+              className: "btn btn-outline",
+              onClick: () => void browserDevice.refetch(),
               children: t("Try again")
             }
-          )
-        ] }) : error ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(error) }) : null,
-        error && !busy && telegramMiniAppService.isInTelegramMiniApp() && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 text-sm", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: t(
-            "Sign in with Telegram on the website once, then reopen the Mini App."
-          ) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "a",
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "form",
             {
-              href: "/profile",
-              target: "_blank",
-              rel: "noopener noreferrer",
-              onClick: (event) => {
-                if (telegramMiniAppService.openProfileInBrowser())
-                  event.preventDefault();
+              className: "grid gap-2",
+              onSubmit: (event) => {
+                event.preventDefault();
+                void redeemCode();
               },
-              className: "btn btn-link px-0",
-              children: t("Open ChillPong in browser")
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "browser-sign-in-code", children: t("Sign-in code") }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    id: "browser-sign-in-code",
+                    className: "input w-full font-mono",
+                    autoComplete: "off",
+                    autoCapitalize: "none",
+                    spellCheck: false,
+                    value: code,
+                    onChange: (event) => setCode(
+                      event.target.value.toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 12)
+                    ),
+                    disabled: busy
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    className: "btn btn-primary",
+                    type: "submit",
+                    disabled: busy || code.length !== 12 || !browserDevice.data,
+                    children: t("Finish sign-in")
+                  }
+                )
+              ]
             }
           )
         ] }),
@@ -55719,7 +56236,7 @@ function SessionQueries({
 }) {
   const [client2] = reactExports.useState(() => {
     const cache = new QueryClient();
-    if (session) {
+    if (session == null ? void 0 : session.profile) {
       cache.setQueryData(
         ["profile", session.profile.id.toText()],
         session.profile
@@ -55802,6 +56319,7 @@ BigInt.prototype.toJSON = function() {
 };
 themeService.initialize();
 telegramMiniAppService.initialize();
+const isDeviceApproval = window.location.pathname === "/authorize-device";
 ReactDOM.createRoot(document.getElementById("root")).render(
-  /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(SignInProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })
+  isDeviceApproval ? /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: new QueryClient(), children: /* @__PURE__ */ jsxRuntimeExports.jsx(BrowserSignInPage, {}) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(SignInProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })
 );
