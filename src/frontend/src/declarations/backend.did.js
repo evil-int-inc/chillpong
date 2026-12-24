@@ -314,6 +314,12 @@ export const ProfileInput = IDL.Record({
   'username' : IDL.Text,
   'displayName' : IDL.Text,
 });
+export const MiniAppSignIn = IDL.Variant({
+  'reopen' : IDL.Null,
+  'needsConfirmation' : IDL.Null,
+  'signedIn' : SignIn,
+  'unavailable' : IDL.Null,
+});
 export const LinkRequest = IDL.Record({
   'clientId' : IDL.Text,
   'expiresAt' : IDL.Int,
@@ -416,6 +422,11 @@ export const idlService = IDL.Service({
   'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
   'schema' : IDL.Func([], [IDL.Text], ['query']),
   'setTelegramLinkConfig' : IDL.Func([IDL.Opt(IDL.Text)], [], []),
+  'signInWithTelegramMiniApp' : IDL.Func(
+      [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+      [MiniAppSignIn],
+      [],
+    ),
   'startTelegramLink' : IDL.Func([], [LinkRequest], []),
   'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
   'telegramKeysTransform' : IDL.Func(
@@ -744,6 +755,12 @@ export const idlFactory = ({ IDL }) => {
     'username' : IDL.Text,
     'displayName' : IDL.Text,
   });
+  const MiniAppSignIn = IDL.Variant({
+    'reopen' : IDL.Null,
+    'needsConfirmation' : IDL.Null,
+    'signedIn' : SignIn,
+    'unavailable' : IDL.Null,
+  });
   const LinkRequest = IDL.Record({
     'clientId' : IDL.Text,
     'expiresAt' : IDL.Int,
@@ -846,6 +863,11 @@ export const idlFactory = ({ IDL }) => {
     'saveCallerProfile' : IDL.Func([ProfileInput], [User], []),
     'schema' : IDL.Func([], [IDL.Text], ['query']),
     'setTelegramLinkConfig' : IDL.Func([IDL.Opt(IDL.Text)], [], []),
+    'signInWithTelegramMiniApp' : IDL.Func(
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+        [MiniAppSignIn],
+        [],
+      ),
     'startTelegramLink' : IDL.Func([], [LinkRequest], []),
     'startTelegramSignIn' : IDL.Func([], [LinkRequest], []),
     'telegramKeysTransform' : IDL.Func(

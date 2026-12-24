@@ -902,6 +902,10 @@ export const ka = {
     "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
   "Signed in with Telegram": "შესული ხართ Telegram-ით",
   "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Close and reopen ChillPong from the Telegram bot, then try signing in.":
+    "დახურეთ ChillPong, ხელახლა გახსენით Telegram-ის ბოტიდან და სცადეთ შესვლა.",
+  "Confirm Telegram once to continue without a browser next time.":
+    "ერთხელ დაადასტურეთ Telegram-ით შესვლა და შემდეგ ბრაუზერი აღარ დაგჭირდებათ.",
   "Telegram sign-in timed out. Please try again.":
     "Telegram-ით შესვლის დრო ამოიწურა. სცადეთ ხელახლა.",
   "This version of Telegram cannot approve sign-in here.":

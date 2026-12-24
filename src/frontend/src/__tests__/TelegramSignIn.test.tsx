@@ -29,7 +29,7 @@ const state = vi.hoisted(() => ({
   service: {
     prepare: vi.fn(),
     complete: vi.fn(),
-    completeMiniApp: vi.fn(),
+    signInMiniApp: vi.fn(),
     clear: vi.fn(),
     restore: vi.fn(),
   },
@@ -222,52 +222,69 @@ describe("sign-in chooser", () => {
 
   it("uses a verified launch without opening the OAuth flow or waiting for storage", async () => {
     const fields: [string, string][] = [["signature", "signed"]];
+    vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
+      true,
+    );
     vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue(fields);
     const persist = vi.fn(() => new Promise(() => {}));
-    state.service.completeMiniApp.mockResolvedValueOnce({
-      ...activeSession(),
-      persist,
+    state.service.signInMiniApp.mockResolvedValueOnce({
+      status: "signedIn",
+      session: { ...activeSession(), persist },
     });
     const user = await openChooser();
     const button = screen.getByRole("button", {
       name: "Continue with Telegram",
     });
     await waitFor(() => expect(button).toBeEnabled());
-    expect(state.service.completeMiniApp).not.toHaveBeenCalled();
+    expect(state.service.signInMiniApp).not.toHaveBeenCalled();
     await user.click(button);
     expect(await screen.findByText("Admin access")).toBeInTheDocument();
-    expect(state.service.completeMiniApp).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      fields,
-    );
+    expect(state.service.signInMiniApp).toHaveBeenCalledExactlyOnceWith(fields);
+    expect(state.service.prepare).not.toHaveBeenCalled();
     expect(state.sdk.auth).not.toHaveBeenCalled();
     expect(persist).toHaveBeenCalledOnce();
   });
 
-  it("continues with the same challenge for a launch without a verified ID mapping", async () => {
-    vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue([
-      ["signature", "signed"],
-    ]);
-    state.service.completeMiniApp.mockResolvedValueOnce(null);
-    const { result } = await chooseTelegram();
-    await act(async () => result({ id_token: "confirmed" }));
-    expect(state.service.complete).toHaveBeenCalledExactlyOnceWith(
-      state.service.completeMiniApp.mock.calls[0]![0],
-      "confirmed",
-    );
-    expect(await screen.findByText("Admin access")).toBeInTheDocument();
-  });
-
-  it("offers a browser fallback when Telegram cannot show an in-app approval", async () => {
+  it("asks users with an expired or used launch to reopen Telegram without starting a browser flow", async () => {
     vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
       true,
     );
-    const { result } = await chooseTelegram();
-    act(() => result({ error: "oauth_unsupported" }));
+    vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue([
+      ["signature", "signed"],
+    ]);
+    state.service.signInMiniApp.mockResolvedValueOnce({ status: "reopen" });
+    const user = await openChooser();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Telegram" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /Close and reopen ChillPong/,
+    );
+    expect(
+      screen.queryByRole("link", { name: "Open ChillPong in browser" }),
+    ).toBeNull();
+    expect(state.sdk.auth).not.toHaveBeenCalled();
+  });
+
+  it("offers one-time confirmation when a legacy Telegram account might exist", async () => {
+    vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
+      true,
+    );
+    vi.spyOn(telegramMiniAppService, "signInFields").mockReturnValue([
+      ["signature", "signed"],
+    ]);
+    state.service.signInMiniApp.mockResolvedValueOnce({
+      status: "needsConfirmation",
+    });
+    const user = await openChooser();
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Telegram" }),
+    );
     const link = (await screen.findByRole("link", {
       name: "Open ChillPong in browser",
     })) as HTMLAnchorElement;
     expect(new URL(link.href).pathname).toBe("/authorize-device");
+    expect(state.sdk.auth).not.toHaveBeenCalled();
     expect(
       new URLSearchParams(new URL(link.href).hash.slice(1)).get("method"),
     ).toBe("telegram");

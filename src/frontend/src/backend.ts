@@ -164,6 +164,19 @@ export type MatchSource = {
     __kind__: "loser";
     loser: bigint;
 };
+export type MiniAppSignIn = {
+    __kind__: "reopen";
+    reopen: null;
+} | {
+    __kind__: "needsConfirmation";
+    needsConfirmation: null;
+} | {
+    __kind__: "signedIn";
+    signedIn: SignIn;
+} | {
+    __kind__: "unavailable";
+    unavailable: null;
+};
 export interface PlayerInput {
     name: string;
     skillLevel: bigint;
@@ -530,6 +543,7 @@ export interface backendInterface {
     saveCallerProfile(input: ProfileInput): Promise<User>;
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
+    signInWithTelegramMiniApp(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<MiniAppSignIn>;
     startTelegramLink(): Promise<LinkRequest>;
     startTelegramSignIn(): Promise<LinkRequest>;
     telegramKeysTransform(args: {
@@ -542,7 +556,7 @@ export interface backendInterface {
     updateTournament(id: bigint, input: TournamentInput): Promise<Tournament>;
     updateUser(userId: UserId, input: UserInput): Promise<User>;
 }
-import type { BrowserSignIn as _BrowserSignIn, Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, Result as _Result, Result__1 as _Result__1, Role as _Role, SignIn as _SignIn, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { BrowserSignIn as _BrowserSignIn, Cell as _Cell, Config as _Config, DeletePlayerError as _DeletePlayerError, DeletePlayerResult as _DeletePlayerResult, DeleteTournamentError as _DeleteTournamentError, DeleteTournamentResult as _DeleteTournamentResult, Error as _Error, ExternalBlob as _ExternalBlob, GlobalPlayerView as _GlobalPlayerView, Link as _Link, MatchSource as _MatchSource, MiniAppSignIn as _MiniAppSignIn, Result as _Result, Result__1 as _Result__1, Role as _Role, SignIn as _SignIn, Timestamp as _Timestamp, Tournament as _Tournament, TournamentAction as _TournamentAction, TournamentBracket as _TournamentBracket, TournamentCommand as _TournamentCommand, TournamentElimination as _TournamentElimination, TournamentFormat as _TournamentFormat, TournamentInput as _TournamentInput, TournamentMatch as _TournamentMatch, TournamentMatchStatus as _TournamentMatchStatus, TournamentPlayer as _TournamentPlayer, TournamentPlayerStatus as _TournamentPlayerStatus, TournamentSlot as _TournamentSlot, TournamentState as _TournamentState, TournamentStatus as _TournamentStatus, TournamentTable as _TournamentTable, TournamentTableStatus as _TournamentTableStatus, User as _User, UserId as _UserId, UserInput as _UserInput, UserRole as _UserRole, UserRoleView as _UserRoleView, Value as _Value, _ImmutableObjectStorageRefillInformation as __ImmutableObjectStorageRefillInformation, _ImmutableObjectStorageRefillResult as __ImmutableObjectStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _immutableObjectStorageBlobsAreLive(arg0: Array<Uint8Array>): Promise<Array<boolean>> {
@@ -1175,6 +1189,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async signInWithTelegramMiniApp(arg0: Array<[string, string]>, arg1: Uint8Array): Promise<MiniAppSignIn> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
+                return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
+            return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async startTelegramLink(): Promise<LinkRequest> {
         if (this.processError) {
             try {
@@ -1320,6 +1348,9 @@ function from_candid_GlobalPlayerView_n59(_uploadFile: (file: ExternalBlob) => P
 }
 function from_candid_MatchSource_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MatchSource): MatchSource {
     return from_candid_variant_n41(_uploadFile, _downloadFile, value);
+}
+function from_candid_MiniAppSignIn_n106(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MiniAppSignIn): MiniAppSignIn {
+    return from_candid_variant_n107(_uploadFile, _downloadFile, value);
 }
 function from_candid_Result__1_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result__1): Result__1 {
     return from_candid_variant_n9(_uploadFile, _downloadFile, value);
@@ -1734,6 +1765,41 @@ function from_candid_record_n95(_uploadFile: (file: ExternalBlob) => Promise<Uin
     return {
         clientId: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.clientId))
     };
+}
+function from_candid_variant_n107(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    reopen: null;
+} | {
+    needsConfirmation: null;
+} | {
+    signedIn: _SignIn;
+} | {
+    unavailable: null;
+}): {
+    __kind__: "reopen";
+    reopen: null;
+} | {
+    __kind__: "needsConfirmation";
+    needsConfirmation: null;
+} | {
+    __kind__: "signedIn";
+    signedIn: SignIn;
+} | {
+    __kind__: "unavailable";
+    unavailable: null;
+} {
+    return "reopen" in value ? {
+        __kind__: "reopen",
+        reopen: value.reopen
+    } : "needsConfirmation" in value ? {
+        __kind__: "needsConfirmation",
+        needsConfirmation: value.needsConfirmation
+    } : "signedIn" in value ? {
+        __kind__: "signedIn",
+        signedIn: value.signedIn
+    } : "unavailable" in value ? {
+        __kind__: "unavailable",
+        unavailable: value.unavailable
+    } : value;
 }
 function from_candid_variant_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     FrontendOriginsNotConfigured: null;

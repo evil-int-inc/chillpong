@@ -286,6 +286,13 @@ type PlayerInput =
    name: text;
    skillLevel: nat;
  };
+type MiniAppSignIn =
+ variant {
+   needsConfirmation;
+   reopen;
+   signedIn: SignIn;
+   unavailable;
+ };
 type MatchSource = 
  variant {
    bye;
@@ -435,6 +442,11 @@ service : {
   saveCallerProfile: (input: ProfileInput) -> (User);
   schema: () -> (text) query;
   setTelegramLinkConfig: (clientId: opt text) -> ();
+  signInWithTelegramMiniApp: (fields: vec record {
+                                            text;
+                                            text;
+                                          }, sessionKey: blob) ->
+   (MiniAppSignIn);
   startTelegramLink: () -> (LinkRequest);
   startTelegramSignIn: () -> (LinkRequest);
   telegramKeysTransform: (args:

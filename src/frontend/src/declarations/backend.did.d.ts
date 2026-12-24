@@ -70,6 +70,10 @@ export type MatchSource = { 'bye' : null } |
   { 'player' : bigint } |
   { 'winner' : bigint } |
   { 'loser' : bigint };
+export type MiniAppSignIn = { 'reopen' : null } |
+  { 'needsConfirmation' : null } |
+  { 'signedIn' : SignIn } |
+  { 'unavailable' : null };
 export interface PlayerInput { 'name' : string, 'skillLevel' : bigint }
 export interface ProfileInput { 'username' : string, 'displayName' : string }
 export interface Result { 'hasMore' : boolean, 'rows' : Array<Array<Cell>> }
@@ -361,6 +365,10 @@ export interface _SERVICE {
   'saveCallerProfile' : ActorMethod<[ProfileInput], User>,
   'schema' : ActorMethod<[], string>,
   'setTelegramLinkConfig' : ActorMethod<[[] | [string]], undefined>,
+  'signInWithTelegramMiniApp' : ActorMethod<
+    [Array<[string, string]>, Uint8Array],
+    MiniAppSignIn
+  >,
   'startTelegramLink' : ActorMethod<[], LinkRequest>,
   'startTelegramSignIn' : ActorMethod<[], LinkRequest>,
   'telegramKeysTransform' : ActorMethod<

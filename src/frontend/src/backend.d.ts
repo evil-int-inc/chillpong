@@ -120,6 +120,19 @@ export type MatchSource = {
     __kind__: "loser";
     loser: bigint;
 };
+export type MiniAppSignIn = {
+    __kind__: "reopen";
+    reopen: null;
+} | {
+    __kind__: "needsConfirmation";
+    needsConfirmation: null;
+} | {
+    __kind__: "signedIn";
+    signedIn: SignIn;
+} | {
+    __kind__: "unavailable";
+    unavailable: null;
+};
 export interface PlayerInput {
     name: string;
     skillLevel: bigint;
@@ -466,6 +479,7 @@ export interface backendInterface {
     saveCallerProfile(input: ProfileInput): Promise<User>;
     schema(): Promise<string>;
     setTelegramLinkConfig(clientId: string | null): Promise<void>;
+    signInWithTelegramMiniApp(fields: Array<[string, string]>, sessionKey: Uint8Array): Promise<MiniAppSignIn>;
     startTelegramLink(): Promise<LinkRequest>;
     startTelegramSignIn(): Promise<LinkRequest>;
     telegramKeysTransform(args: {

@@ -66,6 +66,7 @@ selects the exact record; principal reads always identify accounts unambiguously
 - startTelegramSignIn() : { clientId, nonce, expiresAt } — signed by a fresh device key.
 - completeTelegramSignIn(idToken : Text, sessionKey : Blob) : SignIn — identifies the canonical member and the delegated key.
 - completeTelegramMiniAppSignIn(fields, sessionKey) — accepts the decoded launch parameter pairs and the same device key. Returns an optional SignIn.
+- signInWithTelegramMiniApp(fields, sessionKey) — verifies the signed launch and signs in using the numeric Telegram user ID. Registers a new regular member when all older Telegram accounts have a verified ID. Returns signedIn, reopen, needsConfirmation or unavailable.
 - approveBrowserSignIn(deviceKey, code, chain) — authenticated browser submits a delegation scoped to this backend and the initiating device's key.
 - readBrowserSignIn(code) — the initiating device may read the browser approval for up to five minutes, using its own signer.
 - getTelegramSignInSignature() : Blob — collect the signature with the same device key within two minutes.

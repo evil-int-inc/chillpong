@@ -746,7 +746,7 @@ describe("Telegram sign-in", () => {
 		const pubkey = key.getPublicKey().toDer();
 		const mini = (values = fields) => actor.completeTelegramMiniAppSignIn(values, pubkey);
 		// A valid launch for another bot must not authorize this device.
-		await completeWithKeys(token(await actor.startTelegramLink(), profile));
+		await completeWithKeys(token(await actor.startTelegramLink(), { sub: profile.sub }));
 		actor.setPrincipal(key.getPrincipal());
 		await actor.startTelegramSignIn();
 		await expect(mini()).resolves.toEqual([]);
@@ -756,26 +756,88 @@ describe("Telegram sign-in", () => {
 		// OpenID proof before using the numeric ID from the launch.
 		await completeWithKeys(token(await actor.startTelegramLink(), { sub: profile.sub }));
 		actor.setPrincipal(key.getPrincipal());
+		await expect(actor.signInWithTelegramMiniApp(fields, pubkey)).resolves.toEqual({ needsConfirmation: null });
 		const consent = await actor.startTelegramSignIn();
 		await expect(mini()).resolves.toEqual([]);
 		const linked = await actor.completeTelegramSignIn(token(consent, profile), pubkey);
 		expect(linked.memberId.toText()).toBe(owner.toText());
-		await actor.startTelegramSignIn();
-		await expect(mini([...fields, ["user", "{}"]])).resolves.toEqual([]);
-		await expect(mini([...fields, ["extra", "changed"]])).resolves.toEqual([]);
-		const [grant] = await mini();
-		expect(grant?.memberId.toText()).toBe(owner.toText());
+		const direct = (values = fields) => actor.signInWithTelegramMiniApp(values, pubkey);
+		await expect(direct([...fields, ["user", "{}"]])).resolves.toEqual({ reopen: null });
+		await expect(direct([...fields, ["extra", "changed"]])).resolves.toEqual({ reopen: null });
+		const result = await direct();
+		expect("signedIn" in result && result.signedIn.memberId.toText()).toBe(owner.toText());
 		expect((await actor.getTelegramSignInSignature()).length).toBeGreaterThan(0);
 
 		const second = await ECDSAKeyIdentity.generate();
 		actor.setPrincipal(second.getPrincipal());
 		const request = await actor.startTelegramSignIn();
 		const secondKey = second.getPublicKey().toDer();
+		await expect(actor.signInWithTelegramMiniApp([...fields].reverse(), secondKey)).resolves.toEqual({ reopen: null });
 		await expect(actor.completeTelegramMiniAppSignIn([...fields].reverse(), secondKey)).resolves.toEqual([]);
 		const fallback = await actor.completeTelegramSignIn(token(request, profile), secondKey);
 		expect(fallback.memberId.toText()).toBe(owner.toText());
 		actor.setPrincipal(owner);
 		expect(await actor.listUsersWithRoles()).toHaveLength(2);
+	});
+
+	it("registers from verified launch data once and lets browser Telegram login claim the same member", async () => {
+		// Use an isolated replica so the published proof starts fresh.
+		const original = { pic, actor, canisterId };
+		const isolated = await PocketIc.create(process.env.POCKET_IC_URL ?? "", {
+			application: [{ state: { type: SubnetStateType.New } }],
+		});
+		try {
+			pic = isolated;
+			await pic.setTime(issued + 1_000);
+			const fixture = await pic.setupCanister<_SERVICE>({
+				idlFactory,
+				wasm: process.env.BACKEND_WASM ?? "",
+			});
+			actor = fixture.actor;
+			canisterId = fixture.canisterId;
+			actor.setPrincipal(owner);
+			await actor._initialize_access_control();
+			await actor.bootstrapOwner();
+			await actor.setTelegramLinkConfig(["7342037359"]);
+			const device = await ECDSAKeyIdentity.generate();
+			const second = await ECDSAKeyIdentity.generate();
+			const deviceKey = device.getPublicKey().toDer();
+			const secondKey = second.getPublicKey().toDer();
+			actor.setPrincipal(second.getPrincipal());
+			await expect(actor.signInWithTelegramMiniApp(fields, deviceKey)).rejects.toThrow(/Sign-in key does not match/);
+			const a = pic.createActor<_SERVICE>(idlFactory, canisterId);
+			const b = pic.createActor<_SERVICE>(idlFactory, canisterId);
+			a.setPrincipal(device.getPrincipal());
+			b.setPrincipal(second.getPrincipal());
+			const results = await Promise.all([
+				a.signInWithTelegramMiniApp(fields, deviceKey),
+				b.signInWithTelegramMiniApp(fields, secondKey),
+			]);
+			const grants = results.flatMap((result) => "signedIn" in result ? [result.signedIn] : []);
+			expect(grants).toHaveLength(1);
+			expect(results).toContainEqual({ reopen: null });
+			const id = grants[0]!.memberId;
+			const [user] = await actor.getUser(id);
+			expect(user?.username).toBe("vdkfrost");
+			expect(user?.role).toEqual([]);
+
+			// A signed browser proof without the numeric ID must never guess
+			// whether it belongs to the account that was created in the Mini App.
+			const request = await actor.startTelegramSignIn();
+			await expect(completeWithOutcall<SignIn>("completeTelegramSignIn", second.getPrincipal(), [
+				token(request, { sub: profile.sub }), secondKey,
+			])).rejects.toThrow(/share your profile/);
+			const fallback = await actor.completeTelegramSignIn(token(request, profile), secondKey);
+			expect(fallback.memberId.toText()).toBe(id.toText());
+			const next = await signIn(profile);
+			expect(next.grant.memberId.toText()).toBe(id.toText());
+			actor.setPrincipal(owner);
+			expect(await actor.listUsersWithRoles()).toHaveLength(2);
+			expect(await actor.getMyRole()).toEqual([{ admin: null }]);
+		} finally {
+			({ pic, actor, canisterId } = original);
+			await isolated.tearDown();
+		}
 	});
 
 	it("rejects an expired signed launch even for a known Telegram user", async () => {
@@ -787,6 +849,7 @@ describe("Telegram sign-in", () => {
 		actor.setPrincipal(key.getPrincipal());
 		await actor.startTelegramSignIn();
 		await expect(actor.completeTelegramMiniAppSignIn(fields, key.getPublicKey().toDer())).resolves.toEqual([]);
+		await expect(actor.signInWithTelegramMiniApp(fields, key.getPublicKey().toDer())).resolves.toEqual({ reopen: null });
 	});
 
 	it("signs in before any profile linking and preserves the new member across upgrades", async () => {

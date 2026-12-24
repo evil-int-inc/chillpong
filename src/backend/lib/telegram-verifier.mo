@@ -116,9 +116,11 @@ module {
     ?id.toText();
   };
 
-  public func miniAppUserId(user : Text) : ?Text {
+  public func miniAppProfile(user : Text) : ?{ id : Text; username : Text } {
     let #ok payload = boundedJson(user) else return null;
-    userId(payload);
+    let ?id = userId(payload) else return null;
+    let username = textField(payload, "username") ?? "";
+    ?{ id; username = if (validUsername(username)) { username.toLower() } else { "" } };
   };
 
   public func validUsername(username : Text) : Bool {

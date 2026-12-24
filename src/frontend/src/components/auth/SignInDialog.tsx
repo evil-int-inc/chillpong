@@ -63,7 +63,7 @@ export function SignInDialog({
       : null;
 
   useEffect(() => {
-    void client.prefetchQuery(telegramSignInQuery);
+    if (!miniApp) void client.prefetchQuery(telegramSignInQuery);
     const element = dialog.current;
     element?.showModal();
     return () => {
@@ -72,7 +72,7 @@ export function SignInDialog({
       cleanupTelegram.current?.();
       element?.close();
     };
-  }, [client]);
+  }, [client, miniApp]);
 
   function close() {
     attempt.current++;
@@ -166,6 +166,27 @@ export function SignInDialog({
       onSignedIn(session);
     }
     try {
+      if (miniApp) {
+        const fields = telegramMiniAppService.signInFields();
+        const reopen =
+          "Close and reopen ChillPong from the Telegram bot, then try signing in.";
+        if (!fields) return fail(reopen);
+        begin("verifying");
+        const result = await telegramSessionService.signInMiniApp(fields);
+        if (attempt.current !== current) return;
+        switch (result.status) {
+          case "signedIn":
+            return finish(result.session);
+          case "reopen":
+            return fail(reopen);
+          case "needsConfirmation":
+            fail();
+            showBrowser("telegram");
+            return;
+          case "unavailable":
+            return fail("Telegram sign-in is unavailable.");
+        }
+      }
       if (!preparation) {
         // Reserve the browser window on the click. Some browsers block
         // window.open if it runs after the canister round trip.
@@ -188,18 +209,6 @@ export function SignInDialog({
         queryKey: telegramSignInQuery.queryKey,
         exact: true,
       });
-      const fields = telegramMiniAppService.signInFields();
-      if (fields) {
-        begin("verifying");
-        const session = await telegramSessionService.completeMiniApp(
-          prepared,
-          fields,
-        );
-        if (attempt.current !== current) return;
-        if (session) return finish(session);
-        // A legacy link needs one OpenID approval to bind the two IDs.
-        // The backend keeps the challenge usable when launch data is declined.
-      }
       begin("waiting");
       const options: TelegramLoginOptions = {
         client_id: Number(request.clientId),
@@ -209,11 +218,6 @@ export function SignInDialog({
       };
       const onResult = (result: TelegramLoginResult) => {
         if (attempt.current !== current || submitted) return;
-        if (miniApp && result.error && result.error !== "cancelled") {
-          fail();
-          showBrowser("telegram");
-          return;
-        }
         if (result.error || !result.id_token) return fail();
         submitted = true;
         begin("verifying");
@@ -314,17 +318,15 @@ export function SignInDialog({
             {t(error)}
           </p>
         ) : null}
-        {miniApp && !busy && !browserMethod && (
-          <button
-            type="button"
-            className="btn btn-link mt-2 px-0"
-            onClick={() => showBrowser("telegram")}
-          >
-            {t("Use Telegram sign-in in browser")}
-          </button>
-        )}
         {browserMethod && (
           <section className="mt-4 grid gap-3 border-t border-base-300 pt-4">
+            {browserMethod === "telegram" && (
+              <p className="text-sm">
+                {t(
+                  "Confirm Telegram once to continue without a browser next time.",
+                )}
+              </p>
+            )}
             <p className="text-sm">
               {t(
                 "Approve sign-in in your browser, then return here and enter the code.",

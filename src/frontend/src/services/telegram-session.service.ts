@@ -19,9 +19,12 @@ import {
   isDelegationValid,
 } from "@icp-sdk/core/identity";
 
-interface Challenge {
+interface SignInDevice {
   key: ECDSAKeyIdentity;
   actor: Backend;
+}
+
+interface Challenge extends SignInDevice {
   request: LinkRequest;
 }
 
@@ -45,15 +48,19 @@ export interface AppSession {
 export class TelegramSessionService {
   private storage = new IdbStorage({ dbName: "chillpong-telegram" });
 
-  async prepare(): Promise<Challenge> {
+  private async prepareDevice(): Promise<SignInDevice> {
     // Never register this short-lived signer as a member.
     const key = await ECDSAKeyIdentity.generate();
     const actor = await createActorWithConfig(createActor, {
       agentOptions: { identity: key },
     });
-    return { key, actor, request: await actor.startTelegramSignIn() };
+    return { key, actor };
   }
 
+  async prepare(): Promise<Challenge> {
+    const device = await this.prepareDevice();
+    return { ...device, request: await device.actor.startTelegramSignIn() };
+  }
   async complete(prepared: Challenge, token: string) {
     const grant = await prepared.actor.completeTelegramSignIn(
       token,
@@ -62,16 +69,23 @@ export class TelegramSessionService {
     return this.finish(prepared, grant);
   }
 
-  async completeMiniApp(prepared: Challenge, fields: [string, string][]) {
-    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
+  async signInMiniApp(fields: [string, string][]) {
+    const device = await this.prepareDevice();
+    const result = await device.actor.signInWithTelegramMiniApp(
       fields,
-      prepared.key.getPublicKey().toDer(),
+      device.key.getPublicKey().toDer(),
     );
-    return grant ? this.finish(prepared, grant) : null;
+    if (result.__kind__ === "signedIn") {
+      return {
+        status: "signedIn" as const,
+        session: await this.finish(device, result.signedIn),
+      };
+    }
+    return { status: result.__kind__ };
   }
 
   private async finish(
-    { key, actor }: Challenge,
+    { key, actor }: SignInDevice,
     grant: SignIn,
   ): Promise<AppSession> {
     const publicKey = key.getPublicKey().toDer();
