@@ -293,7 +293,7 @@ type MiniAppSignIn =
    signedIn: SignIn;
    unavailable;
  };
-type MiniAppLink =
+type MiniAppLink = 
  record {
    userId: text;
    username: text;
