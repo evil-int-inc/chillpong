@@ -33999,6 +33999,8 @@ const ka = {
   "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
   "Signed in with Telegram": "შესული ხართ Telegram-ით",
   "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Close and reopen ChillPong from the Telegram bot, then try signing in.": "დახურეთ ChillPong, ხელახლა გახსენით Telegram-ის ბოტიდან და სცადეთ შესვლა.",
+  "Confirm Telegram once to continue without a browser next time.": "ერთხელ დაადასტურეთ Telegram-ით შესვლა და შემდეგ ბრაუზერი აღარ დაგჭირდებათ.",
   "Telegram sign-in timed out. Please try again.": "Telegram-ით შესვლის დრო ამოიწურა. სცადეთ ხელახლა.",
   "This version of Telegram cannot approve sign-in here.": "Telegram-ის ამ ვერსიაში შესვლას მინიაპში ვერ დაადასტურებთ.",
   "Sign in with Telegram on the website once, then reopen the Mini App.": "ერთხელ შედით ვებსაიტზე Telegram-ით და შემდეგ ხელახლა გახსენით მინიაპი.",
@@ -34794,6 +34796,8 @@ const ru = {
   "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in.": "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
   "Signed in with Telegram": "Вход через Telegram",
   "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Close and reopen ChillPong from the Telegram bot, then try signing in.": "Закройте ChillPong, снова откройте его из бота в Telegram и попробуйте войти.",
+  "Confirm Telegram once to continue without a browser next time.": "Подтвердите вход через Telegram один раз. В следующий раз браузер не понадобится.",
   "Telegram sign-in timed out. Please try again.": "Время ожидания входа через Telegram истекло. Попробуйте ещё раз.",
   "This version of Telegram cannot approve sign-in here.": "В этой версии Telegram нельзя подтвердить вход прямо в мини-приложении.",
   "Sign in with Telegram on the website once, then reopen the Mini App.": "Войдите через Telegram один раз на сайте, затем заново откройте мини-приложение.",
@@ -35278,6 +35282,12 @@ const ProfileInput = Record({
   "username": Text,
   "displayName": Text
 });
+const MiniAppSignIn = Variant({
+  "reopen": Null,
+  "needsConfirmation": Null,
+  "signedIn": SignIn,
+  "unavailable": Null
+});
 const LinkRequest = Record({
   "clientId": Text,
   "expiresAt": Int,
@@ -35379,6 +35389,11 @@ Service({
   "saveCallerProfile": Func([ProfileInput], [User$1], []),
   "schema": Func([], [Text], ["query"]),
   "setTelegramLinkConfig": Func([Opt(Text)], [], []),
+  "signInWithTelegramMiniApp": Func(
+    [Vec(Tuple(Text, Text)), Vec(Nat8)],
+    [MiniAppSignIn],
+    []
+  ),
   "startTelegramLink": Func([], [LinkRequest], []),
   "startTelegramSignIn": Func([], [LinkRequest], []),
   "telegramKeysTransform": Func(
@@ -35704,6 +35719,12 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "username": IDL2.Text,
     "displayName": IDL2.Text
   });
+  const MiniAppSignIn2 = IDL2.Variant({
+    "reopen": IDL2.Null,
+    "needsConfirmation": IDL2.Null,
+    "signedIn": SignIn2,
+    "unavailable": IDL2.Null
+  });
   const LinkRequest2 = IDL2.Record({
     "clientId": IDL2.Text,
     "expiresAt": IDL2.Int,
@@ -35805,6 +35826,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "saveCallerProfile": IDL2.Func([ProfileInput2], [User2], []),
     "schema": IDL2.Func([], [IDL2.Text], ["query"]),
     "setTelegramLinkConfig": IDL2.Func([IDL2.Opt(IDL2.Text)], [], []),
+    "signInWithTelegramMiniApp": IDL2.Func(
+      [IDL2.Vec(IDL2.Tuple(IDL2.Text, IDL2.Text)), IDL2.Vec(IDL2.Nat8)],
+      [MiniAppSignIn2],
+      []
+    ),
     "startTelegramLink": IDL2.Func([], [LinkRequest2], []),
     "startTelegramSignIn": IDL2.Func([], [LinkRequest2], []),
     "telegramKeysTransform": IDL2.Func(
@@ -36507,6 +36533,20 @@ class Backend {
       return result;
     }
   }
+  async signInWithTelegramMiniApp(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
+        return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.signInWithTelegramMiniApp(arg0, arg1);
+      return from_candid_MiniAppSignIn_n106(this._uploadFile, this._downloadFile, result);
+    }
+  }
   async startTelegramLink() {
     if (this.processError) {
       try {
@@ -36649,6 +36689,9 @@ function from_candid_GlobalPlayerView_n59(_uploadFile, _downloadFile, value) {
 }
 function from_candid_MatchSource_n40(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n41(_uploadFile, _downloadFile, value);
+}
+function from_candid_MiniAppSignIn_n106(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n107(_uploadFile, _downloadFile, value);
 }
 function from_candid_Result__1_n8(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n9(_uploadFile, _downloadFile, value);
@@ -36875,6 +36918,21 @@ function from_candid_record_n95(_uploadFile, _downloadFile, value) {
   return {
     clientId: record_opt_to_undefined(from_candid_opt_n48(_uploadFile, _downloadFile, value.clientId))
   };
+}
+function from_candid_variant_n107(_uploadFile, _downloadFile, value) {
+  return "reopen" in value ? {
+    __kind__: "reopen",
+    reopen: value.reopen
+  } : "needsConfirmation" in value ? {
+    __kind__: "needsConfirmation",
+    needsConfirmation: value.needsConfirmation
+  } : "signedIn" in value ? {
+    __kind__: "signedIn",
+    signedIn: value.signedIn
+  } : "unavailable" in value ? {
+    __kind__: "unavailable",
+    unavailable: value.unavailable
+  } : value;
 }
 function from_candid_variant_n11(_uploadFile, _downloadFile, value) {
   return "FrontendOriginsNotConfigured" in value ? {
@@ -37724,12 +37782,16 @@ class TelegramSessionService {
   constructor() {
     __publicField(this, "storage", new IdbStorage({ dbName: "chillpong-telegram" }));
   }
-  async prepare() {
+  async prepareDevice() {
     const key = await ECDSAKeyIdentity.generate();
     const actor = await createActorWithConfig(createActor, {
       agentOptions: { identity: key }
     });
-    return { key, actor, request: await actor.startTelegramSignIn() };
+    return { key, actor };
+  }
+  async prepare() {
+    const device = await this.prepareDevice();
+    return { ...device, request: await device.actor.startTelegramSignIn() };
   }
   async complete(prepared, token) {
     const grant = await prepared.actor.completeTelegramSignIn(
@@ -37738,12 +37800,19 @@ class TelegramSessionService {
     );
     return this.finish(prepared, grant);
   }
-  async completeMiniApp(prepared, fields) {
-    const grant = await prepared.actor.completeTelegramMiniAppSignIn(
+  async signInMiniApp(fields) {
+    const device = await this.prepareDevice();
+    const result = await device.actor.signInWithTelegramMiniApp(
       fields,
-      prepared.key.getPublicKey().toDer()
+      device.key.getPublicKey().toDer()
     );
-    return grant ? this.finish(prepared, grant) : null;
+    if (result.__kind__ === "signedIn") {
+      return {
+        status: "signedIn",
+        session: await this.finish(device, result.signedIn)
+      };
+    }
+    return { status: result.__kind__ };
   }
   async finish({ key, actor }, grant) {
     const publicKey = key.getPublicKey().toDer();
@@ -37949,7 +38018,9 @@ function useAuth() {
     principal,
     login: (state == null ? void 0 : state.login) ?? ii.login,
     prepareSignIn: !isAuthenticated && !ii.isInitializing && !(state == null ? void 0 : state.restoring) ? () => {
-      void queryClient.prefetchQuery(telegramSignInQuery);
+      if (!telegramMiniAppService.isInTelegramMiniApp()) {
+        void queryClient.prefetchQuery(telegramSignInQuery);
+      }
     } : void 0,
     logout,
     isTelegram,
@@ -55907,7 +55978,7 @@ function SignInDialog({
     language2
   ) : null;
   reactExports.useEffect(() => {
-    void client2.prefetchQuery(telegramSignInQuery);
+    if (!miniApp) void client2.prefetchQuery(telegramSignInQuery);
     const element = dialog.current;
     element == null ? void 0 : element.showModal();
     return () => {
@@ -55917,7 +55988,7 @@ function SignInDialog({
       (_a2 = cleanupTelegram.current) == null ? void 0 : _a2.call(cleanupTelegram);
       element == null ? void 0 : element.close();
     };
-  }, [client2]);
+  }, [client2, miniApp]);
   function close() {
     var _a2;
     attempt.current++;
@@ -56002,6 +56073,26 @@ function SignInDialog({
       onSignedIn(session);
     }
     try {
+      if (miniApp) {
+        const fields = telegramMiniAppService.signInFields();
+        const reopen = "Close and reopen ChillPong from the Telegram bot, then try signing in.";
+        if (!fields) return fail(reopen);
+        begin("verifying");
+        const result = await telegramSessionService.signInMiniApp(fields);
+        if (attempt.current !== current) return;
+        switch (result.status) {
+          case "signedIn":
+            return finish(result.session);
+          case "reopen":
+            return fail(reopen);
+          case "needsConfirmation":
+            fail();
+            showBrowser("telegram");
+            return;
+          case "unavailable":
+            return fail("Telegram sign-in is unavailable.");
+        }
+      }
       if (!preparation) {
         try {
           popup = telegramLoginService.reserveBrowserPopup();
@@ -56022,16 +56113,6 @@ function SignInDialog({
         queryKey: telegramSignInQuery.queryKey,
         exact: true
       });
-      const fields = telegramMiniAppService.signInFields();
-      if (fields) {
-        begin("verifying");
-        const session = await telegramSessionService.completeMiniApp(
-          prepared,
-          fields
-        );
-        if (attempt.current !== current) return;
-        if (session) return finish(session);
-      }
       begin("waiting");
       const options = {
         client_id: Number(request2.clientId),
@@ -56041,11 +56122,6 @@ function SignInDialog({
       };
       const onResult = (result) => {
         if (attempt.current !== current || submitted) return;
-        if (miniApp && result.error && result.error !== "cancelled") {
-          fail();
-          showBrowser("telegram");
-          return;
-        }
         if (result.error || !result.id_token) return fail();
         submitted = true;
         begin("verifying");
@@ -56148,16 +56224,10 @@ function SignInDialog({
           "Already linked Telegram? Both methods open the same account. Otherwise, Telegram creates a new account on first sign-in."
         ) }),
         error ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "alert", className: "mt-4 text-sm text-error", children: t(error) }) : null,
-        miniApp && !busy && !browserMethod && /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            className: "btn btn-link mt-2 px-0",
-            onClick: () => showBrowser("telegram"),
-            children: t("Use Telegram sign-in in browser")
-          }
-        ),
         browserMethod && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "mt-4 grid gap-3 border-t border-base-300 pt-4", children: [
+          browserMethod === "telegram" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm", children: t(
+            "Confirm Telegram once to continue without a browser next time."
+          ) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm", children: t(
             "Approve sign-in in your browser, then return here and enter the code."
           ) }),

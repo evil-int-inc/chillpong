@@ -5250,10 +5250,6 @@
     padding: calc(var(--spacing) * 12);
   }
 
-  .px-0 {
-    padding-inline: 0;
-  }
-
   .px-1 {
     padding-inline: var(--spacing);
   }

@@ -286,7 +286,7 @@ type PlayerInput =
    name: text;
    skillLevel: nat;
  };
-type MiniAppSignIn =
+type MiniAppSignIn = 
  variant {
    needsConfirmation;
    reopen;
