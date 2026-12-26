@@ -67,6 +67,7 @@ export const errorMessages = [
   "Member is already linked to another player; unlink it first",
   "Telegram verification key has changed. Try linking again.",
   "This Telegram account is already linked to another member",
+  "Telegram did not provide a valid user ID. Try syncing again or use Connect in Telegram.",
   "Telegram username must be between 5 and 32 characters",
   "Telegram Login must use the RS256 signing algorithm",
   "Telegram token expired or has an invalid timestamp",

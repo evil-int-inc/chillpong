@@ -886,6 +886,8 @@ export const ka = {
     "Telegram-ის დაკავშირებისთვის მომზადება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "Telegram linked. Your username now matches Telegram.":
     "Telegram დაკავშირებულია. თქვენი მომხმარებლის სახელი ახლა Telegram-ის სახელს ემთხვევა.",
+  "Telegram did not provide a valid user ID. Try syncing again or use Connect in Telegram.":
+    "Telegram-მა მომხმარებლის მოქმედი ID არ მოგვაწოდა. სცადეთ სინქრონიზაცია ხელახლა ან აირჩიეთ «დაკავშირება Telegram-ში».",
   "Telegram unlinked. Your username is unchanged.":
     "Telegram-ის კავშირი გაუქმებულია. თქვენი მომხმარებლის სახელი უცვლელია.",
   "The Telegram link request expired. Refresh it and try again.":
@@ -902,6 +904,7 @@ export const ka = {
     "უკვე დააკავშირეთ Telegram? ორივე მეთოდით იმავე ანგარიშზე შეხვალთ. სხვა შემთხვევაში Telegram-ით პირველი შესვლისას ახალი ანგარიში შეიქმნება.",
   "Signed in with Telegram": "შესული ხართ Telegram-ით",
   "Telegram sign-in is unavailable.": "Telegram-ით შესვლა მიუწვდომელია.",
+  "Open a fresh Telegram session": "Telegram-ის ახალი სესიის გახსნა",
   "Recover an older Telegram account": "ძველი Telegram ანგარიშის აღდგენა",
   "Reopen ChillPong in Telegram and sign in to use your recovered account.":
     "ხელახლა გახსენით ChillPong Telegram-ში და შედით აღდგენილ ანგარიშში.",

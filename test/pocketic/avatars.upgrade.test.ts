@@ -52,7 +52,7 @@ describe.skipIf(!hasTelegramBaseline)("Telegram avatar migration", () => {
 		});
 		const encode = (value: unknown) =>
 			Buffer.from(JSON.stringify(value)).toString("base64url");
-		const message = `${encode({ alg: "RS256", kid: "avatar-upgrade-key" })}.${encode({ iss: "https://oauth.telegram.org", aud: request.clientId, sub: "123456789", preferred_username: "telegram_member", iat: issuedAt, exp: issuedAt + 3600, nonce: request.nonce })}`;
+		const message = `${encode({ alg: "RS256", kid: "avatar-upgrade-key" })}.${encode({ iss: "https://oauth.telegram.org", aud: request.clientId, sub: "123456789", id: 279058398, preferred_username: "telegram_member", iat: issuedAt, exp: issuedAt + 3600, nonce: request.nonce })}`;
 		const proof = `${message}.${sign("RSA-SHA256", Buffer.from(message), privateKey).toString("base64url")}`;
 		const require = createRequire(import.meta.url);
 		const picRequire = createRequire(require.resolve("@dfinity/pic"));

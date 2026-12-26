@@ -20,6 +20,7 @@ export function SignInDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState<"idle" | "verifying">("idle");
   const [error, setError] = useState("");
+  const [refreshLaunch, setRefreshLaunch] = useState(false);
   const [usedII, setUsedII] = useState(false);
   const miniApp = telegramMiniAppService.isInTelegramMiniApp();
   const busy = ii.isLoggingIn || phase !== "idle";
@@ -45,11 +46,10 @@ export function SignInDialog({
     if (busy || !miniApp) return;
     setUsedII(false);
     setError("");
+    setRefreshLaunch(false);
     const fields = telegramMiniAppService.signInFields();
-    const reopen =
-      "Close and reopen ChillPong from the Telegram bot, then try signing in.";
     if (!fields) {
-      setError(reopen);
+      setRefreshLaunch(true);
       return;
     }
     const current = ++attempt.current;
@@ -72,12 +72,11 @@ export function SignInDialog({
         attempt.current++;
         window.clearTimeout(timeout.current);
         onSignedIn(result.session);
+      } else if (result.status === "reopen") {
+        fail("");
+        setRefreshLaunch(true);
       } else {
-        fail(
-          result.status === "reopen"
-            ? reopen
-            : "Telegram sign-in is unavailable.",
-        );
+        fail("Telegram sign-in is unavailable.");
       }
     } catch {
       fail("Telegram sign-in failed or was cancelled. Please try again.");
@@ -129,7 +128,15 @@ export function SignInDialog({
               type="button"
               className="btn btn-outline h-auto min-h-12 py-3"
               disabled={busy}
-              onClick={startTelegram}
+              onClick={() => {
+                if (!refreshLaunch) {
+                  void startTelegram();
+                } else if (!telegramMiniAppService.reopenFromTelegram()) {
+                  setError(
+                    "Close and reopen ChillPong from the Telegram bot, then try signing in.",
+                  );
+                }
+              }}
             >
               {phase !== "idle" ? (
                 <Loader2
@@ -139,7 +146,11 @@ export function SignInDialog({
               ) : (
                 <Send className="size-5 shrink-0" aria-hidden="true" />
               )}
-              {t("Continue with Telegram")}
+              {t(
+                refreshLaunch
+                  ? "Open a fresh Telegram session"
+                  : "Continue with Telegram",
+              )}
             </button>
           )}
           {!miniApp && (

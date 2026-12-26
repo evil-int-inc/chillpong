@@ -11,11 +11,14 @@ import Verifier "telegram-verifier";
 module {
   // https://core.telegram.org/bots/webapps#validating-data-for-third-party-use
   let productionKey : Blob = "\e7\bf\03\a2\fa\46\02\af\45\80\70\3d\88\dd\a5\bb\59\f3\2e\d8\b0\2a\56\c1\87\fe\7d\34\ca\ed\24\2d";
-  public type Launch = { userId : Text; username : Text; startParam : ?Text; digest : Blob; expiresAt : Int };
+  // A fresh launch has five minutes to bind a device. That binding can
+  // authorize this same device for the rest of the normal app session.
+  public let boundLifetime : Int = 86_400_000_000_000;
+  public type Launch = { profile : Verifier.MiniAppProfile; startParam : ?Text; digest : Blob; issuedAt : Int };
 
   // URLSearchParams decodes the values exactly once. Reconstruct the signed
   // message here, including unknown fields, without re-serializing the JSON.
-  public func verify(fields : [(Text, Text)], botId : Text, now : Int) : ?Launch {
+  public func verify(fields : [(Text, Text)], botId : Text, now : Int, lifetime : Int) : ?Launch {
     if (fields.size() < 3 or fields.size() > 32) { return null };
     let params = Map.empty<Text, Text>();
     var size = 0;
@@ -38,14 +41,20 @@ module {
     let ?seconds = Nat.fromText(date) else return null;
     if (seconds.toText() != date) { return null };
     let issued : Int = seconds * 1_000_000_000;
-    let expiresAt = issued + Verifier.challengeLifetime;
-    if (issued > now + 30_000_000_000 or expiresAt <= now) { return null };
+    if (issued > now + 30_000_000_000 or issued + lifetime <= now) { return null };
     let ?user = params.get("user") else return null;
     let ?profile = Verifier.miniAppProfile(user) else return null;
     let lines = params.entries().map(func((key, value)) = key # "=" # value);
     let message = (botId # ":WebAppData\n" # lines.join("\n")).encodeUtf8();
     if (not NaCl.SIGN.DETACHED.verify(message.toArray(), signature.toArray(), productionKey.toArray())) { return null };
     // Identify replays by the signed message, independent of order, hash and padding.
-    ?{ userId = profile.id; username = profile.username; startParam = params.get("start_param"); digest = Sha256.fromBlob(message); expiresAt };
+    ?{ profile; startParam = params.get("start_param"); digest = Sha256.fromBlob(message); issuedAt = issued };
+  };
+
+  public func isPairing(launch : Launch) : Bool {
+    switch (launch.startParam) {
+      case (?start) { start.startsWith(#text "cp_link_") };
+      case null { false };
+    };
   };
 };

@@ -12,6 +12,7 @@ export interface TelegramMiniAppApi {
   expand?(): void;
   requestFullscreen?(): void;
   openLink?(url: string): void;
+  openTelegramLink?(url: string): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   isVerticalSwipesEnabled?: boolean;
@@ -51,7 +52,10 @@ export class TelegramMiniAppService {
 
   signInFields(): [string, string][] | null {
     if (!this.isInTelegramMiniApp()) return null;
-    const raw = window.Telegram?.WebApp?.initData || this.launchData;
+    const current = new URLSearchParams(window.location.hash.slice(1)).get(
+      "tgWebAppData",
+    );
+    const raw = current || window.Telegram?.WebApp?.initData || this.launchData;
     if (!raw || raw.length > 32768) return null;
     const fields = new URLSearchParams(raw);
     if (
@@ -75,6 +79,34 @@ export class TelegramMiniAppService {
     const url = new URL("https://t.me/chill_pong_bot");
     url.searchParams.set("startapp", key);
     return url.href;
+  }
+
+  reopenFromTelegram(): boolean {
+    if (!this.isInTelegramMiniApp()) return false;
+    if (
+      typeof window.TelegramWebviewProxy?.postEvent !== "function" &&
+      window.parent === window &&
+      !window.Telegram?.WebApp?.openTelegramLink &&
+      typeof (window.external as External & { notify?: unknown })?.notify !==
+        "function"
+    ) {
+      return false;
+    }
+    const url = new URL("https://t.me/chill_pong_bot");
+    // An explicit launch requests fresh signed initData from Telegram.
+    const params = new URLSearchParams({ startapp: `cp_signin_${Date.now()}` });
+    url.search = params.toString();
+    try {
+      const app = window.Telegram?.WebApp;
+      if (app?.openTelegramLink) app.openTelegramLink(url.href);
+      else
+        this.postEvent("web_app_open_tg_link", {
+          path_full: url.pathname + url.search,
+        });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private initialLaunch(): MiniAppLaunch {

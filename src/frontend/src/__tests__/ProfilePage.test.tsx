@@ -374,12 +374,13 @@ describe("verified Telegram profile linking", () => {
     expect(screen.getByText(member.toString())).toBeVisible();
   });
 
-  it("keeps the saved account and draft unchanged when token verification fails", async () => {
+  it.each([
+    "Invalid Telegram proof",
+    "Telegram did not provide a valid user ID. Try syncing again or use Connect in Telegram.",
+  ])("keeps the saved account and draft unchanged on %s", async (error) => {
     const user = userEvent.setup();
     enableTelegram();
-    state.actor.completeTelegramLink.mockRejectedValue(
-      new Error("Invalid Telegram proof"),
-    );
+    state.actor.completeTelegramLink.mockRejectedValue(new Error(error));
     const page = renderPage();
     const button = await readyTelegramButton();
     const username = screen.getByRole("textbox", {
@@ -394,9 +395,7 @@ describe("verified Telegram profile linking", () => {
         user: { username: "untrusted" },
       }),
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Invalid Telegram proof",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(error);
     expect(username).toHaveValue("unsaved-handle");
     expect(
       page.client.getQueryData<User>(["profile", member.toString()])?.username,

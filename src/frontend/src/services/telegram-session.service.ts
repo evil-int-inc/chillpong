@@ -47,6 +47,9 @@ export interface AppSession {
 
 export class TelegramSessionService {
   private storage = new IdbStorage({ dbName: "chillpong-telegram" });
+  // Keep the launch bound to the same signer across retries and sign-out.
+  // The signed launch data itself is never written to storage.
+  private miniAppDevice?: Promise<SignInDevice>;
 
   private async prepareDevice(): Promise<SignInDevice> {
     // Never register this short-lived signer as a member.
@@ -73,8 +76,24 @@ export class TelegramSessionService {
     return this.finish(prepared, grant);
   }
 
+  private miniAppSignInDevice() {
+    this.miniAppDevice ??= this.prepareDevice().catch((error: unknown) => {
+      this.miniAppDevice = undefined;
+      throw error;
+    });
+    return this.miniAppDevice;
+  }
+
+  async prepareMiniAppLaunch(fields: [string, string][]) {
+    const device = await this.miniAppSignInDevice();
+    await device.actor.prepareTelegramMiniAppLaunch(
+      fields,
+      device.key.getPublicKey().toDer(),
+    );
+  }
+
   async signInMiniApp(fields: [string, string][]) {
-    const device = await this.prepareDevice();
+    const device = await this.miniAppSignInDevice();
     const result = await device.actor.signInWithTelegramMiniApp(
       fields,
       device.key.getPublicKey().toDer(),

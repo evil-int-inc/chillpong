@@ -6,6 +6,7 @@ import { LegacyTelegramRecoveryPage } from "./components/auth/LegacyTelegramReco
 import { SignInProvider } from "./components/auth/SignInProvider";
 import { TelegramPairingPage } from "./components/auth/TelegramPairingPage";
 import { telegramMiniAppService } from "./services/telegram-mini-app.service";
+import { telegramSessionService } from "./services/telegram-session.service";
 import { themeService } from "./services/themeService";
 import "./index.css";
 
@@ -25,6 +26,16 @@ telegramMiniAppService.initialize();
 
 const telegramPairing = telegramMiniAppService.pairingLaunch();
 const telegramRecovery = window.location.pathname === "/recover-telegram";
+if (!telegramPairing && !telegramRecovery) {
+  const fields = telegramMiniAppService.signInFields();
+  if (fields) {
+    // Verify the launch while fresh without creating a member or session.
+    // A failed background request can still be retried when Sign in is pressed.
+    void telegramSessionService
+      .prepareMiniAppLaunch(fields)
+      .catch(() => undefined);
+  }
+}
 ReactDOM.createRoot(document.getElementById("root")!).render(
   telegramPairing ? (
     <TelegramPairingPage fields={telegramPairing} />

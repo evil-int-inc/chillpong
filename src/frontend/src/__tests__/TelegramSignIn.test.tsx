@@ -139,7 +139,7 @@ describe("sign-in chooser", () => {
     expect(screen.getByText("Signed in with Telegram")).toBeInTheDocument();
   });
 
-  it("asks users with an expired or used launch to reopen Telegram without starting a browser flow", async () => {
+  it("offers a fresh Telegram launch for expired data without starting a browser flow", async () => {
     vi.spyOn(telegramMiniAppService, "isInTelegramMiniApp").mockReturnValue(
       true,
     );
@@ -147,13 +147,20 @@ describe("sign-in chooser", () => {
       ["signature", "signed"],
     ]);
     state.service.signInMiniApp.mockResolvedValueOnce({ status: "reopen" });
+    const reopen = vi
+      .spyOn(telegramMiniAppService, "reopenFromTelegram")
+      .mockReturnValue(true);
     const user = await openChooser();
     await user.click(
       screen.getByRole("button", { name: "Continue with Telegram" }),
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /Close and reopen ChillPong/,
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open a fresh Telegram session",
+      }),
     );
+    expect(reopen).toHaveBeenCalledOnce();
     expect(
       screen.queryByRole("link", { name: "Open ChillPong in browser" }),
     ).toBeNull();

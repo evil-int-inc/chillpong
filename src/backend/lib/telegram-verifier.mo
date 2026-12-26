@@ -1,6 +1,7 @@
 import Array "mo:core/Array";
 import Base64 "mo:core/Base64";
 import Blob "mo:core/Blob";
+import Char "mo:core/Char";
 import Int "mo:core/Int";
 import Iter "mo:core/Iter";
 import Nat "mo:core/Nat";
@@ -18,6 +19,7 @@ module {
   public let maxTokenBytes : Nat = 16_384;
   public let maxJwksBytes : Nat = 32_768;
   public let challengeLifetime : Int = 300_000_000_000;
+  public let missingUserId = "Telegram did not provide a valid user ID. Try syncing again or use Connect in Telegram.";
   let clockSkewSeconds : Int = 60;
 
   public type Outcome<T> = { #ok : T; #err : Text };
@@ -111,16 +113,34 @@ module {
   };
 
   func userId(payload : Json.Json) : ?Text {
-    let ?id = intField(payload, "id") else return null;
+    let id : Int = switch (field(payload, "id")) {
+      case (?#number(#int value)) { value };
+      case (?#string value) {
+        if (value.size() > 32) { return null };
+        let ?parsed = Nat.fromText(value) else return null;
+        parsed;
+      };
+      case _ { return null };
+    };
     if (id <= 0 or id > 4_503_599_627_370_495) { return null };
     ?id.toText();
   };
 
-  public func miniAppProfile(user : Text) : ?{ id : Text; username : Text } {
+  public type MiniAppProfile = { id : Text; username : Text; displayName : Text; avatarUrl : ?Text };
+
+  public func miniAppProfile(user : Text) : ?MiniAppProfile {
     let #ok payload = boundedJson(user) else return null;
     let ?id = userId(payload) else return null;
     let username = textField(payload, "username") ?? "";
-    ?{ id; username = if (validUsername(username)) { username.toLower() } else { "" } };
+    let first = (textField(payload, "first_name") ?? "").trim(#predicate(Char.isWhitespace));
+    let last = (textField(payload, "last_name") ?? "").trim(#predicate(Char.isWhitespace));
+    let name = (first # " " # last).trim(#predicate(Char.isWhitespace));
+    ?{
+      id;
+      username = if (validUsername(username)) { username.toLower() } else { "" };
+      displayName = Text.fromIter(name.chars().take(80)).trim(#predicate(Char.isWhitespace));
+      avatarUrl = picture(payload, "photo_url");
+    };
   };
 
   public func validUsername(username : Text) : Bool {
@@ -134,8 +154,8 @@ module {
   // The picture is optional profile metadata, never an identity proof. Accept
   // only a bounded HTTPS URL from the signed payload; malformed/missing photos
   // must not prevent linking. No image is fetched by the canister.
-  func picture(payload : Json.Json) : ?Text {
-    let ?value = textField(payload, "picture") else return null;
+  func picture(payload : Json.Json, fieldName : Text) : ?Text {
+    let ?value = textField(payload, fieldName) else return null;
     if (value.size() > 2_048 or value.encodeUtf8().size() > 2_048) { return null };
     let ?rest = value.stripStart(#text "https://") else return null;
     for (c in value.chars()) {
@@ -205,7 +225,9 @@ module {
         "";
       };
     };
-    #ok({ kid; message = Text.encodeUtf8(parts[0] # "." # parts[1]); signature; claims = { subject; userId = userId(payload); username = username.toLower(); avatarUrl = picture(payload) } });
+    let id = userId(payload);
+    if (purpose == #link and id == null) { return #err(missingUserId) };
+    #ok({ kid; message = Text.encodeUtf8(parts[0] # "." # parts[1]); signature; claims = { subject; userId = id; username = username.toLower(); avatarUrl = picture(payload, "picture") } });
   };
 
   func fromBytes(bytes : Blob) : Nat {

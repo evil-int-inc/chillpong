@@ -269,6 +269,20 @@ describe("Telegram Mini App launch", () => {
     );
   });
 
+  it("requests a fresh launch through Telegram without passing the old launch data", () => {
+    const openTelegramLink = vi.fn();
+    window.Telegram = {
+      WebApp: { ...miniApp(), openTelegramLink, initData: "private" },
+    };
+    const service = new TelegramMiniAppService();
+    expect(service.reopenFromTelegram()).toBe(true);
+    const url = new URL(openTelegramLink.mock.calls[0]?.[0]);
+    expect(url.origin).toBe("https://t.me");
+    expect(url.pathname).toBe("/chill_pong_bot");
+    expect(url.searchParams.get("startapp")).toMatch(/^cp_signin_\d+$/);
+    expect(url.href).not.toContain("private");
+  });
+
   it.each(["ios", "android"])(
     "handles native %s approval and keeps receiving layout events",
     async (platform) => {

@@ -73,6 +73,7 @@ export function TelegramLink({
   const verify = useMutation({
     mutationFn: (token: string) => actor.completeTelegramLink(token),
     onSuccess: async (profile) => {
+      // The canister only returns a profile after saving the numeric ID link.
       await saved(
         profile,
         "Telegram linked. Your username now matches Telegram.",

@@ -60,6 +60,12 @@ type Internal__23036296<T> =
   {children : [var ?Node__620761243<T>]; data : Data__846125122<T>};
 type Internal__283199666<K, V> =
   {children : [var ?Node__204828119<K, V>]; data : Data__44217153<K, V>};
+type LaunchUse__266546413 =
+  {
+    device : ?Principal;
+    expiresAt : Int;
+    grant : ?{member : Principal; signer : Principal}
+  };
 type Leaf__598469445<K, V> = {data : Data__44217153<K, V>};
 type Leaf__948582970<T> = {data : Data__846125122<T>};
 type Link__822551193 = {linkedAt : Int; subject : Text; username : Text};
@@ -111,6 +117,8 @@ type NewActor__214184801 =
     users : Map__230067015<UserId__492452412, User__651487727>;
     videos : Map__230067015<Nat, NewVideo__772532152>
   };
+type NewActor__281863139 =
+  {telegramLaunches : Map__230067015<Blob, Use__119170992>};
 type NewActor__311564264 =
   {
     accessControlState : AccessControlState__201339279;
@@ -388,6 +396,7 @@ type OldActor__281766694 =
     usernames : Map__230067015<Text, UserId__359307712>;
     users : Map__230067015<UserId__359307712, User__877428867>
   };
+type OldActor__316999767 = {telegramLaunches : Map__230067015<Blob, Int>};
 type OldActor__724703710 =
   {users : Map__230067015<Principal, OldUser__599188639>};
 type OldActor__73935259 =
@@ -960,6 +969,12 @@ type UploadStatus__447660933 = {#active; #cancelled; #completed; #finalized};
 type UploadStatus__600167116 = {#active; #cancelled; #completed; #finalized};
 type UploadStatus__656987915 = {#active; #cancelled; #completed; #finalized};
 type UploadStatus__699537399 = {#active; #cancelled; #completed; #finalized};
+type Use__119170992 =
+  {
+    device : ?Principal;
+    expiresAt : Int;
+    grant : ?{member : Principal; signer : Principal}
+  };
 type UserId__102032063 = Principal;
 type UserId__158757552 = Principal;
 type UserId__233300904 = Principal;
@@ -1112,7 +1127,8 @@ type Video__47199758 =
   "20261012_000000" : (old : OldActor__281766694) -> NewActor__756050636;
   "20261016_090000" : (old : OldActor__724703710) -> NewActor__147081743;
   "20261222_211406" : (_old : OldActor__87411199) -> NewActor__655142335;
-  "20261223_142246" : (_old : {}) -> NewActor__885844143
+  "20261223_142246" : (_old : {}) -> NewActor__885844143;
+  "20261224_214503" : (old : OldActor__316999767) -> NewActor__281863139
 }
 actor  {
   stable accessControlState :
@@ -1140,7 +1156,10 @@ actor  {
     };
   stable telegramConfig : {var clientId : ?Text};
   stable telegramLaunches :
-    {var root : Node__204828119<Blob, Int>; var size : Nat__227979830};
+    {
+      var root : Node__204828119<Blob, LaunchUse__266546413>;
+      var size : Nat__227979830
+    };
   stable telegramLinks :
     {
       var root : Node__204828119<Principal, Link__822551193>;

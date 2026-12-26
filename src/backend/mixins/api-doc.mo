@@ -66,6 +66,7 @@ selects the exact record; principal reads always identify accounts unambiguously
 - startTelegramSignIn() : { clientId, nonce, expiresAt } — signed by a fresh device key.
 - completeTelegramSignIn(idToken : Text, sessionKey : Blob) : SignIn — identifies the canonical member and the delegated key.
 - completeTelegramMiniAppSignIn(fields, sessionKey) — accepts the decoded launch parameter pairs and the same device key. Returns an optional SignIn.
+- prepareTelegramMiniAppLaunch(fields, deviceKey) — binds fresh launch data to this device without creating an account or starting a session.
 - signInWithTelegramMiniApp(fields, sessionKey) — verifies the signed launch and signs in using the numeric Telegram user ID. Registers an unfamiliar ID as a regular member. Returns signedIn, reopen or unavailable.
 - startTelegramMiniAppLink() — starts a five-minute request from an Internet Identity profile. Open the bot Mini App with this value as the startapp parameter.
 - submitTelegramMiniAppLink(fields) — accepts the verified Telegram launch with the signed start parameter.
@@ -76,12 +77,17 @@ selects the exact record; principal reads always identify accounts unambiguously
 - getTelegramSignInSignature() : Blob — collect the signature with the same device key within two minutes.
 - getCallerTelegramLink() : ?TelegramLink — authenticated caller's link.
 - startTelegramLink() : { clientId, nonce, expiresAt } — authenticated caller.
-- completeTelegramLink(idToken : Text) : User — authenticated caller.
+- completeTelegramLink(idToken : Text) : User — authenticated caller. Requires a verified positive Telegram user ID as an integer or decimal string. Success means the Mini App resolves that ID to this member.
 - unlinkTelegram() : User — authenticated caller.
 
 Mini App sign-in uses the numeric Telegram user ID and the production Ed25519
-signature for the configured bot. Launch data expires after five minutes and
-is single-use for sign-in. Unfamiliar IDs create regular members immediately.
+signature for the configured bot. Fresh launch data can bind its first device
+key during the first five minutes. That device may sign in or retry during
+the following window of up to 24 hours, while the same link remains active.
+Unfamiliar IDs create regular members
+immediately. Sign-in syncs the verified name, available username, and shared
+profile photo. Missing metadata keeps existing values. A username already
+in use by another member does not block sign-in or replace the other profile.
 A member with a legacy link can connect the Telegram account from their
 Internet Identity profile. Older OpenID clients can still use their existing
 endpoints and a signed OpenID profile can associate the two identifiers.

@@ -480,6 +480,7 @@ export interface backendInterface {
     listPlayers(): Promise<Array<GlobalPlayerView>>;
     listUsers(): Promise<Array<User>>;
     listUsersWithRoles(): Promise<Array<UserRoleView>>;
+    prepareTelegramMiniAppLaunch(fields: Array<[string, string]>, deviceKey: Uint8Array): Promise<boolean>;
     readBrowserSignIn(code: string): Promise<BrowserSignIn | null>;
     recoverLegacyTelegramAccount(idToken: string): Promise<void>;
     revokeAdminRole(target: UserId): Promise<UserRoleView>;

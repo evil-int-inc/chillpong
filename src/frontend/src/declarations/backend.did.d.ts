@@ -363,6 +363,10 @@ export interface _SERVICE {
   'listPlayers' : ActorMethod<[], Array<GlobalPlayerView>>,
   'listUsers' : ActorMethod<[], Array<User>>,
   'listUsersWithRoles' : ActorMethod<[], Array<UserRoleView>>,
+  'prepareTelegramMiniAppLaunch' : ActorMethod<
+    [Array<[string, string]>, Uint8Array],
+    boolean
+  >,
   'readBrowserSignIn' : ActorMethod<[string], [] | [BrowserSignIn]>,
   'recoverLegacyTelegramAccount' : ActorMethod<[string], undefined>,
   'revokeAdminRole' : ActorMethod<[UserId], UserRoleView>,

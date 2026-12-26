@@ -444,6 +444,11 @@ service : {
   listPlayers: () -> (vec GlobalPlayerView) query;
   listUsers: () -> (vec User) query;
   listUsersWithRoles: () -> (vec UserRoleView) query;
+  prepareTelegramMiniAppLaunch: (fields: vec record {
+                                               text;
+                                               text;
+                                             }, deviceKey: blob) -> (
+   bool);
   readBrowserSignIn: (code: text) -> (opt BrowserSignIn) query;
   recoverLegacyTelegramAccount: (idToken: text) -> ();
   revokeAdminRole: (target: UserId) -> (UserRoleView);

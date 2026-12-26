@@ -544,6 +544,7 @@ export interface backendInterface {
     listPlayers(): Promise<Array<GlobalPlayerView>>;
     listUsers(): Promise<Array<User>>;
     listUsersWithRoles(): Promise<Array<UserRoleView>>;
+    prepareTelegramMiniAppLaunch(fields: Array<[string, string]>, deviceKey: Uint8Array): Promise<boolean>;
     readBrowserSignIn(code: string): Promise<BrowserSignIn | null>;
     recoverLegacyTelegramAccount(idToken: string): Promise<void>;
     revokeAdminRole(target: UserId): Promise<UserRoleView>;
@@ -1154,6 +1155,20 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.listUsersWithRoles();
             return from_candid_vec_n104(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async prepareTelegramMiniAppLaunch(arg0: Array<[string, string]>, arg1: Uint8Array): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.prepareTelegramMiniAppLaunch(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.prepareTelegramMiniAppLaunch(arg0, arg1);
+            return result;
         }
     }
     async readBrowserSignIn(arg0: string): Promise<BrowserSignIn | null> {

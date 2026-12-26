@@ -34,7 +34,7 @@ mixin (
   telegramSignInSeeds : Map.Map<Principal, Blob>,
   telegramAliases : Map.Map<Principal, Principal>,
   telegramMiniAppUsers : Map.Map<Text, Text>,
-  telegramLaunches : Map.Map<Blob, Int>,
+  telegramLaunches : Map.Map<Blob, Telegram.LaunchUse>,
   resolveMember : Principal -> Principal,
   target : Principal,
 ) {
@@ -125,6 +125,17 @@ mixin (
     revokeTelegramAccess(member);
     telegramOwners.remove(subject);
     telegramLinks.remove(member);
+    // Release the imported handle so it can follow the verified account.
+    // Keep any independently chosen username and the rest of the profile.
+    switch (users.get(member)) {
+      case (?profile) {
+        if (profile.username != "" and profile.username == link.username) {
+          if (usernames.get(profile.username) == ?member) { usernames.remove(profile.username) };
+          users.add(member, { profile with username = "" });
+        };
+      };
+      case null {};
+    };
     // The canister signature for a Telegram-only member normally resolves
     // to that same principal. Explicitly revoke the old session principal.
     telegramAliases.add(member, Principal.anonymous());
@@ -216,11 +227,11 @@ mixin (
   public shared func submitTelegramMiniAppLink(fields : [(Text, Text)]) : async Bool {
     let ?botId = telegramConfig.clientId else return false;
     let now = Time.now();
-    let ?launch = MiniApp.verify(fields, botId, now) else return false;
+    let ?launch = MiniApp.verify(fields, botId, now, Verifier.challengeLifetime) else return false;
     let ?key = launch.startParam else return false;
     let ?request = miniAppLinks.get(key) else return false;
     if (request.botId != botId or request.expiresAt <= now) { return false };
-    let candidate = { userId = launch.userId; username = launch.username };
+    let candidate = { userId = launch.profile.id; username = launch.profile.username };
     // Once submitted, the browser approves this exact Telegram identity.
     if (request.candidate != null) { return request.candidate == ?candidate };
     miniAppLinks.add(key, { request with candidate = ?candidate });
@@ -434,42 +445,75 @@ mixin (
     await* miniAppSignIn(caller, fields, sessionKey, true);
   };
 
-  func miniAppSignIn(caller : Principal, fields : [(Text, Text)], sessionKey : Blob, allowRegistration : Bool) : async* Telegram.MiniAppSignIn {
-    let ?botId = telegramConfig.clientId else return #unavailable;
-    let ?launch = MiniApp.verify(fields, botId, Time.now()) else return #reopen;
-    // A launch opened to share a Telegram account is only for pairing.
-    switch (launch.startParam) {
-      case (?start) { if (start.startsWith(#text "cp_link_")) { return #reopen } };
+  public shared ({ caller }) func prepareTelegramMiniAppLaunch(fields : [(Text, Text)], deviceKey : Blob) : async Bool {
+    checkDeviceKey(caller, deviceKey);
+    let ?botId = telegramConfig.clientId else return false;
+    let now = Time.now();
+    let ?launch = MiniApp.verify(fields, botId, now, MiniApp.boundLifetime) else return false;
+    if (MiniApp.isPairing(launch)) { return false };
+    bindMiniAppLaunch(caller, launch, now) != null;
+  };
+
+  func bindMiniAppLaunch(caller : Principal, launch : MiniApp.Launch, now : Int) : ?Telegram.LaunchUse {
+    switch (telegramLaunches.get(launch.digest)) {
+      case (?use) {
+        if (use.device == ?caller and use.expiresAt > now) { return ?use };
+        return null;
+      };
       case null {};
     };
+    if (launch.issuedAt + Verifier.challengeLifetime <= now) { return null };
+    for ((digest, use) in telegramLaunches.entries().toArray().values()) {
+      if (use.expiresAt <= now) { telegramLaunches.remove(digest) };
+    };
+    if (telegramLaunches.size() >= 2_000) { return null };
+    let use : Telegram.LaunchUse = {
+      expiresAt = launch.issuedAt + MiniApp.boundLifetime;
+      device = ?caller;
+      grant = null;
+    };
+    telegramLaunches.add(launch.digest, use);
+    ?use;
+  };
+
+  func miniAppSignIn(caller : Principal, fields : [(Text, Text)], sessionKey : Blob, allowRegistration : Bool) : async* Telegram.MiniAppSignIn {
+    let ?botId = telegramConfig.clientId else return #unavailable;
+    let ?launch = MiniApp.verify(fields, botId, Time.now(), MiniApp.boundLifetime) else return #reopen;
+    if (MiniApp.isPairing(launch)) { return #reopen };
     var fresh : ?Blob = null;
     loop {
       let now = Time.now();
       if (telegramConfig.clientId != ?botId) { return #unavailable };
-      if (launch.expiresAt <= now or telegramLaunches.containsKey(launch.digest)) { return #reopen };
-      for ((digest, expiry) in telegramLaunches.entries().toArray().values()) {
-        if (expiry <= now) { telegramLaunches.remove(digest) };
-      };
-      if (telegramLaunches.size() >= 2_000) { return #unavailable };
-      switch (telegramMiniAppUsers.get(launch.userId)) {
+      let ?use = bindMiniAppLaunch(caller, launch, now) else return #reopen;
+      let previous = use.grant;
+      switch (telegramMiniAppUsers.get(launch.profile.id)) {
         case (?subject) {
           let ?member = telegramOwners.get(subject) else return #unavailable;
           let ?link = telegramLinks.get(member) else return #unavailable;
           let ?seed = telegramSignInSeeds.get(member) else return #unavailable;
           if (link.subject != subject or not accessControlState.userRoles.containsKey(member)) { return #unavailable };
-          return #signedIn(finishMiniApp(caller, sessionKey, launch, member, seed));
+          switch (previous) {
+            case (?grant) {
+              if (grant.member != member or grant.signer != Sessions.memberId(target, seed)) { return #reopen };
+              // Retrying a request must not reapply potentially stale profile data.
+            };
+            case null { syncMiniAppProfile(member, launch.profile) };
+          };
+          return #signedIn(finishMiniApp(caller, sessionKey, launch, use, member, seed));
         };
         case null {
+          if (previous != null) { return #reopen };
           if (not allowRegistration) { return #needsConfirmation };
           switch (fresh) {
             case null { fresh := ?(await ic.raw_rand()) };
             case (?seed) {
               // Recheck the mapping and replay state after raw_rand before
               // writing, so concurrent sign-ins can never create two members.
-              let subject = miniAppSubject(launch.userId);
-              let member = createTelegramMember(subject, seed, launch.username, null);
-              telegramMiniAppUsers.add(launch.userId, subject);
-              return #signedIn(finishMiniApp(caller, sessionKey, launch, member, seed));
+              let subject = miniAppSubject(launch.profile.id);
+              let member = createTelegramMember(subject, seed, "", null);
+              syncMiniAppProfile(member, launch.profile);
+              telegramMiniAppUsers.add(launch.profile.id, subject);
+              return #signedIn(finishMiniApp(caller, sessionKey, launch, use, member, seed));
             };
           };
         };
@@ -477,10 +521,35 @@ mixin (
     };
   };
 
-  func finishMiniApp(caller : Principal, sessionKey : Blob, launch : MiniApp.Launch, member : Principal, seed : Blob) : Telegram.SignIn {
-    telegramLaunches.add(launch.digest, launch.expiresAt);
+  func finishMiniApp(caller : Principal, sessionKey : Blob, launch : MiniApp.Launch, use : Telegram.LaunchUse, member : Principal, seed : Blob) : Telegram.SignIn {
+    telegramLaunches.add(launch.digest, {
+      use with grant = ?{ member; signer = Sessions.memberId(target, seed) };
+    });
     signIns.remove(caller);
     sessions.prepare(caller, sessionKey, seed, member);
+  };
+
+  func syncMiniAppProfile(member : Principal, verified : Verifier.MiniAppProfile) {
+    let profile = users.get(member) ?? Runtime.trap("User not found");
+    let link = telegramLinks.get(member) ?? Runtime.trap("Telegram link unavailable");
+    let username = if (verified.username == "" or verified.username == profile.username) {
+      profile.username;
+    } else {
+      switch (UsersLib.getByUsername(usernames, users, verified.username)) {
+        case (?other) { if (other.id == member) { verified.username } else { profile.username } };
+        case null { verified.username };
+      };
+    };
+    if (username != profile.username) {
+      if (profile.username != "") { usernames.remove(profile.username) };
+      usernames.add(username, member);
+    };
+    let displayName = if (verified.displayName == "") { profile.displayName } else { verified.displayName };
+    let avatarUrl = if (verified.avatarUrl != null) { verified.avatarUrl } else { profile.avatarUrl };
+    users.add(member, { profile with username; displayName; avatarUrl });
+    if (verified.username != "" and verified.username != link.username) {
+      telegramLinks.add(member, { link with username = verified.username });
+    };
   };
 
   func createTelegramMember(subject : Text, seed : Blob, username : Text, avatarUrl : ?Text) : Principal {
@@ -545,13 +614,21 @@ mixin (
     let fresh = await ic.raw_rand();
     let verified = await* verifyTelegram(caller, idToken, #link);
     requireTelegramMember(caller);
-    rememberTelegramUser(verified);
+    let userId = verified.userId ?? Runtime.trap(Verifier.missingUserId);
     switch (telegramOwners.get(verified.subject)) {
       case (?principal) {
         if (principal != caller) { Runtime.trap("This Telegram account is already linked to another member") };
       };
       case null {};
     };
+    // The member has authenticated with both Internet Identity and Telegram.
+    // If they previously signed up in the Mini App, move its Telegram login
+    // to this profile. Never take a Telegram link away from another II member.
+    let miniSubject = miniAppSubject(userId);
+    if (telegramMiniAppUsers.get(userId) == ?miniSubject and telegramOwners.get(miniSubject) != ?caller) {
+      releaseMiniAppRegistration(userId);
+    };
+    rememberTelegramUser(verified);
     // Username collision validation precedes link mutation. A trap rolls back
     // this whole final message, preserving the old profile/link and nonce.
     let role = RolesLib.effectiveRole(accessControlState, users, owner, caller);
@@ -567,6 +644,11 @@ mixin (
     };
     telegramLinks.add(caller, { subject = verified.subject; username = verified.username; linkedAt = Time.now() });
     telegramOwners.add(verified.subject, caller);
+    // The numeric ID from the signed token must resolve to the linked member
+    // before the caller receives a successful sync response.
+    if (telegramMiniAppUsers.get(userId) != ?verified.subject) {
+      Runtime.trap(Verifier.missingUserId);
+    };
     ignore ensureSigner(caller, fresh);
     { saved with role };
   };

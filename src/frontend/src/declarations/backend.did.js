@@ -423,6 +423,11 @@ export const idlService = IDL.Service({
   'listPlayers' : IDL.Func([], [IDL.Vec(GlobalPlayerView)], ['query']),
   'listUsers' : IDL.Func([], [IDL.Vec(User)], ['query']),
   'listUsersWithRoles' : IDL.Func([], [IDL.Vec(UserRoleView)], ['query']),
+  'prepareTelegramMiniAppLaunch' : IDL.Func(
+      [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+      [IDL.Bool],
+      [],
+    ),
   'readBrowserSignIn' : IDL.Func(
       [IDL.Text],
       [IDL.Opt(BrowserSignIn)],
@@ -881,6 +886,11 @@ export const idlFactory = ({ IDL }) => {
     'listPlayers' : IDL.Func([], [IDL.Vec(GlobalPlayerView)], ['query']),
     'listUsers' : IDL.Func([], [IDL.Vec(User)], ['query']),
     'listUsersWithRoles' : IDL.Func([], [IDL.Vec(UserRoleView)], ['query']),
+    'prepareTelegramMiniAppLaunch' : IDL.Func(
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Vec(IDL.Nat8)],
+        [IDL.Bool],
+        [],
+      ),
     'readBrowserSignIn' : IDL.Func(
         [IDL.Text],
         [IDL.Opt(BrowserSignIn)],

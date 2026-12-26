@@ -48,7 +48,7 @@ actor ChillPong {
 
   let telegramAliases : Map.Map<Principal, Principal>;
   let telegramMiniAppUsers : Map.Map<Text, Text>;
-  let telegramLaunches : Map.Map<Blob, Int>;
+  let telegramLaunches : Map.Map<Blob, Telegram.LaunchUse>;
 
   // A Telegram delegation cannot sign as an Internet Identity principal.
   // Resolve its alias on every call so permissions are never copied or cached.

@@ -886,6 +886,8 @@ export const ru = {
     "Telegram связан. Ваш никнейм теперь совпадает с никнеймом в Telegram.",
   "Telegram unlinked. Your username is unchanged.":
     "Связь с Telegram удалена. Ваш никнейм сохранён.",
+  "Telegram did not provide a valid user ID. Try syncing again or use Connect in Telegram.":
+    "Telegram не передал действительный ID пользователя. Повторите синхронизацию или выберите «Связать через Telegram».",
   "The Telegram link request expired. Refresh it and try again.":
     "Запрос на связь с Telegram истёк. Обновите его и попробуйте снова.",
   "Telegram didn't finish linking. Allow popups or retry in your browser.":
@@ -900,6 +902,7 @@ export const ru = {
     "Уже привязали Telegram? Оба способа откроют один и тот же аккаунт. Если нет, при первом входе через Telegram будет создан новый аккаунт.",
   "Signed in with Telegram": "Вход через Telegram",
   "Telegram sign-in is unavailable.": "Вход через Telegram недоступен.",
+  "Open a fresh Telegram session": "Открыть новый сеанс Telegram",
   "Recover an older Telegram account": "Восстановить старый аккаунт Telegram",
   "Reopen ChillPong in Telegram and sign in to use your recovered account.":
     "Снова откройте ChillPong в Telegram и войдите в восстановленный аккаунт.",
